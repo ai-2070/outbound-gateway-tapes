@@ -317,6 +317,87 @@ object Programs {
         rate = "How much does it bother you?",
     )
 
+    val image = Program(
+        "image", "Living image",
+        "Give a change a picture that moves: gold that rises, reaches every part, and leaves it new.",
+        listOf(
+            drop(180),
+            Stage("Widen", 120, f12, 0.25f, 45, listOf(
+                Cue(5, "Move past the edges of your body. Further than the room. This is Focus 12."),
+            )),
+            Stage("The image", 150, f12, 0.2f, 10, listOf(
+                Cue(5, "At the base of your spine there is a pool of liquid gold. If another image comes, use that one."),
+                Cue(60, "How warm is it? How heavy? Say what you notice."),
+                Cue(110, "This is your reserve. It has always been there."),
+            )),
+            Stage("The movement", 240, f12, 0.2f, 10, listOf(
+                Cue(5, "Now it rises. Slowly, up the spine, one bone at a time."),
+                Cue(70, "It reaches the head, and runs out along every nerve. Shoulders, hands, fingertips."),
+                Cue(140, "Down through the chest, the belly, the legs. Bright, and fast."),
+                Cue(200, "Now the skin. All of it, lit from inside."),
+            )),
+            Stage("The command", 240, f12, 0.2f, 10, listOf(
+                Cue(5, "Wherever the gold touches, it carries one command. {intent}"),
+                Cue(50, "Say it out loud, once, to the whole body."),
+                Cue(100, "Take it to the place that needs it most. Say it there."),
+                Cue(170, "Feel that place answer. What does it do?"),
+            )),
+            Stage("The result", 180, f12, 0.2f, 10, listOf(
+                Cue(5, "Breathe out. What is old leaves through the skin, like grey mist."),
+                Cue(70, "Keep breathing it out, until the air runs clear."),
+                Cue(120, "Only the gold is left. Look at yourself. What is different? Say it."),
+            )),
+            Stage("Seal", 105, f12, 0.18f, 10, listOf(
+                Cue(5, "Let the gold sink back to the base of the spine. It stays there."),
+                Cue(50, "Once more. {intent} Now let it go."),
+            )),
+            home(),
+        ),
+        ask = "Your command, such as: my skin is calm and clear",
+        brief = "Four steps: an image, a movement, a command, a result. Write the command as something already true. It can be about healing, age, looks or anything else you want to change. Imagery can change how you feel. Nothing shows it repairs or rebuilds the body, so keep any treatment going, and take a photo or a note today to compare on the date you choose.",
+        pattern = true,
+    )
+
+    val earth = Program(
+        "earth", "Light for the Earth",
+        "Bring down a beam of light, let it pass through you, and give it to the planet.",
+        listOf(
+            drop(180),
+            Stage("Widen", 120, f12, 0.25f, 45, listOf(
+                Cue(5, "Move past the edges of your body. Past the room, past the sky. This is Focus 12."),
+                Cue(70, "Below you is the Earth, turning. Look at it."),
+            )),
+            Stage("The beam", 180, f12, 0.2f, 10, listOf(
+                Cue(5, "Far away, at the centre of the galaxy, there is a great light. Turn toward it."),
+                Cue(55, "It sends one beam to you. What colour is it? Say it."),
+                Cue(110, "It comes in through the top of your head. Gold, warm, and more than you can hold."),
+            )),
+            Stage("Through you", 150, f12, 0.2f, 10, listOf(
+                Cue(5, "Let it run down through you. Head, heart, belly, feet."),
+                Cue(70, "You do not make this light. You only let it pass."),
+            )),
+            Stage("Into the Earth", 330, f12, 0.2f, 10, listOf(
+                Cue(5, "Now let it pour out of you, into the ground, down to the centre of the Earth."),
+                Cue(60, "Send it first to one place. {intent}"),
+                Cue(130, "Watch what changes there. Say what you see."),
+                Cue(210, "Now the water. Rivers, then oceans. Gold, moving through all of it."),
+                Cue(275, "Now the forests, the animals, the people."),
+            )),
+            Stage("The whole planet", 180, f12, 0.18f, 10, listOf(
+                Cue(5, "Step back. See the whole Earth, lit from inside. Whole, and well."),
+                Cue(80, "Does it have something to say to you? Say what you hear."),
+            )),
+            Stage("Your part", 120, f12, 0.18f, 10, listOf(
+                Cue(5, "Ask. What is one thing I can do for it, with my own hands, this week?"),
+                Cue(40, "Take the first answer. Say it out loud."),
+                Cue(85, "Let the beam go back to where it came from. Give thanks."),
+            )),
+            home(),
+        ),
+        ask = "Which place should get it first?",
+        brief = "The beam is an image to hold, and it does not have to be gold or come from the centre of the galaxy. If another picture comes, follow it. Nothing shows that light sent this way changes the planet, so the last part asks what you can do for it yourself. Do that one thing.",
+    )
+
     val younger = Program(
         "younger", "Younger",
         "Take in energy, step off the clock, and bring back the body you had.",
@@ -326,7 +407,7 @@ object Programs {
                 Cue(120, "Body asleep. Mind awake. This is Focus 10."),
             )),
             Stage("Take in energy", 270, foodTones, 0.25f, 10, listOf(
-                Cue(5, "There is energy all around you, like light in air. Breathe it in."),
+                Cue(5, "High above you there is a white light. A beam of it comes down, in through the top of your head. Breathe it in."),
                 Cue(60, "Let it fill the chest. Then the arms. Then the legs."),
                 Cue(130, "Press your thumb and finger together. This is your switch. Each time you do it, this fills you."),
                 Cue(210, "Let go. Breathe. Press again. Feel it come."),
@@ -412,7 +493,8 @@ object Programs {
 
     /** Explore, in the order to play it: easiest first. */
     val groups = listOf(
-        Group("Start here", "The voice stays with you. Repeat these until Focus 10 and 12 feel familiar.", listOf(signal, bodyMap, intuition, pattern)),
+        Group("Start here", "The voice stays with you. Repeat these until Focus 10 and 12 feel familiar.", listOf(signal, bodyMap, intuition)),
+        Group("Make a change", "Also Focus 12. You hold a picture of something new, then let it go.", listOf(pattern, image, earth)),
         Group("Then", "Longer silences, or on to Focus 15. You have to stay awake on your own.", listOf(open, younger, noTime)),
         Group("Deep", "The hardest. Expect to need several tries.", listOf(edge, exit)),
         Group("Any time", "On your feet, no level to reach.", listOf(walk), numbered = false),

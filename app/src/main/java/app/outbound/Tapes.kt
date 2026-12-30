@@ -40,12 +40,12 @@ object Tapes {
         Tape(2, 5, "Energy Bar Tool", "Focus 12", listOf(14, 15), "Make a personal tool of energy that you can shape, charge and point."),
         Tape(2, 6, "Living Body Map", "Focus 12", listOf(15, 16), "Scan the body as a coloured outline, one system at a time, and send purple where it is needed."),
 
-        Tape(3, 1, "Lift Off", null, listOf(12), "Settle into the part of you that is not the body, and let it rise.", "Liftoff"),
-        Tape(3, 2, "Remote Viewing", null, listOf(12, 13), "Three experiments with a partner who hides things for you to perceive. Read the page first: it needs setting up."),
-        Tape(3, 3, "Vectors", null, listOf(13, 14), "Imagine a clock face around the body and learn to move your perception in each direction."),
-        Tape(3, 4, "Five Questions", null, listOf(15), "Who you are, who you were before this life, your purpose, how to serve it, and the most important message for you now."),
-        Tape(3, 5, "Energy Food", null, listOf(16), "Learn a method for restoring energy, to use later while wide awake."),
-        Tape(3, 6, "First Stage Separation", null, listOf(16, 17, 18), "Five ways to leave the body: roll, pivot, back away, flow out, float."),
+        Tape(3, 1, "Lift Off", "Focus 10", listOf(12), "Settle into the part of you that is not the body, and let it rise.", "Liftoff"),
+        Tape(3, 2, "Remote Viewing", "Focus 10", listOf(12, 13), "Three experiments with a partner who hides things for you to perceive. Read the page first: it needs setting up."),
+        Tape(3, 3, "Vectors", "Focus 12", listOf(13, 14), "Imagine a clock face around the body and learn to move your perception in each direction."),
+        Tape(3, 4, "Five Questions", "Focus 12", listOf(15), "Who you are, who you were before this life, your purpose, how to serve it, and the most important message for you now."),
+        Tape(3, 5, "Energy Food", "Focus 12", listOf(16), "Learn a method for restoring energy, to use later while wide awake."),
+        Tape(3, 6, "First Stage Separation", "Focus 12", listOf(16, 17, 18), "Five ways to leave the body: roll, pivot, back away, flow out, float."),
 
         Tape(4, 1, "One Year Patterning", "Focus 12", listOf(9), "Patterning again, for who you want to be a year from now. Think it through first.", "1 Year Patterning"),
         Tape(4, 2, "Five Messages", "Focus 12", listOf(10), "Stay open and receive five messages. Leave the analysing until afterwards."),

@@ -5,9 +5,9 @@ timer, with something to do at each stage. Everything stays on the phone. There 
 
 ## What is in it
 
-- **Explore**: ten guided journeys (Ask and receive, Open channel, Intuition, Pattern, The edge, Exit, Outside time, Body map, Younger, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
+- **Explore**: twelve guided journeys (Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
 - **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled.
-- **Lab**: build your own. Up to 6 tone pairs per stage, pink noise, stage length, glide between stages, spoken text, and stop or hold at the end. "Listen" plays changes as you make them.
+- **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, spoken text, and stop or hold at the end. "Listen" plays changes as you make them.
 - **Tests**: sealed-picture trials scored against chance, blind beat / no-beat sessions, and a tally of predictions.
 - **Journal**: sessions, synchronicities, dreams and locked predictions, with search and text export.
 
@@ -32,6 +32,7 @@ All under `app/src/main/java/app/outbound/`:
 
 | To change | Edit |
 |---|---|
+| Beginner page and stage explanations | `Notes.kt` |
 | Order and grouping in Explore | `groups` in `Programs.kt` |
 | Journeys: tones, timing, spoken lines, pictures | `Programs.kt` |
 | Sound generation, fades, number of layers | `Synth.kt` |
@@ -55,10 +56,17 @@ Change the tones of a copied journey and its label disappears, because they are 
 `SessionService`, which owns a `Player` thread streaming `Synth` output. Screens watch `Session.running`.
 A session stopped within a minute with no recordings is discarded.
 
+## Backgrounds
+
+`Background` in `Synth.kt` shapes one pink noise source into waves, wind and deep. Rules, checked by `SynthTest`: no
+recordings, the same in both ears, no tone of its own, and movement far slower than the slowest beat. Lab signals set
+the sound per stage; journeys use the one picked on their start page.
+
 ## Your own tapes
 
 Put the recordings and PDF manuals in one folder on the phone (Android will not allow the top of Download itself, so use a
-folder inside it) and choose it in the Tapes tab. Files are matched to the 36 exercises by name, in `Tapes.kt`. Manuals are
+folder inside it) and choose it in the Tapes tab. Files are matched to the 36 exercises by name, in `Tapes.kt`. The
+descriptions in `TapeGuides.kt` are written for this app; do not paste manual text there. Manuals are
 matched by the words "Wave I" to "Wave VI". The page numbers there fit one scan (16, 10, 11, 8, 9 and 11 pages); other editions can
 still be read whole.
 
@@ -69,7 +77,6 @@ The vibration, return and walk tones, the timing and the wording are this app's 
 
 ## Ideas not built
 
-- Slow noise sweeps between the ears
 - A partner mode for sealed pictures, where someone else holds the target
 
 ## Patterns

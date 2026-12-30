@@ -16,12 +16,13 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
-fun Explore(data: Data, open: (String) -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+fun Explore(data: Data, basics: () -> Unit, open: (String) -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
     Box(Modifier.fillMaxWidth().height(230.dp)) {
         Rings(Layer(196f, 204f), Modifier.fillMaxSize())
         Text("Where to?", Modifier.align(Alignment.BottomStart).padding(horizontal = 22.dp, vertical = 8.dp), style = Display)
     }
     Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 32.dp)) {
+        Quiet("New to this? Read the basics", Modifier.offset(x = (-12).dp), onClick = basics)
         Programs.groups.forEachIndexed { i, g ->
             Text(g.title, Modifier.padding(top = if (i == 0) 14.dp else 34.dp), style = Title, color = Ember)
             Text(g.note, Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
@@ -33,6 +34,18 @@ fun Explore(data: Data, open: (String) -> Unit) = Column(Modifier.fillMaxSize().
         }
         Spacer(Modifier.height(22.dp))
         Toggle("Spoken guidance", "A voice gives the prompts during a journey", data.speech) { v -> Store.update { it.copy(speech = v) } }
+    }
+}
+
+@Composable
+fun Basics(onBack: () -> Unit) = Page("The basics", onBack) {
+    Notes.basics.forEach { (title, text) ->
+        Text(title, Modifier.padding(top = 14.dp, bottom = 4.dp), style = Title); Text(text)
+    }
+    Text("The levels", Modifier.padding(top = 26.dp), style = Title)
+    Text("Monroe numbered them. The numbers are only labels.", style = Small, color = Dim)
+    Focus.entries.filter { it != Focus.AWAKE }.forEach {
+        Text("${it.label}: ${it.meaning.lowercase()}", Modifier.padding(top = 10.dp), color = Ember); Text(it.signs, style = Small, color = Dim)
     }
 }
 
@@ -111,6 +124,7 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
 
     Shape(p, Modifier.fillMaxWidth().height(72.dp))
     Spacer(Modifier.height(8.dp))
+    var explain by remember { mutableStateOf(false) }
     p.stages.forEach { s ->
         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
             Text(s.title, Modifier.weight(1f).padding(end = 6.dp), style = Small)
@@ -118,7 +132,11 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
             Text("${beats(s.layers)} Hz", Modifier.width(112.dp), style = Small, color = Dim)
             Text(clock(s.seconds), style = Small, color = Dim, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
         }
+        if (explain) Notes.of(p, s)?.let { Text(it, Modifier.padding(bottom = 12.dp), style = Small, color = Dim) }
     }
+
+    if (p.stages.any { Notes.of(p, it) != null })
+        Quiet(if (explain) "Hide the explanations" else "Explain each stage", Modifier.offset(x = (-12).dp), color = Ember) { explain = !explain }
 
     val levels = p.stages.mapNotNull(Programs::focus).distinct().filter { it != Focus.AWAKE }.sorted()
     if (levels.isNotEmpty()) {
@@ -135,11 +153,15 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
         StartDelay(wait) { wait = it }
         Spacer(Modifier.height(10.dp))
     }
+    if (Programs.all.any { it.id == p.id }) {
+        SoundChoice(Store.data.collectAsState().value.sound) { n -> Store.update { it.copy(sound = n) } }
+        Spacer(Modifier.height(10.dp))
+    }
     Toggle("Blind signal", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }
     Spacer(Modifier.height(16.dp))
     if (!headphones) Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember)
     val missing = p.pattern && ask.isBlank()
-    if (missing) Text("Write your pattern above first.", Modifier.padding(bottom = 12.dp), color = Ember)
+    if (missing) Text("Fill in your line above first.", Modifier.padding(bottom = 12.dp), color = Ember)
     Primary(if (headphones) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { start(ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
     if (onEdit != null) Quiet(if (Programs.all.any { it.id == p.id }) "Copy to Lab and change it" else "Edit in Lab", Modifier.fillMaxWidth(), onClick = onEdit)
 }

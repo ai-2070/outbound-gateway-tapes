@@ -114,6 +114,12 @@ fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -
         } else if (shelf != null) Text("This recording is not in your folder.", color = Dim)
         else if (Store.data.value.tapesFolder == null) Text("Choose your folder in the Tapes tab to play this and read its manual page.", color = Dim)
 
+        tape?.let { TapeGuides[it.id] }?.let { g ->
+            listOf("What it is for" to g.aim, "What you do" to g.steps, "Good to know" to g.tip).forEach { (name, text) ->
+                Text(name, Modifier.padding(top = 22.dp, bottom = 4.dp), style = Title); Text(text)
+            }
+        }
+
         val manual = tape?.let { shelf?.manuals?.get(it.wave) }
         if (tape != null && manual != null) {
             Text("From the manual", Modifier.padding(top = 26.dp, bottom = 10.dp), style = Title)

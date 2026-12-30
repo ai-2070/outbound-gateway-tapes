@@ -36,4 +36,13 @@ class TapesTest {
         assertEquals(listOf("c"), s.others.map { it.uri })
         assertEquals(mapOf(4 to "p4", 1 to "p1"), s.manuals)
     }
+
+    @Test fun everyTapeHasAGuideAndALevel() {
+        for (t in Tapes.all) {
+            val g = TapeGuides[t.id]
+            assertNotNull("${t.title} guide", g)
+            assertTrue(t.title, g!!.aim.isNotBlank() && g.steps.isNotBlank() && g.tip.isNotBlank())
+            assertNotNull("${t.title} level", t.level)
+        }
+    }
 }

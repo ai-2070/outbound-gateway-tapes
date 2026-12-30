@@ -64,6 +64,52 @@ class SynthTest {
         assertTrue(s.finished)
     }
 
+    private fun noise(sound: Noise, tone: Float = 0f) =
+        Program("n", "n", stages = listOf(Stage("n", 120, listOf(Layer(200f, 204f, tone)), 1f, 0, sound = sound)))
+    private fun rms(b: FloatArray, from: Float, to: Float): Double {
+        val a = (from * rate).toInt(); val z = (to * rate).toInt()
+        var s = 0.0; for (i in a until z) s += b[i * 2].toDouble() * b[i * 2]
+        return sqrt(s / (z - a))
+    }
+
+    @Test fun backgroundsAreTheSameInBothEarsAndAboutAsLoudAsPink() {
+        val pink = rms(render(Synth(rate, noise(Noise.PINK)), 60f), 4f, 60f)
+        for (n in Noise.entries) {
+            val b = render(Synth(rate, noise(n)), 60f)
+            for (i in 0 until b.size / 2) assertEquals(b[i * 2], b[i * 2 + 1], 0f)
+            val db = 20 * log10(rms(b, 4f, 60f) / pink)
+            println("$n $db dB against pink, peak ${b.maxOf { abs(it) }}")
+            assertTrue("$n $db dB", abs(db) < 2.5)
+        }
+    }
+
+    @Test fun backgroundsAddNoToneAndLeaveTheBeatAlone() {
+        for (n in Noise.entries) {
+            val b = render(Synth(rate, noise(n)), 44f)
+            // Average many short windows: a real tone would stand far above its neighbours.
+            val power = (60..1000 step 20).map { f -> (0 until 40).sumOf { k -> amp(b, 0, f.toDouble(), 4f + k, 4.2f + k).pow(2) } }
+            for (i in 2 until power.size - 2) {
+                val near = (power[i - 2] + power[i - 1] + power[i + 1] + power[i + 2]) / 4
+                assertTrue("$n stands out at ${60 + i * 20} Hz: ${power[i] / near}", power[i] / near < 3)
+            }
+            val t = render(Synth(rate, noise(n, 1f)), 34f)
+            assertEquals("$n left", 0.2, amp(t, 0, 200.0, 4f, 34f), 0.006); assertEquals("$n right", 0.2, amp(t, 1, 204.0, 4f, 34f), 0.006)
+            assertTrue("$n leak", amp(t, 0, 204.0, 4f, 34f) < 0.006 && amp(t, 1, 200.0, 4f, 34f) < 0.006)
+        }
+    }
+
+    @Test fun wavesSwellSlowlyAndChangingTheSoundFadesOver() {
+        val b = render(Synth(rate, noise(Noise.WAVES)), 60f)
+        val level = (4 until 60).map { 20 * log10(rms(b, it.toFloat(), it + 1f)) }
+        println("waves dB per second: " + level.joinToString(" ") { it.roundToInt().toString() })
+        assertTrue("range ${level.max() - level.min()}", level.max() - level.min() in 7.0..18.0)
+        val s = Synth(rate, noise(Noise.DEEP)); val a = render(s, 5f)
+        s.edit(noise(Noise.PINK).stages[0]); val c = render(s, 4f)
+        val before = rms(a, 4.9f, 5f)
+        assertTrue("no sudden jump", rms(c, 0f, 0.1f) in before / 2..before * 2)
+        assertEquals(rms(render(Synth(rate, noise(Noise.PINK)), 9f), 7.5f, 9f), rms(c, 2.5f, 4f), 0.01)
+    }
+
     @Test fun endsOnTimeAndSilently() {
         val s = Synth(rate, prog(stage(200f, 204f, 10), stage(200f, 206f, 10)))
         val b = render(s, 19.9f); assertFalse(s.finished)
@@ -97,8 +143,10 @@ class SynthTest {
                 assertTrue("${p.id}/${st.title} cues", st.cues.all { it.at < st.seconds } && st.cues == st.cues.sortedBy { it.at })
             }
             val loudest = p.stages.maxBy { s -> s.noise + s.layers.sumOf { it.gain.toDouble() }.toFloat() }
-            val peak = render(Synth(rate, Program("x", "x", stages = listOf(loudest.copy(seconds = 60)))), 8f).maxOf { abs(it) }
-            assertTrue("${p.id} peak $peak", peak < 0.9f)
+            for (n in Noise.entries) {
+                val peak = render(Synth(rate, Program("x", "x", stages = listOf(loudest.copy(seconds = 60, sound = n)))), 14f).maxOf { abs(it) }
+                assertTrue("${p.id} $n peak $peak", peak < 0.9f)
+            }
         }
     }
 
@@ -122,6 +170,10 @@ class SynthTest {
         val e = Entry(kind = Kind.SESSION, title = "Pattern", due = due, outcome = Outcome.OPEN)
         assertFalse(e.ready(due - 1)); assertTrue(e.ready(due))
         assertFalse(e.copy(outcome = Outcome.HIT).ready(due)); assertFalse(e.copy(due = null).ready(due))
+    }
+
+    @Test fun everyStageIsExplainedForBeginners() {
+        for (p in Programs.all) for (s in p.stages) assertNotNull("${p.id}/${s.title}", Notes.of(p, s))
     }
 
     @Test fun chanceMathMatchesKnownValues() {

@@ -73,7 +73,8 @@ fun Editor(p: Program, onBack: () -> Unit, onRun: () -> Unit) {
                 }
 
                 HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Line)
-                Level("Pink noise", stage.noise) { setStage(stage.copy(noise = it)) }
+                SoundChoice(stage.sound) { setStage(stage.copy(sound = it)) }
+                Level("Volume", stage.noise) { setStage(stage.copy(noise = it)) }
 
                 HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Line)
                 Field(stage.title, { setStage(stage.copy(title = it)) }, "Stage name")
@@ -118,6 +119,14 @@ fun Editor(p: Program, onBack: () -> Unit, onRun: () -> Unit) {
         }
     }
     if (deleting) Confirm("Delete “${p.title}”?", "Journal entries from past sessions stay.", "Delete", { silence(); onBack(); Store.deleteProgram(p.id) }, { deleting = false })
+}
+
+@Composable
+fun SoundChoice(value: Noise, set: (Noise) -> Unit) = Column {
+    Text("Sound behind the tones", style = Small, color = Dim)
+    Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Noise.entries.forEach { n -> Choice(n.label, value == n) { set(n) } }
+    }
 }
 
 @Composable

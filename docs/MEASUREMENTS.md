@@ -24,11 +24,22 @@ Only frequencies were taken. No Monroe audio, voice or script is in this app.
 | | 400 / 396.2 | 3.8 Hz |
 | First Stage Separation | no matching pairs found | |
 
+## Focus levels in Wave III
+
+The manual names none, so these come from what the narrator says on the tapes, found with speech recognition:
+Lift Off and Remote Viewing go to 10. Vectors, Five Questions, Energy Food and First Stage Separation go to 10, then 12, and back.
+
+## Wave sound
+
+On the openings of four Wave III tapes (Lift Off, Vectors, Energy Food, First Stage Separation), the level from 2.5 to
+6 kHz builds for roughly 6 to 17 seconds, unevenly, then falls by around 10 dB in a few seconds. The app's waves copy that shape.
+How Monroe's team made the sound is not known.
+
 ## Limits
 
 - One recording per level, 2 to 6 windows each. Other tapes or editions may differ.
 - The levels in the app are approximate. The 4 Hz pairs in Focus 15 did not all play at the same time.
 - Focus 12, Focus 21, Living Body Map and Exploring Intuition also have a cluster at 49.75 to 50.5 Hz. It is left out because phones and most headphones barely play it.
-- Slow noise sweeps and anything moving within the noise were not analysed, so this is not a full copy of Hemi-Sync.
+- Movement in the noise was only looked at in those openings, so this is not a full copy of Hemi-Sync.
 
 `tools/measure.py` repeats the analysis on files you have.

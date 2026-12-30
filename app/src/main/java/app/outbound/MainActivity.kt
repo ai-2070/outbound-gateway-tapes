@@ -71,15 +71,19 @@ private fun App() {
                             val copy = if (own) p else p.copy(id = UUID.randomUUID().toString(), title = "${p.title} (mine)")
                             if (!own) Store.save(copy)
                             route = "edit:${copy.id}"
-                        })) { q, d, b, r, m -> start(p, q, d, b, r, m) }
+                        })) { q, d, b, r, m ->
+                            val own = data.programs.any { it.id == p.id }
+                            start(if (own) p else p.copy(stages = p.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
+                        }
                     }
+                    "basics" -> Basics(back)
                     "tape" -> TapePage(id, shelf, back, { route = "manual:$it" }) { p, q, d -> start(p, q, d, false, null) }
                     "manual" -> ManualPage(id.toInt(), shelf, back)
                     "edit" -> program(id)?.let { p -> Editor(p, back) { route = "prep:$id" } }
                     "new" -> NewEntry(Kind.valueOf(id), back)
                     "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, back) }
                     else -> when (tab) {
-                        0 -> Explore(data) { route = "prep:$it" }
+                        0 -> Explore(data, { route = "basics:" }) { route = "prep:$it" }
                         1 -> TapesTab(data, shelf) { route = "tape:$it" }
                         2 -> Lab(data) { route = "edit:$it" }
                         3 -> Tests(data, { route = "prep:target" }, {

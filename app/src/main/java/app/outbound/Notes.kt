@@ -1,0 +1,90 @@
+package app.outbound
+
+/** Plain explanations for someone who has never done this. Shown before a journey, never spoken. */
+object Notes {
+    private val shared = mapOf(
+        "Drop in" to "You lie still while the body gets heavy and you stay awake. Nothing else to do yet.",
+        "Widen" to "You imagine your awareness spreading past your skin, then past the room. If you cannot feel it, pretending is enough.",
+        "Return" to "The sound brightens to wake you up. Move slowly, then write down or say what you got.",
+    )
+    private val own = mapOf(
+        "signal/Widen" to "Your awareness spreads past the body. Then the voice reads your question once, and you let it go.",
+        "signal/Receive: image" to "Notice the first picture that comes, however odd, and say it. A faint idea of a picture counts.",
+        "signal/Receive: words" to "The same with words. They may sound like your own thoughts. Say them anyway.",
+        "signal/Receive: knowing" to "Say what you feel you already know about the question, without explaining it.",
+
+        "bodymap/White: outline" to "Picture a white line around your whole body, as if you were looking at a drawing of yourself.",
+        "bodymap/Red: blood" to "Imagine your circulation in red, and notice any place that seems dull or draws your attention.",
+        "bodymap/Blue: nerves" to "The same with your nerves in blue, from the head down the spine and outward.",
+        "bodymap/Yellow: glands" to "The same with organs and glands in yellow. You do not need to know where they all are.",
+        "bodymap/Orange: muscle, bone" to "The same with muscle and bone in orange. Tension is often easiest to notice here.",
+        "bodymap/Purple: repair" to "Go back to the places you named and imagine sending purple energy into each one. This is the longest part.",
+
+        "intuition/A time you knew" to "Remember a time you just knew something and were right. Find where in your body that sits.",
+        "intuition/A time you hoped" to "Now a time you were sure but wrong. Compare the two feelings and say the difference.",
+        "intuition/What gets in the way" to "Ask what stops you from hearing the first feeling, then imagine putting it down.",
+        "intuition/Your signal" to "Pick one word that brings the true feeling back. You can use it later in daily life.",
+        "intuition/Listen" to "Five quiet minutes. Say your word, wait, and speak anything that comes with that feeling.",
+
+        "pattern/See it" to "Picture your pattern as already true, and look around: where you are, what is different.",
+        "pattern/Feel it" to "Stop watching and be the person living it, on an ordinary day.",
+        "pattern/Set it" to "Say your pattern out loud three times, in the present tense.",
+        "pattern/Release" to "Imagine sending it away, and stop thinking about it.",
+
+        "image/The image" to "Picture a pool of warm gold at the base of your spine, or whatever image comes instead.",
+        "image/The movement" to "Follow it as it rises up the spine and spreads through the nerves to every part of you.",
+        "image/The command" to "The voice reads your line. Say it to the body, then to the place that needs it most.",
+        "image/The result" to "Imagine what is old leaving as grey mist, and look at what remains.",
+        "image/Seal" to "The gold goes back to where it started, and you stop thinking about it.",
+
+        "earth/The beam" to "Imagine a beam of light reaching you from the centre of the galaxy. Any colour that comes is right.",
+        "earth/Through you" to "Imagine the light flowing down through your body, as if you were a pipe it runs through.",
+        "earth/Into the Earth" to "Send it into the ground, first to the place you chose, then to water, forests, animals and people.",
+        "earth/The whole planet" to "Picture the whole Earth glowing and healthy, and listen for a moment.",
+        "earth/Your part" to "Ask for one real thing you can do this week, and say it so that it is recorded.",
+
+        "open/Open" to "About 15 minutes with almost no voice. Wait, and speak whenever something comes. Long gaps are normal.",
+
+        "younger/Take in energy" to "Imagine a beam of white light coming down into you, and breathe it in. You also learn the switch: thumb pressed to finger.",
+        "younger/Off the clock" to "Let go of the time and of your age. It should feel very still.",
+        "younger/Meet the younger one" to "Imagine yourself at your strongest age. Look at them, then ask what you stopped doing.",
+        "younger/Put it on" to "Imagine stepping into that body like a coat, and press the switch to remember it.",
+
+        "notime/No time" to "The voice asks you to drop the idea of before and after. Stillness is the sign to look for.",
+        "notime/Go there" to "Go to the moment you named and look around. Say what you see, who is there and what it tells you.",
+
+        "edge/No time" to "A short stop in stillness on the way to the deepest level.",
+        "edge/The bridge" to "Imagine a place where the world ends, and walk up to it. Say what it looks like.",
+        "edge/Contact" to "Ask whether anyone is there, and who. You can say no, or end the session, at any time.",
+
+        "exit/Expand" to "Imagine a second body of energy filling yours, then growing larger than it.",
+        "exit/Vibration" to "Wait for buzzing or waves in the body, which many people report before leaving. It may not come.",
+        "exit/Rope" to "Climb an imagined rope with imagined arms. Your real arms stay still.",
+        "exit/Turn over" to "Imagine the second body rolling over inside the first. Slow and lazy works better than effort.",
+        "exit/Float" to "Imagine rising off the bed, then going to the door.",
+        "exit/Out" to "Ten mostly quiet minutes to explore, or to drift if you did not separate. Both are fine.",
+
+        "walk/Set out" to "Start walking with your eyes open while the voice reads what you are looking for.",
+        "walk/First pull" to "Go toward the first thing that catches your eye, then stop and describe it.",
+        "walk/Words" to "Look for words around you, and pick the one that seems meant for you.",
+        "walk/Turn" to "Let your feet choose the way, and notice anything that has come up more than once.",
+        "walk/Close" to "Sum up the walk in one sentence.",
+
+        "target/Tune" to "A short settling down. The picture has already been chosen.",
+        "target/Perceive" to "Say colours, shapes and textures. Describe them without guessing what the thing is.",
+        "target/Close" to "Open your eyes. Next you lock your description and choose from four pictures.",
+    )
+    fun of(p: Program, s: Stage): String? = own["${p.id}/${s.title}"] ?: if (Programs.all.any { it.id == p.id }) shared[s.title] else null
+
+    val basics = listOf(
+        "Do I need the tapes first?" to "No. Every journey starts from wide awake and takes you up step by step. If you have the tapes, Wave I is a good, slower introduction to the same levels, and you can mix the two.",
+        "Before you start" to "Choose a time when you will not be disturbed and are not already sleepy. Use headphones with left on the left ear, quiet enough that the voice is easy to hear. Lie on your back or sit back in a chair. Sit up if you tend to fall asleep.",
+        "During" to "Follow the voice loosely. When it asks for something, take the first thing that comes, even if it seems made up. To say it, tap Speak what you receive, or use Go dark and tap anywhere on the black screen. Tap again when you are done.",
+        "Is it real, or am I imagining it?" to "At the time you usually cannot tell, and you do not have to. Say it now and judge it later. The Tests tab is there to check whether what you get is more than chance.",
+        "If nothing happens" to "That is common, above all in the first sessions. Most people get faint thoughts or feelings, not films. Do the same journey a few times before you change to another.",
+        "If you fall asleep" to "Also common, and harmless. Sit up next time, or go earlier in the day.",
+        "If it feels strange" to "Heaviness, tingling, twitches and a feeling of floating are often reported. To stop, open your eyes and move your fingers, or tap End. If it frightens you, stop. Nothing is lost by leaving early.",
+        "Afterwards" to "Write down what you got straight away, because it fades like a dream. Then get up, move and have some water before you drive or do anything that needs care.",
+        "Where to begin" to "Ask and receive, with a small question you can check later. Repeat it two or three times, then go down the list in order.",
+    )
+}

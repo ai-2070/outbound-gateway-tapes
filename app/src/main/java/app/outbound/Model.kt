@@ -18,16 +18,20 @@ fun beats(layers: List<Layer>): String = layers.map { (it.beat * 2).roundToInt()
 @Serializable
 data class Cue(val at: Int, val text: String)
 
+/** The sound behind the tones. All of them are made from the same pink noise, with no recordings. */
+enum class Noise(val label: String) { PINK("Pink"), WAVES("Waves"), WIND("Wind"), DEEP("Deep") }
+
 @Serializable
 data class Stage(
     val title: String,
     val seconds: Int,
     val layers: List<Layer>,
-    /** Pink noise level, 0..1. */
+    /** Background noise level, 0..1. */
     val noise: Float = 0.25f,
     /** Seconds spent sliding from the previous stage's sound to this one's. */
     val glide: Int = 20,
     val cues: List<Cue> = emptyList(),
+    val sound: Noise = Noise.PINK,
 )
 
 @Serializable

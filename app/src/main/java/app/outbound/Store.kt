@@ -55,6 +55,8 @@ data class Data(
     val introSeen: Boolean = false,
     /** Folder the user chose for their own recordings and manuals. */
     val tapesFolder: String? = null,
+    /** Background for the built-in journeys. Lab signals set their own, stage by stage. */
+    val sound: Noise = Noise.PINK,
 )
 
 object Store {

@@ -36,10 +36,65 @@ class Synth(
         }
     }
 
+    /**
+     * Pink noise shaped into each [Noise]. Everything moves far slower than the slowest beat, filters are too wide
+     * to ring like a tone, and both ears get the same signal, so the only difference between them is the tones.
+     */
+    private inner class Background {
+        private val pink = Pink(1)
+        private val rnd = Random(7)
+        private val weight = FloatArray(Noise.entries.size)
+        private var started = false
+        private val low = FloatArray(Noise.entries.size)
+        private val gain = FloatArray(Noise.entries.size)
+        private var breath = 0.0
+        private var waveAt = 0f; private var waveLength = 11f; private var wavePeak = 1f
+        private var gustAt = 0f; private var gustLength = 4f; private var gustFrom = 0.4f; private var gustTo = 0.6f
+
+        private fun ease(x: Float) = x * x * (3 - 2 * x)
+
+        fun fill(buf: FloatArray, n: Int, sound: Noise) {
+            val dt = n.toFloat() / rate
+            breath += 2 * PI * 0.07 * dt
+            // A wave builds slowly, breaks, and drains fast. Lengths follow the openings of the Wave III tapes.
+            waveAt += dt
+            if (waveAt >= waveLength) { waveAt = 0f; waveLength = 8f + rnd.nextFloat() * 8f; wavePeak = 0.75f + rnd.nextFloat() * 0.25f }
+            val top = waveLength - 2.5f
+            val wave = wavePeak * if (waveAt < top) ease(waveAt / top) else ease(1 - (waveAt - top) / 2.5f)
+            gustAt += dt
+            if (gustAt >= gustLength) { gustAt = 0f; gustLength = 3f + rnd.nextFloat() * 5f; gustFrom = gustTo; gustTo = rnd.nextFloat() }
+            val gust = gustFrom + (gustTo - gustFrom) * ease(gustAt / gustLength)
+
+            buf.fill(0f, 0, n)
+            for (i in 0 until n) dry[i] = pink.next()
+            for (s in Noise.entries) {
+                val k = s.ordinal
+                val w0 = weight[k]
+                val goal = if (s == sound) 1f else 0f
+                weight[k] = if (!started) goal else if (goal > w0) min(goal, w0 + dt / 2) else max(goal, w0 - dt / 2)
+                val cutoff = when (s) { Noise.PINK -> 0f; Noise.WAVES -> 500f + 5500f * wave; Noise.WIND -> 250f + 750f * gust; Noise.DEEP -> 180f }
+                val g = weight[k] * when (s) {
+                    Noise.PINK -> 0.8f + 0.2f * sin(breath).toFloat()
+                    Noise.WAVES -> 0.45f + 1.0f * wave
+                    Noise.WIND -> 0.6f + 1.1f * gust
+                    Noise.DEEP -> 1.5f
+                }
+                val g0 = if (started) gain[k] else g
+                gain[k] = g
+                if (g0 == 0f && g == 0f) { low[k] = 0f; continue }
+                val c = if (s == Noise.PINK) 1f else 1f - kotlin.math.exp(-2 * PI.toFloat() * cutoff / rate)
+                var y = low[k]
+                for (i in 0 until n) { y += c * (dry[i] - y); buf[i] += y * (g0 + (g - g0) * i / n) }
+                low[k] = y
+            }
+            started = true
+        }
+        private val dry = FloatArray(BLOCK)
+    }
+
     private val voices = Array(MAX_LAYERS) { Voice() }
-    private val pinkL = Pink(1); private val pinkR = Pink(2)
+    private val background = Background(); private val hiss = FloatArray(BLOCK)
     private var noise = 0f; private var fromNoise = 0f
-    private var swell = 0.0
     private var master = 0f
     private var glideFrames = 1L
     private var stageFrame = 0L
@@ -128,16 +183,15 @@ class Synth(
             else -> min(ceiling, master + n / (2.5f * rate))
         }
 
-        swell += 2 * PI * 0.07 * n / rate
         val noiseFrom = noise
         noise = fromNoise + (s.noise - fromNoise) * p
-        val sw = 0.8f + 0.2f * sin(swell).toFloat()
+        background.fill(hiss, n, s.sound)
 
         for (i in 0 until n) {
             val m = masterFrom + (master - masterFrom) * i / n
-            val ng = (noiseFrom + (noise - noiseFrom) * i / n) * sw * NOISE_SCALE * m
-            out[offset + i * 2] = pinkL.next() * ng
-            out[offset + i * 2 + 1] = pinkR.next() * ng
+            val ng = (noiseFrom + (noise - noiseFrom) * i / n) * NOISE_SCALE * m
+            out[offset + i * 2] = hiss[i] * ng
+            out[offset + i * 2 + 1] = hiss[i] * ng
         }
         // Many loud layers are scaled down together so the mix keeps its balance and never clips.
         val room = min(1f, MAX_GAIN / max(0.01f, s.layers.sumOf { it.gain.toDouble() }.toFloat()))
