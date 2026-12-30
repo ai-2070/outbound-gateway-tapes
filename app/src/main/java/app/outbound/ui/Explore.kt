@@ -11,29 +11,30 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.outbound.*
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
-fun Explore(data: Data, basics: () -> Unit, open: (String) -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String) -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
     Box(Modifier.fillMaxWidth().height(230.dp)) {
         Rings(Layer(196f, 204f), Modifier.fillMaxSize())
         Text("Where to?", Modifier.align(Alignment.BottomStart).padding(horizontal = 22.dp, vertical = 8.dp), style = Display)
     }
     Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 32.dp)) {
         Quiet("New to this? Read the basics", Modifier.offset(x = (-12).dp), onClick = basics)
+        Quiet("Settings and about", Modifier.offset(x = (-12).dp), color = Dim, onClick = settings)
         Programs.groups.forEachIndexed { i, g ->
             Text(g.title, Modifier.padding(top = if (i == 0) 14.dp else 34.dp), style = Title, color = Ember)
             Text(g.note, Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
-            g.programs.forEach { p -> ProgramRow(p, if (g.numbered) Programs.journeys.indexOf(p) + 1 else null) { open(p.id) } }
+            g.programs.forEach { p -> ProgramRow(p, Programs.number(p)) { open(p.id) } }
         }
         if (data.programs.isNotEmpty()) {
             Text("Your signals", Modifier.padding(top = 34.dp, bottom = 4.dp), style = Title, color = Ember)
             data.programs.forEach { ProgramRow(it) { open(it.id) } }
         }
-        Spacer(Modifier.height(22.dp))
-        Toggle("Spoken guidance", "A voice gives the prompts during a journey", data.speech) { v -> Store.update { it.copy(speech = v) } }
     }
 }
 
@@ -111,6 +112,10 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
     var before by remember { mutableIntStateOf(5) }
     var months by remember { mutableIntStateOf(1) }
     val headphones = rememberHeadphones()
+    var sample by remember { mutableStateOf<Player?>(null) }
+    fun hush() { sample?.synth?.stop(); sample = null }
+    DisposableEffect(Unit) { onDispose { sample?.synth?.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { hush() }
 
     if (p.brief.isNotEmpty()) { Text(p.brief); Spacer(Modifier.height(18.dp)) }
     p.ask?.let { Field(ask, { v -> ask = v }, it, lines = 2); Spacer(Modifier.height(18.dp)) }
@@ -124,7 +129,8 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
 
     Shape(p, Modifier.fillMaxWidth().height(72.dp))
     Spacer(Modifier.height(8.dp))
-    var explain by remember { mutableStateOf(false) }
+    val data by Store.data.collectAsState()
+    val explain = data.explain
     p.stages.forEach { s ->
         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
             Text(s.title, Modifier.weight(1f).padding(end = 6.dp), style = Small)
@@ -136,7 +142,7 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
     }
 
     if (p.stages.any { Notes.of(p, it) != null })
-        Quiet(if (explain) "Hide the explanations" else "Explain each stage", Modifier.offset(x = (-12).dp), color = Ember) { explain = !explain }
+        Quiet(if (explain) "Hide the explanations" else "Explain each stage", Modifier.offset(x = (-12).dp), color = Ember) { Store.update { it.copy(explain = !explain) } }
 
     val levels = p.stages.mapNotNull(Programs::focus).distinct().filter { it != Focus.AWAKE }.sorted()
     if (levels.isNotEmpty()) {
@@ -154,14 +160,18 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
         Spacer(Modifier.height(10.dp))
     }
     if (Programs.all.any { it.id == p.id }) {
-        SoundChoice(Store.data.collectAsState().value.sound) { n -> Store.update { it.copy(sound = n) } }
+        SoundChoice(data.sound) { n -> Store.update { it.copy(sound = n) }; sample?.synth?.edit(Programs.sample(p, n).stages[0]) }
+        if (Session.running.collectAsState().value == null)
+            Quiet(if (sample == null) "Listen" else "Stop listening", Modifier.offset(x = (-12).dp), color = Ember) {
+                if (sample == null) sample = Player(Synth(Player.RATE, Programs.sample(p, data.sound))) else hush()
+            }
         Spacer(Modifier.height(10.dp))
     }
     Toggle("Blind signal", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }
     Spacer(Modifier.height(16.dp))
-    if (!headphones) Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember)
+    if (!headphones && !data.mono) Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember)
     val missing = p.pattern && ask.isBlank()
     if (missing) Text("Fill in your line above first.", Modifier.padding(bottom = 12.dp), color = Ember)
-    Primary(if (headphones) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { start(ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
+    Primary(if (headphones || data.mono) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { hush(); start(ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
     if (onEdit != null) Quiet(if (Programs.all.any { it.id == p.id }) "Copy to Lab and change it" else "Edit in Lab", Modifier.fillMaxWidth(), onClick = onEdit)
 }

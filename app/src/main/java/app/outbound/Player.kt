@@ -20,10 +20,12 @@ class Player(val synth: Synth, private val tick: () -> Unit = {}, private val do
             val track = AudioTrack.Builder().setAudioFormat(format).setAudioAttributes(ATTRIBUTES)
                 .setBufferSizeInBytes(maxOf(min * 2, RATE / 5 * 8)).build()
             val buffer = FloatArray(FRAMES * 2)
+            val ears = Ears()
             try {
                 track.play()
                 while (alive && !synth.finished) {
                     synth.render(buffer, FRAMES)
+                    Store.data.value.let { ears.apply(buffer, FRAMES, it.balance, it.mono) }
                     if (track.write(buffer, 0, buffer.size, AudioTrack.WRITE_BLOCKING) < 0) break
                     tick()
                 }

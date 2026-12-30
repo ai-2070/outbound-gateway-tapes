@@ -1,30 +1,65 @@
 # Outbound
 
-Android app for exploring altered states with binaural tones: a different frequency in each ear, changing on a
-timer, with something to do at each stage. Everything stays on the phone. There is no internet permission.
+An Android app for exploring altered states with sound: a different tone in each ear, changing on a timer, with
+something to do at each stage. Speak what arrives, keep it in a journal, and test whether it holds up.
+
+<p>
+  <img src="docs/screens/explore.png" width="24%" alt="Explore: the journeys in suggested order">
+  <img src="docs/screens/journey.png" width="24%" alt="A journey's start page with each stage explained">
+  <img src="docs/screens/lab.png" width="24%" alt="Lab: setting the tone for each ear">
+  <img src="docs/screens/tests.png" width="24%" alt="Tests: predictions and journeys compared">
+</p>
+
+> **Before you use it.** Headphones at a low volume. Never while driving. Skip it if you have epilepsy or have had
+> psychosis or mania, unless a doctor says otherwise. If it starts costing you sleep or leaves you frightened or unlike
+> yourself, stop and talk to someone.
+
+**What is known.** People do report strong experiences with sounds like these. Studies of whether the beat itself causes
+them are mixed. Nothing shows that sound or imagery cures illness, reverses ageing or gives knowledge you could not have,
+and this app is not medical treatment. The Tests tab exists so you can check for yourself.
+
+**Independent.** Inspired by the Gateway material, but not affiliated with or endorsed by the Monroe Institute, Monroe
+Products or Hemi-Sync. It contains none of their recordings or texts.
+
+**Private.** No internet permission, no account, no ads, no tracking. Android's own backup, if you have it on, includes
+what you write but not your voice recordings.
+
+## Install
+
+Needs Android 8.0 or later. Download the APK from the latest release, open it on the phone and allow the install. Android
+warns about it because it does not come from the Play Store.
+
+**Coming from 1.0 or 1.1:** those were signed with a different key, so Android will not install 1.2 over them. In the old
+app, use *Journal > Export* to keep a text copy, uninstall it, then install 1.2. Old entries cannot be loaded back in.
+From 1.2 on, updates install normally, and *Settings and about > Back up or restore* saves everything.
 
 ## What is in it
 
-- **Explore**: twelve guided journeys (Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
+- **Explore**: thirteen guided journeys (First look, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
 - **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled.
 - **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, spoken text, and stop or hold at the end. "Listen" plays changes as you make them.
-- **Tests**: sealed-picture trials scored against chance, blind beat / no-beat sessions, and a tally of predictions.
-- **Journal**: sessions, synchronicities, dreams and locked predictions, with search and text export.
+- **Tests**: sealed-picture trials scored against chance, blind beat / no-beat sessions, a tally of predictions, and which journeys took you furthest.
+- **Journal**: sessions, synchronicities, dreams and locked predictions, with search, text export, and backup to a single file.
+- **Settings and about**: spoken guidance, balance between the ears, a mode for hearing with one ear, backup, and about.
 
 Body map and Younger ask for a 0 to 10 rating before and after. Set `rate` on any program to get the same.
 
 Any journey can start after a silent delay (30 min, 4½ h, 6 h), for use during sleep.
 
-## Build and install
+## Build
 
-Needs JDK 17+ and Android SDK 36. In PowerShell, from this folder:
+JDK 17+ and Android SDK 36. In PowerShell, from this folder:
 
-    $env:JAVA_HOME = "$env:USERPROFILE\Android\jdk-17.0.21.1+2"
+    $env:JAVA_HOME = "<path to a JDK>"
     .\gradlew.bat installDebug          # builds and installs on the connected phone
-    .\gradlew.bat testDebugUnitTest     # audio engine tests
+    .\gradlew.bat testDebugUnitTest     # tests
+    .\gradlew.bat assembleRelease       # app/build/outputs/apk/release/
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. It is signed with this PC's debug key. An APK built
-on another PC will not install over it, and uninstalling erases the journal, so export first.
+Debug builds are `app.outbound.debug`. They install next to the released app and have their own journal.
+
+A signed release needs the release key in `<home>/Android/outbound-key/`: the `.jks` file and a `keystore.properties` with
+`storeFile`, `keyAlias`, `storePassword` and `keyPassword`. Without it the release APK is unsigned. **Back that folder up
+and never commit it.** If it is lost, nobody can update without uninstalling first.
 
 ## Where to change things
 
@@ -39,8 +74,12 @@ All under `app/src/main/java/app/outbound/`:
 | Voice, notification, pausing, delay | `SessionService.kt` |
 | Voice speed and pitch | `onInit` in `SessionService.kt` |
 | What is saved | `Store.kt` (new fields need default values, or old journals stop loading) |
+| Hearing balance and one-ear mode | `Ears.kt` |
+| Backup file and restore rules | `Backup.kt` |
+| Journey averages in Tests | `Stats.kt` |
+| About text | `about` in `Notes.kt` |
 | Colours, text sizes, ring visual | `ui/Theme.kt` |
-| Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Tests.kt`, `Journal.kt` |
+| Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Tests.kt`, `Journal.kt`, `Settings.kt` |
 
 A stage looks like this:
 

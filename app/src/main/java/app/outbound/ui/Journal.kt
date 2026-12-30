@@ -16,7 +16,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.util.Log
 import app.outbound.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -25,10 +31,9 @@ fun day(t: Long): String = DateFormat.getDateInstance(DateFormat.LONG).format(Da
 fun date(t: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(t))
 
 @Composable
-fun Journal(data: Data, open: (String) -> Unit, new: (Kind) -> Unit) {
+fun Journal(data: Data, open: (String) -> Unit, backup: () -> Unit, new: (Kind) -> Unit) {
     var query by remember { mutableStateOf("") }
     var kind by remember { mutableStateOf<Kind?>(null) }
-    val context = LocalContext.current
     val shown = remember(data.entries, query, kind) {
         data.entries.filter { e -> (kind == null || e.kind == kind) && (query.isBlank() || listOf(e.title, e.text, e.intent).any { it.contains(query.trim(), true) }) }
             .sortedByDescending { it.time }
@@ -37,10 +42,7 @@ fun Journal(data: Data, open: (String) -> Unit, new: (Kind) -> Unit) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Journal", Modifier.weight(1f), style = Display)
-                if (data.entries.isNotEmpty()) Quiet("Export", color = Dim) {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, export(data))
-                    context.startActivity(Intent.createChooser(send, "Export journal"))
-                }
+                Quiet("Back up", color = Dim, onClick = backup)
             }
             val ready = data.entries.filter { it.ready(System.currentTimeMillis()) }
             if (ready.isNotEmpty()) {
@@ -71,6 +73,58 @@ fun Journal(data: Data, open: (String) -> Unit, new: (Kind) -> Unit) {
         if (shown.isEmpty() && data.entries.isNotEmpty()) item { Text("Nothing matches.", Modifier.padding(top = 16.dp), color = Dim) }
     }
 }
+
+@Composable
+fun BackupPage(data: Data, onBack: () -> Unit) = Page("Back up", onBack) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    fun run(failed: String, work: () -> String) {
+        busy = true; result = null
+        scope.launch {
+            result = try { withContext(Dispatchers.IO) { work() } } catch (e: Exception) { Log.e("Backup", "Failed", e); failed }
+            busy = false
+        }
+    }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) run("The backup could not be saved. Try another folder.") {
+            val d = Store.data.value
+            Backup.write(d, Store.captures, checkNotNull(context.contentResolver.openOutputStream(uri, "wt")))
+            "Saved ${count(d.entries.size, "entry", "entries")} and ${count(d.entries.sumOf { it.captures.size }, "recording", "recordings")}."
+        }
+    }
+    val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) run("That file could not be read as an Outbound backup. Your journal was not changed.") {
+            val other = Backup.read(checkNotNull(context.contentResolver.openInputStream(uri)), Store.captures)
+            val had = Store.data.value.entries.size
+            Store.update { Backup.merge(it, other) }
+            val added = Store.data.value.entries.size - had
+            if (added == 0) "Nothing new in that backup. Every entry is already here." else "Added ${count(added, "entry", "entries")}."
+        }
+    }
+    Text("Your journal is kept on this phone. Uninstalling the app erases it, so keep a copy somewhere else.")
+    Spacer(Modifier.height(18.dp))
+    Primary("Save a backup", Modifier.fillMaxWidth(), !busy && (data.entries.isNotEmpty() || data.programs.isNotEmpty())) {
+        save.launch("outbound-${java.time.LocalDate.now()}.zip")
+    }
+    Text("One file with your entries, voice recordings and Lab signals. It is not encrypted, so anyone who has it can read it.", Modifier.padding(top = 8.dp), style = Small, color = Dim)
+    Spacer(Modifier.height(18.dp))
+    Quiet("Restore from a backup", Modifier.offset(x = (-12).dp), !busy, Ember) { load.launch(arrayOf("application/zip", "application/octet-stream")) }
+    Text("Adds what is missing. Nothing on this phone is replaced or deleted.", style = Small, color = Dim)
+    if (data.entries.isNotEmpty()) {
+        Spacer(Modifier.height(18.dp))
+        Quiet("Share as text", Modifier.offset(x = (-12).dp), !busy, Ember) {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, export(data))
+            context.startActivity(Intent.createChooser(send, "Share journal"))
+        }
+        Text("Readable anywhere, but it cannot be restored and has no recordings.", style = Small, color = Dim)
+    }
+    if (busy) Text("Working. Keep this page open.", Modifier.padding(top = 22.dp), color = Dim)
+    result?.let { Text(it, Modifier.padding(top = 22.dp), color = Ember) }
+}
+
+private fun count(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
 
 private fun export(d: Data) = d.entries.sortedBy { it.time }.joinToString("\n\n") { e ->
     buildList {

@@ -57,6 +57,27 @@ fun Tests(data: Data, begin: () -> Unit, quick: () -> Unit, openEntry: (String) 
     else Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Stat("Came true", "${p.count { it.outcome == Outcome.HIT }}"); Stat("Did not", "${p.count { it.outcome == Outcome.MISS }}"); Stat("Waiting", "${p.count { it.outcome == Outcome.OPEN }}")
     }
+    val done = p.count { it.outcome != Outcome.OPEN }
+    if (done in 1..19) Text("Wait for about 20 answered ones before you read much into it, and log the misses too.", Modifier.padding(top = 8.dp), color = Dim)
+    else if (done >= 20) Text("${(p.count { it.outcome == Outcome.HIT } * 100f / done).roundToInt()}% came true. How good that is depends on how likely they were anyway.", Modifier.padding(top = 8.dp), color = Dim)
+    val patterns = data.entries.filter { it.due != null }
+    if (patterns.isNotEmpty()) Text("Patterns: ${patterns.count { it.outcome == Outcome.HIT }} came true, ${patterns.count { it.outcome == Outcome.MISS }} did not, ${patterns.count { it.outcome == Outcome.OPEN }} waiting.", Modifier.padding(top = 8.dp))
+
+    HorizontalDivider(Modifier.padding(vertical = 22.dp), color = Line)
+    Text("Your journeys", style = Title)
+    val stats = remember(data.entries) { journeyStats(data.entries) }
+    if (stats.isEmpty()) Text("After a few sessions, this shows which journeys take you furthest.", Modifier.padding(top = 4.dp))
+    else Text("Deepest first. Journeys with fewer than $ENOUGH sessions come last, because one good night proves little.", Modifier.padding(top = 4.dp), style = Small, color = Dim)
+    stats.forEach { s ->
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+            Column(Modifier.weight(1f).padding(end = 14.dp)) {
+                Text(s.title)
+                Text("${s.sessions} ${if (s.sessions == 1) "session" else "sessions"}, spoke ${"%.1f".format(s.spoken)} times on average", style = Small, color = Dim)
+                if (s.before != null && s.after != null) Text("Rating ${"%.1f".format(s.before)} before, ${"%.1f".format(s.after)} after", style = Small, color = Dim)
+            }
+            Text(s.depth?.let { "%.1f of 10".format(it) } ?: "not rated", color = if (s.depth != null) Ember else Dim)
+        }
+    }
 }
 
 private fun avg(l: List<Entry>) = if (l.isEmpty()) "none yet" else "%.1f".format(l.mapNotNull { it.depth }.average())

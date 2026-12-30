@@ -8,6 +8,9 @@ object Notes {
         "Return" to "The sound brightens to wake you up. Move slowly, then write down or say what you got.",
     )
     private val own = mapOf(
+        "first/Settle" to "Lie or sit still and listen. The slow pulse is the difference between your two ears.",
+        "first/Receive" to "Ask one small question in your head, then say the first thing that comes, whatever it is.",
+
         "signal/Widen" to "Your awareness spreads past the body. Then the voice reads your question once, and you let it go.",
         "signal/Receive: image" to "Notice the first picture that comes, however odd, and say it. A faint idea of a picture counts.",
         "signal/Receive: words" to "The same with words. They may sound like your own thoughts. Say them anyway.",
@@ -85,6 +88,14 @@ object Notes {
         "If you fall asleep" to "Also common, and harmless. Sit up next time, or go earlier in the day.",
         "If it feels strange" to "Heaviness, tingling, twitches and a feeling of floating are often reported. To stop, open your eyes and move your fingers, or tap End. If it frightens you, stop. Nothing is lost by leaving early.",
         "Afterwards" to "Write down what you got straight away, because it fades like a dream. Then get up, move and have some water before you drive or do anything that needs care.",
-        "Where to begin" to "Ask and receive, with a small question you can check later. Repeat it two or three times, then go down the list in order.",
+        "Where to begin" to "First look, which takes five minutes. Then Ask and receive, with a small question you can check later. Repeat that two or three times, then go down the list in order.",
+        "What is known, and what is not" to "People do report strong experiences with sounds like these. Studies of whether the beat itself causes them are mixed, and nothing shows that sound or imagery cures illness, reverses ageing or gives knowledge you could not have. That is why this app has a Tests tab.",
+    )
+
+    val about = listOf(
+        "What it is" to "Sounds and spoken journeys for exploring altered states, and a journal and tests to judge what comes of it.",
+        "Who made this" to "An independent project inspired by the Gateway material. It is not affiliated with or endorsed by the Monroe Institute, Monroe Products or Hemi-Sync, and contains none of their recordings or texts.",
+        "Where the sounds come from" to "The app makes every sound as it plays. Many of the tone pairs were measured from the Gateway recordings. The journeys, timing and wording are this app's own.",
+        "Privacy" to "The app has no internet permission, no account, no ads and no tracking. What you write and record stays on this phone, unless you back it up or share it, or Android's own backup is on. That backup includes what you write but not your voice recordings.",
     )
 }

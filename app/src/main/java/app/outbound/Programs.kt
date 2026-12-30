@@ -48,6 +48,12 @@ object Programs {
         back, foodReturn -> Focus.AWAKE
         else -> if (walk.stages.any { it.layers == s.layers }) Focus.AWAKE else null
     }
+    /** The deepest stage with [sound] behind it, held, to hear before beginning. */
+    fun sample(p: Program, sound: Noise): Program {
+        val s = p.stages.maxBy { focus(it)?.ordinal ?: 0 }
+        return Program("sample", "Sample", stages = listOf(s.copy(seconds = 60, glide = 2, cues = emptyList(), sound = sound)), holdLast = true)
+    }
+
     fun deepest(p: Program): Focus? = p.stages.mapNotNull(::focus).maxOrNull()
 
     private fun drop(seconds: Int = 240) = Stage(
@@ -64,6 +70,26 @@ object Programs {
             Cue(35, "Feel your hands. Feel the room."),
             Cue(seconds - 20, "Open your eyes. Record it now, before it fades."),
         )
+    )
+
+    val first = Program(
+        "first", "First look",
+        "Five minutes, to hear how it works.",
+        listOf(
+            Stage("Settle", 90, f10, 0.35f, 30, listOf(
+                Cue(5, "Eyes closed. You will hear a slow pulse between your ears. Let the body get heavy."),
+                Cue(50, "The body can rest. You stay awake."),
+            )),
+            Stage("Widen", 60, f12, 0.25f, 25, listOf(
+                Cue(5, "Now imagine you are bigger than your body. Bigger than the room."),
+            )),
+            Stage("Receive", 80, f12, 0.2f, 10, listOf(
+                Cue(5, "Ask silently: what should I notice today? Take the first thing that comes."),
+                Cue(40, "Say it out loud, even if it seems like nothing."),
+            )),
+            home(70),
+        ),
+        brief = "A short version of what the longer journeys do. Five minutes is not enough to go deep, so do not expect to. Listen to the sound, meet the voice, and try speaking one thing.",
     )
 
     val signal = Program(
@@ -493,6 +519,7 @@ object Programs {
 
     /** Explore, in the order to play it: easiest first. */
     val groups = listOf(
+        Group("First time", "Try this before anything else.", listOf(first), numbered = false),
         Group("Start here", "The voice stays with you. Repeat these until Focus 10 and 12 feel familiar.", listOf(signal, bodyMap, intuition)),
         Group("Make a change", "Also Focus 12. You hold a picture of something new, then let it go.", listOf(pattern, image, earth)),
         Group("Then", "Longer silences, or on to Focus 15. You have to stay awake on your own.", listOf(open, younger, noTime)),
@@ -500,6 +527,9 @@ object Programs {
         Group("Any time", "On your feet, no level to reach.", listOf(walk), numbered = false),
     )
     val journeys = groups.flatMap { it.programs }
+    private val order = groups.filter { it.numbered }.flatMap { it.programs }
+    /** Place in the suggested order, or null for journeys outside it. */
+    fun number(p: Program): Int? = order.indexOf(p).takeIf { it >= 0 }?.plus(1)
     val all = journeys + target
 
     fun blank(id: String) = Program(
@@ -522,6 +552,7 @@ object Pictures {
     )
     private val byId = groups.flatten().associateBy { it.id }
     operator fun get(id: String) = byId.getValue(id)
+    fun has(id: String) = id in byId
 
     fun newTrial(rnd: java.util.Random = java.security.SecureRandom()): Trial {
         val options = groups.shuffled(rnd).take(4).map { it[rnd.nextInt(it.size)].id }

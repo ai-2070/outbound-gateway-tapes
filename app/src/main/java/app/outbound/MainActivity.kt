@@ -77,19 +77,21 @@ private fun App() {
                         }
                     }
                     "basics" -> Basics(back)
+                    "settings" -> Settings(data, back) { route = "backup:" }
+                    "backup" -> BackupPage(data, back)
                     "tape" -> TapePage(id, shelf, back, { route = "manual:$it" }) { p, q, d -> start(p, q, d, false, null) }
                     "manual" -> ManualPage(id.toInt(), shelf, back)
                     "edit" -> program(id)?.let { p -> Editor(p, back) { route = "prep:$id" } }
                     "new" -> NewEntry(Kind.valueOf(id), back)
                     "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, back) }
                     else -> when (tab) {
-                        0 -> Explore(data, { route = "basics:" }) { route = "prep:$it" }
+                        0 -> Explore(data, { route = "basics:" }, { route = "settings:" }) { route = "prep:$it" }
                         1 -> TapesTab(data, shelf) { route = "tape:$it" }
                         2 -> Lab(data) { route = "edit:$it" }
                         3 -> Tests(data, { route = "prep:target" }, {
                             val e = Entry(kind = Kind.SESSION, title = "Quick trial", trial = Pictures.newTrial()); Store.add(e); route = "entry:${e.id}"
                         }) { route = "entry:$it" }
-                        else -> Journal(data, { route = "entry:$it" }) { route = "new:${it.name}" }
+                        else -> Journal(data, { route = "entry:$it" }, { route = "backup:" }) { route = "new:${it.name}" }
                     }
                 }
             }
@@ -121,7 +123,7 @@ private fun Intro() = Page(null) {
     Spacer(Modifier.height(14.dp))
     Text("Speak what you receive. Test it. Keep what holds up.")
     Spacer(Modifier.height(22.dp))
-    Text("Use headphones at a low volume. Never while driving. Skip this if you have epilepsy or have had psychosis or mania, unless a doctor says otherwise. If it starts costing you sleep or leaves you frightened or unlike yourself, stop and talk to someone.", style = Small, color = Dim)
+    Text(SAFETY, style = Small, color = Dim)
     Spacer(Modifier.height(22.dp))
     Primary("Continue", Modifier.fillMaxWidth()) { Store.update { it.copy(introSeen = true) } }
 }

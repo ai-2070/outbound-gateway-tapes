@@ -32,6 +32,7 @@ class TapePlayer(context: Context, uri: Uri, delaySeconds: Int, private val tick
             if (!paused) {
                 if (delayMs > 0) { delayMs = maxOf(0, delayMs - passed); if (delayMs == 0L) media.start() } else heardMs += passed
             }
+            balance()
             tick(this@TapePlayer)
             main.postDelayed(this, 250)
         }
@@ -39,12 +40,14 @@ class TapePlayer(context: Context, uri: Uri, delaySeconds: Int, private val tick
 
     init {
         media.setAudioAttributes(Player.ATTRIBUTES)
-        media.setOnPreparedListener { ready = true; last = SystemClock.elapsedRealtime(); if (delayMs <= 0 && !paused) media.start(); loop.run() }
+        media.setOnPreparedListener { ready = true; balance(); last = SystemClock.elapsedRealtime(); if (delayMs <= 0 && !paused) media.start(); loop.run() }
         media.setOnCompletionListener { end(false) }
         media.setOnErrorListener { _, what, extra -> Log.e("TapePlayer", "error $what $extra"); end(true); true }
         try { media.setDataSource(context, uri); media.prepareAsync() }
         catch (e: Exception) { Log.e("TapePlayer", "Cannot open", e); main.post { end(true) } }
     }
+
+    private fun balance() { val (l, r) = earGains(Store.data.value.balance); media.setVolume(l, r) }
 
     fun startNow() { if (ready && delayMs > 0) { delayMs = 0; if (!paused) media.start() } }
     fun jump(seconds: Int) { if (ready && !over && delayMs <= 0) media.seekTo((media.currentPosition + seconds * 1000).coerceIn(0, maxOf(0, media.duration - 1000))) }

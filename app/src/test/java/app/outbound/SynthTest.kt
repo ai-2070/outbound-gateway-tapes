@@ -182,4 +182,34 @@ class SynthTest {
         assertEquals(0.0781, chanceOfAtLeast(5, 10), 0.0002)
         assertEquals(0.0409, chanceOfAtLeast(9, 20), 0.0002)
     }
+
+    @Test fun numbersFollowTheSuggestedOrderAndSamplesHoldTheChosenSound() {
+        assertNull(Programs.number(Programs.first)); assertNull(Programs.number(Programs.walk))
+        assertEquals(1, Programs.number(Programs.signal))
+        assertEquals(300, Programs.first.seconds)
+        for (p in Programs.journeys) Programs.sample(p, Noise.WIND).let { assertTrue(it.holdLast); assertEquals(Noise.WIND, it.stages.single().sound); assertEquals(Programs.deepest(p), Programs.deepest(it)) }
+    }
+
+    @Test fun balanceOnlyTurnsDownAndNeverClicks() {
+        for (b in -BALANCE_MAX..BALANCE_MAX) { val (l, r) = earGains(b); assertEquals(1f, maxOf(l, r)); assertTrue(minOf(l, r) >= 0.099f) }
+        assertTrue(earGains(5).first < 1f); assertTrue(earGains(-5).second < 1f)
+        val ears = Ears(); val n = 2400
+        fun ones() = FloatArray(2 * n) { if (it % 2 == 0) 1f else -1f }
+        var last = ones().also { ears.apply(it, n, 0, false) }
+        assertArrayEquals(ones(), last, 0f)
+        for ((b, m) in listOf(BALANCE_MAX to false, -BALANCE_MAX to false, 0 to true, 0 to false)) {
+            val x = ones().also { ears.apply(it, n, b, m) }
+            for (ch in 0..1) {
+                assertTrue(abs(x[ch] - last[2 * n - 2 + ch]) < 0.002f)
+                for (i in 1 until n) assertTrue(abs(x[2 * i + ch] - x[2 * i - 2 + ch]) < 0.002f)
+            }
+            last = x
+        }
+    }
+
+    @Test fun oneEarGetsBothTones() {
+        val s = Synth(rate, prog(stage(200f, 210f, 60))); val x = render(s, 6f); Ears().apply(x, x.size / 2, 0, true)
+        for (ch in 0..1) { val a = amp(x, ch, 200.0, 4f, 6f); val b = amp(x, ch, 210.0, 4f, 6f); assertTrue(a > 0.05); assertEquals(a, b, a * 0.05) }
+        assertTrue(x.all { abs(it) < 1f })
+    }
 }

@@ -57,10 +57,16 @@ data class Data(
     val tapesFolder: String? = null,
     /** Background for the built-in journeys. Lab signals set their own, stage by stage. */
     val sound: Noise = Noise.PINK,
+    /** Show what each stage asks for on a journey's start page. */
+    val explain: Boolean = true,
+    /** Hearing balance, -[BALANCE_MAX]..[BALANCE_MAX]. Above zero turns the left ear down, below zero the right. */
+    val balance: Int = 0,
+    /** Play both tones in both ears, for hearing with one ear. */
+    val mono: Boolean = false,
 )
 
 object Store {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val state = MutableStateFlow(Data())
     val data = state.asStateFlow()
     private var file: AtomicFile? = null
