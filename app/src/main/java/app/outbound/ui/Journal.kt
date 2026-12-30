@@ -1,0 +1,214 @@
+package app.outbound.ui
+
+import android.content.Intent
+import android.media.MediaPlayer
+import android.text.format.DateUtils
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
+import app.outbound.*
+import java.io.File
+import java.text.DateFormat
+import java.util.Date
+
+fun day(t: Long): String = DateFormat.getDateInstance(DateFormat.LONG).format(Date(t))
+fun date(t: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(t))
+
+@Composable
+fun Journal(data: Data, open: (String) -> Unit, new: (Kind) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf<Kind?>(null) }
+    val context = LocalContext.current
+    val shown = remember(data.entries, query, kind) {
+        data.entries.filter { e -> (kind == null || e.kind == kind) && (query.isBlank() || listOf(e.title, e.text, e.intent).any { it.contains(query.trim(), true) }) }
+            .sortedByDescending { it.time }
+    }
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding().imePadding(), contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 32.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Journal", Modifier.weight(1f), style = Display)
+                if (data.entries.isNotEmpty()) Quiet("Export", color = Dim) {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, export(data))
+                    context.startActivity(Intent.createChooser(send, "Export journal"))
+                }
+            }
+            val ready = data.entries.filter { it.ready(System.currentTimeMillis()) }
+            if (ready.isNotEmpty()) {
+                Text("Time to check. Did it happen?", Modifier.padding(top = 14.dp), style = Small, color = Dim)
+                ready.forEach { e -> Quiet("“${e.intent}”", Modifier.offset(x = (-12).dp), color = Ember) { open(e.id) } }
+            }
+            Text("Log", Modifier.padding(top = 14.dp), style = Small, color = Dim)
+            Row(Modifier.padding(top = 6.dp, bottom = 16.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(Kind.SYNC, Kind.PREDICTION, Kind.DREAM).forEach { k -> Choice("+ ${k.label}", false) { new(k) } }
+            }
+            if (data.entries.isNotEmpty()) {
+                Field(query, { query = it }, "Search for a word, name or number")
+                Row(Modifier.padding(vertical = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Choice("All", kind == null) { kind = null }
+                    Kind.entries.forEach { k -> Choice(k.label, kind == k) { kind = k } }
+                }
+            } else Text("Sessions land here on their own. Add coincidences and dreams the moment they happen, then search for what repeats.", color = Dim)
+        }
+        items(shown, key = { it.id }) { e ->
+            Column(Modifier.fillMaxWidth().clickable { open(e.id) }.padding(top = 14.dp)) {
+                Text(e.title.ifBlank { e.kind.label }, style = Title)
+                Text("${e.kind.label}, ${DateUtils.getRelativeTimeSpanString(e.time)}" + when (e.outcome) { Outcome.OPEN -> if (e.due != null) ", check on ${day(e.due)}" else ", waiting"; Outcome.HIT -> ", came true"; Outcome.MISS -> ", did not happen"; null -> "" }, style = Small, color = Dim)
+                val body = e.text.ifBlank { e.intent }
+                if (body.isNotBlank()) Text(body, Modifier.padding(top = 4.dp), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                HorizontalDivider(Modifier.padding(top = 14.dp), color = Line)
+            }
+        }
+        if (shown.isEmpty() && data.entries.isNotEmpty()) item { Text("Nothing matches.", Modifier.padding(top = 16.dp), color = Dim) }
+    }
+}
+
+private fun export(d: Data) = d.entries.sortedBy { it.time }.joinToString("\n\n") { e ->
+    buildList {
+        add("${date(e.time)}  ${e.kind.label}: ${e.title}")
+        if (e.intent.isNotBlank()) add((if (e.due != null) "Pattern: " else "Asked: ") + e.intent)
+        e.due?.let { add("Check on: ${day(it)}") }
+        if (e.text.isNotBlank()) add(e.text)
+        e.depth?.let { add("Depth: $it/10") }
+        if (e.before != null) add("${e.rate} Before ${e.before}, after ${e.after ?: "not rated"}")
+        e.outcome?.let { add("Outcome: ${it.name.lowercase()}") }
+        e.trial?.pick?.let { p -> add("Picture: ${Pictures[e.trial.target].name}. Picked: ${Pictures[p].name}") }
+        if (e.captures.isNotEmpty()) add("${e.captures.size} voice recordings, in the app")
+    }.joinToString("\n")
+}
+
+@Composable
+fun NewEntry(kind: Kind, onBack: () -> Unit) = Page(kind.label, onBack) {
+    var title by remember { mutableStateOf("") }
+    var text by remember { mutableStateOf("") }
+    Text(when (kind) {
+        Kind.PREDICTION -> "Be specific enough that a stranger could say whether it happened. The wording locks when you save."
+        Kind.SYNC -> "What lined up with what? Include what you were thinking or doing just before."
+        else -> "Write it before you move around. Fragments are fine."
+    }, color = Dim)
+    Spacer(Modifier.height(14.dp))
+    Field(title, { title = it }, if (kind == Kind.PREDICTION) "What will happen, and by when" else "Title")
+    Spacer(Modifier.height(10.dp))
+    Field(text, { text = it }, "Details", lines = 6)
+    Spacer(Modifier.height(16.dp))
+    Primary(if (kind == Kind.PREDICTION) "Lock it in" else "Save", Modifier.fillMaxWidth(), title.isNotBlank() || text.isNotBlank()) {
+        Store.add(Entry(kind = kind, title = title.trim(), text = text.trim(), outcome = if (kind == Kind.PREDICTION) Outcome.OPEN else null)); onBack()
+    }
+}
+
+/** Both the debrief right after a session and the place to reread any entry. */
+@Composable
+fun EntryScreen(e: Entry, onBack: () -> Unit) = Page(e.title.ifBlank { e.kind.label }, onBack) {
+    var deleting by remember { mutableStateOf(false) }
+    fun set(change: (Entry) -> Entry) = Store.edit(e.id, change)
+    val t = e.trial
+
+    Text(date(e.time) + if (e.seconds > 0) ", ${clock(e.seconds)}" else "", color = Dim, style = Small)
+    if (e.intent.isNotBlank()) Text("“${e.intent}”", Modifier.padding(top = 10.dp), style = Title)
+    Spacer(Modifier.height(16.dp))
+
+    if (e.captures.isNotEmpty()) { Captures(e.captures); Spacer(Modifier.height(16.dp)) }
+
+    val fixed = t?.locked == true || e.kind == Kind.PREDICTION
+    if (fixed) { if (e.text.isNotBlank()) Text(e.text) }
+    else {
+        var text by remember(e.id) { mutableStateOf(e.text) }
+        Field(text, { v -> text = v; set { it.copy(text = v) } }, when { t != null -> "Colours, shapes, textures"; e.kind == Kind.SESSION -> "What came through?"; else -> "Details" }, lines = 5)
+    }
+
+    if (t != null) {
+        Spacer(Modifier.height(16.dp))
+        if (!t.locked) {
+            Text("Once you lock your description you cannot change it. Then you see the four pictures.", color = Dim, style = Small)
+            Spacer(Modifier.height(10.dp))
+            Primary("Lock it and show the pictures", Modifier.fillMaxWidth(), e.text.isNotBlank() || e.captures.isNotEmpty()) { set { it.copy(trial = t.copy(locked = true)) } }
+        } else TrialPick(t) { pick -> set { it.copy(trial = t.copy(pick = pick)) } }
+    }
+
+    if (e.rate != null && e.before != null) {
+        HorizontalDivider(Modifier.padding(vertical = 18.dp), color = Line)
+        var after by remember(e.id) { mutableIntStateOf(e.after ?: e.before) }
+        // Once a blind session is revealed, a new rating would no longer be blind.
+        if (e.sham == null || e.depth == null) {
+            Rating("${e.rate} Now, 0 to 10", after, { after = it }) { set { it.copy(after = after) } }
+            // Without this, "no change" would never be recorded and the averages would flatter the journey.
+            if (e.after == null) Quiet("Save, even if nothing changed", Modifier.offset(x = (-12).dp), color = Ember) { set { it.copy(after = after) } }
+        }
+        Text("Before: ${e.before}" + (e.after?.let { ". After: $it." } ?: "."), color = Dim)
+        val past = Store.data.collectAsState().value.entries.filter { it.title == e.title && it.before != null && it.after != null }
+        if (past.size > 1) Text("Across ${past.size} sessions: ${"%.1f".format(past.map { it.before!! }.average())} before, ${"%.1f".format(past.map { it.after!! }.average())} after.", color = Dim)
+    }
+
+    if (e.kind == Kind.SESSION && (t == null || e.sham != null)) {
+        HorizontalDivider(Modifier.padding(vertical = 18.dp), color = Line)
+        if (e.sham != null && e.depth != null) {
+            Text("Depth ${e.depth} of 10")
+            Text(if (e.sham) "There was no beat this time. Both ears heard the same tone." else "The beat was real this time.", Modifier.padding(top = 4.dp), color = Ember)
+        } else {
+            var depth by remember(e.id) { mutableIntStateOf(e.depth ?: 0) }
+            Rating("How far from ordinary did you go?", depth, { depth = it }) { if (e.sham == null) set { it.copy(depth = depth) } }
+            if (e.sham != null) Primary("Save rating and reveal the signal", Modifier.fillMaxWidth()) { set { it.copy(depth = depth) } }
+        }
+    }
+
+    if (e.outcome != null) {
+        Spacer(Modifier.height(18.dp))
+        Text(if (e.due != null) "Check on ${day(e.due)}. Did it happen?" else "What happened?", style = Small, color = Dim)
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Waiting" to Outcome.OPEN, "Came true" to Outcome.HIT, "Did not" to Outcome.MISS).forEach { (n, o) -> Choice(n, e.outcome == o) { set { it.copy(outcome = o) } } }
+        }
+    }
+    Spacer(Modifier.height(24.dp))
+    Quiet("Delete entry", Modifier.offset(x = (-12).dp), color = Dim) { deleting = true }
+    if (deleting) Confirm("Delete this entry?", "Its recordings are deleted too." + if (t?.pick != null) " Removing trials after seeing the result makes your score meaningless." else "", "Delete", { onBack(); Store.delete(e.id) }, { deleting = false })
+}
+
+@Composable
+private fun Captures(list: List<Capture>) {
+    var playing by remember { mutableStateOf<String?>(null) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    fun stop() { player?.release(); player = null; playing = null }
+    DisposableEffect(Unit) { onDispose { player?.release() } }
+    list.forEach { c ->
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) {
+            val same = playing == c.file
+            stop()
+            if (!same) try {
+                player = MediaPlayer().apply { setDataSource(File(Store.captures, c.file).path); setOnCompletionListener { stop() }; prepare(); start() }
+                playing = c.file
+            } catch (_: java.io.IOException) { stop() }
+        }, verticalAlignment = Alignment.CenterVertically) {
+            Text(if (playing == c.file) "Stop" else "Play", Modifier.width(52.dp), color = Ember)
+            Text(c.stage, Modifier.weight(1f)); Text("at ${clock(c.at)}, ${c.seconds}s", style = Small, color = Dim)
+        }
+    }
+}
+
+@Composable
+private fun TrialPick(t: Trial, choose: (String) -> Unit) {
+    Text(when { t.pick == null -> "Which one was sealed?"; t.hit -> "Hit. It was the ${Pictures[t.target].name.lowercase()}."; else -> "Miss. It was the ${Pictures[t.target].name.lowercase()}." }, style = Title)
+    if (t.pick == null) Text("Match it against what you described, not what you like. One choice, no undo.", style = Small, color = Dim)
+    Spacer(Modifier.height(12.dp))
+    t.options.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { id ->
+                val p = Pictures[id]
+                val edge = when { t.pick == null -> Color.Transparent; id == t.target -> Ember; id == t.pick -> Bone; else -> Color.Transparent }
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color(p.colour)).border(2.dp, edge, RoundedCornerShape(14.dp))
+                    .clickable(t.pick == null) { choose(id) }.padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(p.glyph, fontSize = 64.sp, lineHeight = 78.sp)
+                    Text(if (t.pick != null && id == t.pick && id != t.target) "${p.name}, your pick" else if (t.pick != null && id == t.target) "${p.name}, sealed" else p.name, style = Small)
+                }
+            }
+        }
+    }
+}

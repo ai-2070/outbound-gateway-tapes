@@ -1,0 +1,65 @@
+package app.outbound.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.outbound.*
+import kotlin.math.roundToInt
+
+@Composable
+fun Tests(data: Data, begin: () -> Unit, quick: () -> Unit, openEntry: (String) -> Unit) = Page("Tests") {
+    val trials = data.entries.filter { it.trial != null }
+    val scored = trials.filter { it.trial?.pick != null }
+    val hits = scored.count { it.trial!!.hit }
+
+    Text("If something gets through, it should show up here. These are the checks that can surprise you either way.", color = Dim)
+
+    Spacer(Modifier.height(24.dp))
+    Text("Sealed picture", style = Title)
+    Text("The app picks a picture at random and tells you nothing. You describe it, then find it among four. Guessing gets one in four.", Modifier.padding(top = 4.dp))
+    if (scored.isNotEmpty()) {
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Stat("Hits", "$hits of ${scored.size}"); Stat("Your rate", "${(hits * 100f / scored.size).roundToInt()}%"); Stat("Guessing", "25%")
+        }
+        val c = chanceOfAtLeast(hits, scored.size)
+        Text(when {
+            scored.size < 20 -> "Too few trials to mean anything yet. Decide on a number in advance, such as 40, and judge it then."
+            c < 0.01 -> "Luck alone would do this well about 1 time in ${(1 / c).roundToInt()}. That is unusual. Have someone else run the test on you next."
+            c < 0.05 -> "Luck alone would do this well about 1 time in ${(1 / c).roundToInt()}. Interesting, not conclusive. Keep going."
+            else -> "This is within what luck produces: it would do this well ${(c * 100).roundToInt()}% of the time."
+        }, Modifier.padding(top = 10.dp), color = Dim)
+    }
+    trials.filter { it.trial?.pick == null && it.id != Session.running.collectAsState().value?.entryId }.forEach { e ->
+        Quiet("Finish the trial from ${date(e.time)}", color = Ember) { openEntry(e.id) }
+    }
+    Spacer(Modifier.height(14.dp))
+    Primary("Begin with sound, 6½ min", Modifier.fillMaxWidth(), onClick = begin)
+    Quiet("Quick trial, no sound", Modifier.fillMaxWidth(), onClick = quick)
+
+    HorizontalDivider(Modifier.padding(vertical = 22.dp), color = Line)
+    Text("Beat or no beat", style = Title)
+    val blind = data.entries.filter { it.sham != null && it.depth != null }
+    val real = blind.filter { it.sham == false }; val sham = blind.filter { it.sham == true }
+    if (blind.isEmpty()) Text("Turn on “Blind signal” before a journey. You rate how far you went without knowing if the beat was real, and the averages build up here.", Modifier.padding(top = 4.dp))
+    else {
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Stat("With beat, ${real.size}", avg(real)); Stat("Without, ${sham.size}", avg(sham))
+        }
+        if (minOf(real.size, sham.size) < 10) Text("Average depth out of 10. Wait for at least 10 of each before comparing.", Modifier.padding(top = 8.dp), color = Dim)
+    }
+
+    HorizontalDivider(Modifier.padding(vertical = 22.dp), color = Line)
+    Text("Predictions", style = Title)
+    val p = data.entries.filter { it.kind == Kind.PREDICTION }
+    if (p.isEmpty()) Text("When you get a feeling about something ahead, log it in the Journal before it happens. The wording locks, so you can score it fairly later.", Modifier.padding(top = 4.dp))
+    else Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Stat("Came true", "${p.count { it.outcome == Outcome.HIT }}"); Stat("Did not", "${p.count { it.outcome == Outcome.MISS }}"); Stat("Waiting", "${p.count { it.outcome == Outcome.OPEN }}")
+    }
+}
+
+private fun avg(l: List<Entry>) = if (l.isEmpty()) "none yet" else "%.1f".format(l.mapNotNull { it.depth }.average())
+
+@Composable
+private fun Stat(name: String, value: String) = Column { Text(name, style = Small, color = Dim); Text(value, style = Number) }

@@ -1,0 +1,145 @@
+package app.outbound.ui
+
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.outbound.*
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+@Composable
+fun Explore(data: Data, open: (String) -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Box(Modifier.fillMaxWidth().height(230.dp)) {
+        Rings(Layer(196f, 204f), Modifier.fillMaxSize())
+        Text("Where to?", Modifier.align(Alignment.BottomStart).padding(horizontal = 22.dp, vertical = 8.dp), style = Display)
+    }
+    Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 32.dp)) {
+        Programs.groups.forEachIndexed { i, g ->
+            Text(g.title, Modifier.padding(top = if (i == 0) 14.dp else 34.dp), style = Title, color = Ember)
+            Text(g.note, Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
+            g.programs.forEach { p -> ProgramRow(p, if (g.numbered) Programs.journeys.indexOf(p) + 1 else null) { open(p.id) } }
+        }
+        if (data.programs.isNotEmpty()) {
+            Text("Your signals", Modifier.padding(top = 34.dp, bottom = 4.dp), style = Title, color = Ember)
+            data.programs.forEach { ProgramRow(it) { open(it.id) } }
+        }
+        Spacer(Modifier.height(22.dp))
+        Toggle("Spoken guidance", "A voice gives the prompts during a journey", data.speech) { v -> Store.update { it.copy(speech = v) } }
+    }
+}
+
+@Composable
+fun ProgramRow(p: Program, number: Int? = null, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Row(Modifier.padding(vertical = 16.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f).padding(end = 14.dp)) {
+            Text(if (number != null) "$number. ${p.title}" else p.title, style = Title)
+            Text(p.summary.ifEmpty { "${p.stages.size} " + if (p.stages.size == 1) "stage" else "stages" }, color = Dim, style = Small)
+        }
+        Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.End) {
+            Text(if (p.holdLast) "open" else "${(p.seconds / 60f).roundToInt()} min", color = Dim, style = Small)
+            Programs.deepest(p)?.let { Text(it.label, color = Ember, style = Small) }
+        }
+    }
+    HorizontalDivider(color = Line)
+}
+
+@Composable
+fun rememberHeadphones(): Boolean {
+    val audio = LocalContext.current.getSystemService(AudioManager::class.java)
+    fun check() = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+        it.type in setOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID)
+    }
+    val on by produceState(check()) { while (true) { delay(1000); value = check() } }
+    return on
+}
+
+/** Every beat (difference between the ears) in each stage across the whole program. */
+@Composable
+fun Shape(p: Program, modifier: Modifier = Modifier) = Canvas(modifier) {
+    val top = p.stages.maxOf { s -> s.layers.maxOf { it.beat } }.coerceAtLeast(8f) * 1.15f
+    val total = p.seconds.coerceAtLeast(1).toFloat()
+    var x = 0f
+    p.stages.forEachIndexed { i, s ->
+        val w = s.seconds / total * size.width
+        if (i > 0) drawLine(Line, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+        s.layers.forEach { l ->
+            val y = size.height * (1 - l.beat / top)
+            drawLine(Ember, Offset(x + 2.dp.toPx(), y), Offset(x + w - 2.dp.toPx(), y), (1f + l.gain * 2).dp.toPx())
+        }
+        x += w
+    }
+}
+
+private val delays = listOf("Now" to 0, "30 min" to 1800, "4½ h" to 16200, "6 h" to 21600)
+
+@Composable
+fun StartDelay(wait: Int, set: (Int) -> Unit) = Column {
+    Text("Start", style = Small, color = Dim)
+    Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        delays.forEach { (name, s) -> Choice(name, wait == s) { set(s) } }
+    }
+    if (wait > 0) Text("Silent until then. Plug the phone in and leave the app running.", Modifier.padding(top = 8.dp), style = Small, color = Dim)
+}
+
+@Composable
+fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (String, Int, Boolean, Int?, Int?) -> Unit) = Page(p.title, onBack) {
+    var ask by remember { mutableStateOf("") }
+    var wait by remember { mutableIntStateOf(0) }
+    var blind by remember { mutableStateOf(false) }
+    var before by remember { mutableIntStateOf(5) }
+    var months by remember { mutableIntStateOf(1) }
+    val headphones = rememberHeadphones()
+
+    if (p.brief.isNotEmpty()) { Text(p.brief); Spacer(Modifier.height(18.dp)) }
+    p.ask?.let { Field(ask, { v -> ask = v }, it, lines = 2); Spacer(Modifier.height(18.dp)) }
+    if (p.pattern) {
+        Text("Check it in", style = Small, color = Dim)
+        Row(Modifier.padding(top = 6.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("1 month" to 1, "3 months" to 3, "1 year" to 12).forEach { (n, m) -> Choice(n, months == m) { months = m } }
+        }
+    }
+    p.rate?.let { Rating("$it Right now, 0 to 10", before, { v -> before = v }); Spacer(Modifier.height(14.dp)) }
+
+    Shape(p, Modifier.fillMaxWidth().height(72.dp))
+    Spacer(Modifier.height(8.dp))
+    p.stages.forEach { s ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+            Text(s.title, Modifier.weight(1f).padding(end = 6.dp), style = Small)
+            Text(Programs.focus(s)?.label.orEmpty(), Modifier.width(70.dp), style = Small, color = Ember)
+            Text("${beats(s.layers)} Hz", Modifier.width(112.dp), style = Small, color = Dim)
+            Text(clock(s.seconds), style = Small, color = Dim, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
+        }
+    }
+
+    val levels = p.stages.mapNotNull(Programs::focus).distinct().filter { it != Focus.AWAKE }.sorted()
+    if (levels.isNotEmpty()) {
+        Text("How to know you are there", Modifier.padding(top = 20.dp), style = Title)
+        levels.forEach {
+            Text("${it.label}: ${it.meaning.lowercase()}", Modifier.padding(top = 8.dp), color = Ember)
+            Text(it.signs, style = Small, color = Dim)
+        }
+        Text("The sound and the voice take you through them in order. Nothing to do first, and no test to pass.", Modifier.padding(top = 10.dp), style = Small, color = Dim)
+    }
+
+    Spacer(Modifier.height(20.dp))
+    if (!p.sealedTarget && p.id != "walk") {
+        StartDelay(wait) { wait = it }
+        Spacer(Modifier.height(10.dp))
+    }
+    Toggle("Blind signal", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }
+    Spacer(Modifier.height(16.dp))
+    if (!headphones) Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember)
+    val missing = p.pattern && ask.isBlank()
+    if (missing) Text("Write your pattern above first.", Modifier.padding(bottom = 12.dp), color = Ember)
+    Primary(if (headphones) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { start(ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
+    if (onEdit != null) Quiet(if (Programs.all.any { it.id == p.id }) "Copy to Lab and change it" else "Edit in Lab", Modifier.fillMaxWidth(), onClick = onEdit)
+}
