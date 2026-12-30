@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Outbound" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B0908</item>
+        <item name="android:colorAccent">#FF6A3D</item>
+    </style>
+</resources>

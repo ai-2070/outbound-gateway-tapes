@@ -1,0 +1,77 @@
+# Outbound
+
+Android app for exploring altered states with binaural tones: a different frequency in each ear, changing on a
+timer, with something to do at each stage. Everything stays on the phone. There is no internet permission.
+
+## What is in it
+
+- **Explore**: ten guided journeys (Ask and receive, Open channel, Intuition, Pattern, The edge, Exit, Outside time, Body map, Younger, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
+- **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled.
+- **Lab**: build your own. Up to 6 tone pairs per stage, pink noise, stage length, glide between stages, spoken text, and stop or hold at the end. "Listen" plays changes as you make them.
+- **Tests**: sealed-picture trials scored against chance, blind beat / no-beat sessions, and a tally of predictions.
+- **Journal**: sessions, synchronicities, dreams and locked predictions, with search and text export.
+
+Body map and Younger ask for a 0 to 10 rating before and after. Set `rate` on any program to get the same.
+
+Any journey can start after a silent delay (30 min, 4½ h, 6 h), for use during sleep.
+
+## Build and install
+
+Needs JDK 17+ and Android SDK 36. In PowerShell, from this folder:
+
+    $env:JAVA_HOME = "$env:USERPROFILE\Android\jdk-17.0.21.1+2"
+    .\gradlew.bat installDebug          # builds and installs on the connected phone
+    .\gradlew.bat testDebugUnitTest     # audio engine tests
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. It is signed with this PC's debug key. An APK built
+on another PC will not install over it, and uninstalling erases the journal, so export first.
+
+## Where to change things
+
+All under `app/src/main/java/app/outbound/`:
+
+| To change | Edit |
+|---|---|
+| Order and grouping in Explore | `groups` in `Programs.kt` |
+| Journeys: tones, timing, spoken lines, pictures | `Programs.kt` |
+| Sound generation, fades, number of layers | `Synth.kt` |
+| Voice, notification, pausing, delay | `SessionService.kt` |
+| Voice speed and pitch | `onInit` in `SessionService.kt` |
+| What is saved | `Store.kt` (new fields need default values, or old journals stop loading) |
+| Colours, text sizes, ring visual | `ui/Theme.kt` |
+| Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Tests.kt`, `Journal.kt` |
+
+A stage looks like this:
+
+    Stage("Receive", seconds = 180, layers = listOf(Layer(left = 100f, right = 104f, gain = 0.6f)),
+          noise = 0.2f, glide = 10, cues = listOf(Cue(5, "Spoken five seconds in. {intent} is the user's question.")))
+
+A stage's Focus level is looked up from its tones (`Programs.focus`). If you add a new tone set, add it there too.
+Change the tones of a copied journey and its label disappears, because they are no longer that level's tones.
+
+## How it fits together
+
+`Session.start` creates the journal entry (and secretly picks the picture or the blind condition), then starts
+`SessionService`, which owns a `Player` thread streaming `Synth` output. Screens watch `Session.running`.
+A session stopped within a minute with no recordings is discarded.
+
+## Your own tapes
+
+Put the recordings and PDF manuals in one folder on the phone (Android will not allow the top of Download itself, so use a
+folder inside it) and choose it in the Tapes tab. Files are matched to the 36 exercises by name, in `Tapes.kt`. Manuals are
+matched by the words "Wave I" to "Wave VI". The page numbers there fit one scan (16, 10, 11, 8, 9 and 11 pages); other editions can
+still be read whole.
+
+## Where the tones come from
+
+Focus 10, 12, 15 and 21, Body map and parts of Younger use tone pairs measured from the Gateway recordings: see `docs/MEASUREMENTS.md`.
+The vibration, return and walk tones, the timing and the wording are this app's own.
+
+## Ideas not built
+
+- Slow noise sweeps between the ears
+- A partner mode for sealed pictures, where someone else holds the target
+
+## Patterns
+
+A journey with `pattern = true` needs a line of text and a date to check it. The session entry gets `due` and an open `outcome`; from that date the top of the Journal asks whether it happened (`Entry.ready` in `Store.kt`). There is no notification.

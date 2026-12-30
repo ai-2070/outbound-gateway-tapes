@@ -1,0 +1,132 @@
+package app.outbound.ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.*
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import app.outbound.*
+
+@Composable
+fun SessionScreen(r: Running, onHide: () -> Unit) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val view = LocalView.current
+    val recorder = remember { Recorder(context.applicationContext) }
+    var recording by remember { mutableStateOf(false) }
+    var dark by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val now by rememberUpdatedState(r)
+    val stage = r.program.stages[r.stage]
+    val tape = r.program.tape != null
+    val main = stage.layers.firstOrNull() ?: Layer(196f, 204f)
+
+    fun record() {
+        recording = recorder.start(now)
+        problem = if (recording) null else "The microphone is busy. Try again."
+        if (recording) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) record() else problem = "Allow the microphone in system settings to record what you receive."
+    }
+    fun speak() {
+        if (recording) { recorder.stop(); recording = false; haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+        else if (now.delay > 0) problem = "Recording opens when the session starts."
+        else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) record()
+        else ask.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
+    DisposableEffect(Unit) { onDispose { recorder.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { recorder.stop(); recording = false }
+    DisposableEffect(dark) {
+        val window = (context as Activity).window
+        val bars = androidx.core.view.WindowCompat.getInsetsController(window, view)
+        if (dark) {
+            view.keepScreenOn = true
+            window.attributes = window.attributes.apply { screenBrightness = 0.01f }
+            bars.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose {
+            view.keepScreenOn = false
+            window.attributes = window.attributes.apply { screenBrightness = -1f }
+            bars.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
+    }
+    BackHandler { if (dark) dark = false else onHide() }
+
+    if (dark) {
+        Box(
+            Modifier.fillMaxSize().background(Color.Black)
+                .semantics { contentDescription = "Dark screen. Tap to start or stop recording, hold to exit."; onClick { speak(); true }; onLongClick { dark = false; true } }
+                .pointerInput(Unit) { detectTapGestures(onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); dark = false }, onTap = { speak() }) },
+            contentAlignment = Alignment.Center,
+        ) {
+            var hint by remember { mutableStateOf(true) }
+            LaunchedEffect(Unit) { kotlinx.coroutines.delay(6000); hint = false }
+            if (hint) Text("Tap anywhere to speak, tap again to stop.\nHold to bring the screen back.", textAlign = TextAlign.Center, color = Dim)
+            else if (recording) Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(Ember.copy(alpha = 0.6f)))
+            else problem?.let { Text(it, color = Dim, textAlign = TextAlign.Center, modifier = Modifier.padding(40.dp)) }
+        }
+        return
+    }
+
+    Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+            Quiet("Hide", color = Dim, onClick = onHide); Spacer(Modifier.weight(1f)); Quiet("Go dark") { dark = true }
+        }
+        Rings(main, Modifier.fillMaxWidth().weight(1f), moving = !r.paused && r.delay == 0)
+        Column(Modifier.padding(horizontal = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (r.delay > 0) {
+                Text("Begins in ${clock(r.delay)}", style = Display.copy(fontFeatureSettings = "tnum"))
+                Text("Silent until then. You can turn the screen off.", color = Dim, textAlign = TextAlign.Center)
+            } else {
+                Programs.focus(stage)?.let { Text("${it.label}: ${it.meaning.lowercase()}", color = Ember, textAlign = TextAlign.Center) }
+                Text(stage.title, style = Display, textAlign = TextAlign.Center)
+                val left = stage.seconds - r.stageSeconds
+                val open = r.program.holdLast && r.stage == r.program.stages.lastIndex
+                Text(if (r.paused) "Paused" else if (tape) "${clock(r.stageSeconds)} of ${clock(stage.seconds)}" else if (open) "${clock(r.stageSeconds)} in, holding" else "${clock(left.coerceAtLeast(0))} left, stage ${r.stage + 1} of ${r.program.stages.size}",
+                    style = Body.copy(fontFeatureSettings = "tnum"), color = Dim)
+            }
+            if (tape) Spacer(Modifier.height(22.dp))
+            else Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Ear("Left", "${hz(main.left)} Hz", Ember, Alignment.Start)
+                Ear("Beats", "${beats(stage.layers)} Hz", Dim, Alignment.CenterHorizontally)
+                Ear("Right", "${hz(main.right)} Hz", Bone, Alignment.End)
+            }
+            problem?.let { Text(it, style = Small, color = Ember, textAlign = TextAlign.Center) }
+            Button({ speak() }, Modifier.fillMaxWidth().height(76.dp), shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = if (recording) Ember else Raised, contentColor = if (recording) Night else Bone)) {
+                Text(if (recording) "Listening. Tap to stop" else "Speak what you receive", style = Title)
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Quiet(if (r.paused) "Resume" else "Pause") { Session.togglePause() }
+                if (tape && r.delay == 0) { Quiet("−30 s") { Session.jump(-30) }; Quiet("+30 s") { Session.jump(30) } }
+                else Quiet(if (r.delay > 0) "Start now" else "Next stage") { Session.skip() }
+                Quiet("End", color = Ember) { Session.stop() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Ear(name: String, value: String, color: Color, align: Alignment.Horizontal) = Column(horizontalAlignment = align) {
+    Text(name, style = Small, color = Dim); Text(value, style = Title.copy(fontFeatureSettings = "tnum"), color = color)
+}
