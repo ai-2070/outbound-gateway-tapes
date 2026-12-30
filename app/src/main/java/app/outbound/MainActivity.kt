@@ -122,6 +122,8 @@ private fun Intro() = Page(null) {
     Text("Each ear gets its own tone. The difference between them is a beat that exists only in your brain. The journeys use it as a way in, then give you something to do there.")
     Spacer(Modifier.height(14.dp))
     Text("Speak what you receive. Test it. Keep what holds up.")
+    Spacer(Modifier.height(14.dp))
+    Text("Your journal is private. The app cannot go online, and nothing you write or record is sent to us or analysed.")
     Spacer(Modifier.height(22.dp))
     Text(SAFETY, style = Small, color = Dim)
     Spacer(Modifier.height(22.dp))

@@ -96,6 +96,7 @@ object Notes {
         "What it is" to "Sounds and spoken journeys for exploring altered states, and a journal and tests to judge what comes of it.",
         "Who made this" to "An independent project inspired by the Gateway material. It is not affiliated with or endorsed by the Monroe Institute, Monroe Products or Hemi-Sync, and contains none of their recordings or texts.",
         "Where the sounds come from" to "The app makes every sound as it plays. Many of the tone pairs were measured from the Gateway recordings. The journeys, timing and wording are this app's own.",
-        "Privacy" to "The app has no internet permission, no account, no ads and no tracking. What you write and record stays on this phone, unless you back it up or share it, or Android's own backup is on. That backup includes what you write but not your voice recordings.",
+        "Privacy" to "Nobody else sees your journal. We do not collect, send or analyse anything you write or record, and the app cannot go online: it has no internet permission. There is no account, no ads and no tracking. The averages in Tests are worked out on this phone.",
+        "When something can leave the phone" to "If you save or share a backup. If Android's own backup is on, which includes what you write but not your voice recordings. And when the voice reads your question or pattern aloud, it is spoken by your phone's text-to-speech app, which has its own privacy rules. Turn off Spoken guidance to avoid that.",
     )
 }

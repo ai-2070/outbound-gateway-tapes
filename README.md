@@ -21,8 +21,10 @@ and this app is not medical treatment. The Tests tab exists so you can check for
 **Independent.** Inspired by the Gateway material, but not affiliated with or endorsed by the Monroe Institute, Monroe
 Products or Hemi-Sync. It contains none of their recordings or texts.
 
-**Private.** No internet permission, no account, no ads, no tracking. Android's own backup, if you have it on, includes
-what you write but not your voice recordings.
+**Private.** Nothing you write or record is collected, sent to us or analysed. The app has no internet permission, no
+account, no ads and no tracking. Things can leave the phone in three ways: a backup you save or share, Android's own
+backup if you have it on (what you write, not your voice recordings), and your phone's text-to-speech app, which reads
+your question or pattern aloud unless you turn off Spoken guidance.
 
 ## Install
 
