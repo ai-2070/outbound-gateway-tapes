@@ -119,7 +119,7 @@ fun Rating(question: String, value: Int, onChange: (Int) -> Unit, save: () -> Un
 /** Scrolling page with the standard margins. */
 @Composable
 fun Page(title: String?, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().imePadding().padding(horizontal = 22.dp).padding(bottom = 32.dp),
+    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 22.dp).padding(bottom = 32.dp),
 ) {
     if (onBack != null) Quiet("Back", Modifier.offset(x = (-12).dp).padding(top = 4.dp), color = Dim, onClick = onBack) else Spacer(Modifier.height(24.dp))
     if (title != null) { Text(title, style = Display); Spacer(Modifier.height(14.dp)) }

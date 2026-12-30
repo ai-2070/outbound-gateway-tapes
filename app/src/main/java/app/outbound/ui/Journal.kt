@@ -91,16 +91,18 @@ fun BackupPage(data: Data, onBack: () -> Unit) = Page("Back up", onBack) {
         if (uri != null) run("The backup could not be saved. Try another folder.") {
             val d = Store.data.value
             Backup.write(d, Store.captures, checkNotNull(context.contentResolver.openOutputStream(uri, "wt")))
-            "Saved ${count(d.entries.size, "entry", "entries")} and ${count(d.entries.sumOf { it.captures.size }, "recording", "recordings")}."
+            "Saved ${count(d.entries.size, "entry", "entries")}, ${count(d.entries.sumOf { it.captures.size }, "recording", "recordings")} and ${count(d.programs.size, "Lab signal", "Lab signals")}."
         }
     }
     val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) run("That file could not be read as an Outbound backup. Your journal was not changed.") {
             val other = Backup.read(checkNotNull(context.contentResolver.openInputStream(uri)), Store.captures)
-            val had = Store.data.value.entries.size
+            val old = Store.data.value
             Store.update { Backup.merge(it, other) }
-            val added = Store.data.value.entries.size - had
-            if (added == 0) "Nothing new in that backup. Every entry is already here." else "Added ${count(added, "entry", "entries")}."
+            val entries = Store.data.value.entries.size - old.entries.size
+            val signals = Store.data.value.programs.size - old.programs.size
+            val added = listOfNotNull(count(entries, "entry", "entries").takeIf { entries > 0 }, count(signals, "Lab signal", "Lab signals").takeIf { signals > 0 })
+            if (added.isEmpty()) "Nothing new in that backup. Everything in it is already here." else "Added ${added.joinToString(" and ")}."
         }
     }
     Text("Your journal is kept on this phone. Uninstalling the app erases it, so keep a copy somewhere else.")

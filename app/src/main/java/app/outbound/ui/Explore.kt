@@ -18,7 +18,9 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
-fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String) -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String) -> Unit) = Box(Modifier.fillMaxSize()) {
+    val scroll = rememberScrollState()
+    Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
     Box(Modifier.fillMaxWidth().height(230.dp)) {
         Rings(Layer(196f, 204f), Modifier.fillMaxSize())
         Text("Where to?", Modifier.align(Alignment.BottomStart).padding(horizontal = 22.dp, vertical = 8.dp), style = Display)
@@ -36,6 +38,10 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String)
             data.programs.forEach { ProgramRow(it) { open(it.id) } }
         }
     }
+    }
+    // The rings may run under the clock. Text may not.
+    val past by remember { derivedStateOf { scroll.value > 0 } }
+    if (past) Box(Modifier.fillMaxWidth().background(Night).statusBarsPadding())
 }
 
 @Composable
