@@ -1,0 +1,21 @@
+package app.outbound
+
+/**
+ * Where the Gateway material comes from. Checked against the report itself, the Army memo ending the training
+ * (CIA-RDP96-00788R001700210001-1) and the 1995 review. Quotes are from the report, a US government work.
+ */
+object Story {
+    const val REPORT = "https://www.cia.gov/readingroom/document/cia-rdp96-00788r001700210016-5"
+
+    val parts = listOf(
+        "What is Gateway?" to "A course for exploring consciousness, made by Robert Monroe, an American radio executive. By his own account he began leaving his body without meaning to in 1958. He wrote about it in Journeys Out of the Body (1971), then spent years working out how to teach it with sound. Gateway grew out of that in the 1970s: first as a course in Virginia, later as the tapes known as Waves I to VIII. It was never a government project. Anyone could take it, and still can.",
+        "How did the US Army get involved?" to "Army intelligence, based at Fort Meade, sent people to take the course in 1983. One of them, Lieutenant Colonel Wayne McDonnell, was asked to explain how it worked and whether it was of any practical use. His report, Analysis and Assessment of Gateway Process, is dated 9 June 1983.",
+        "Why would they care?" to "It was the Cold War, and the US believed the Soviet Union was studying psychic abilities. If a mind could reach distant places, it could gather information that nothing else could. The Army already had a small unit trying this, called remote viewing. Gateway looked like a possible way to train people faster.",
+        "And the CIA?" to "People call it the CIA's Gateway report, but the Army wrote it. The CIA had paid for early remote viewing research in the 1970s, and in 1995 it was given the later programme to review. The Army's papers came with it, and the CIA released this report to the public in 2003.",
+        "What does the report say?" to "McDonnell tried to explain the experience with physics: the brain's two halves fall into step, the body becomes very still, and consciousness tunes in to a universe that works like a hologram, beyond space and time. He took leaving the body seriously, and concluded: “There is a sound, rational basis in terms of physical science parameters for considering Gateway to be plausible in terms of its essential objectives.”",
+        "What does it not say?" to "It does not prove any of that. It is one officer's theory, built largely on a popular book of the time, and it reports no experiments of his own. He also passed on a result from the Institute's trainers: people out of their body tried to read ten numbers in a distant laboratory. Most got some of them, he was told, but “none have ever succeeded in getting all ten correct”. The report ends with a list of things to try, not with results.",
+        "What about the missing page?" to "The CIA's copy skips page 25, which led to years of speculation. In 2021 a journalist reported getting the page from the Monroe Institute's archive. Accounts of where the copies come from differ, and the CIA has not added it to its own.",
+        "What happened next?" to "The Army set up its own training with the Institute in late 1983. In March 1984 the Army's leadership stopped it, because of poor oversight, though a few remote viewers went on training with Monroe. The remote viewing programme, by then called Star Gate, was closed in 1995. The outside review found that it had never given intelligence anyone could act on. One of its two main experts thought the laboratory results showed a real effect. The other did not.",
+        "So what could it all mean?" to "There are a few honest ways to read it.\n\nIt happens in the brain. The experiences are real, and a very relaxed, wakeful brain creates them. This is what most scientists would say.\n\nIt is more than the brain. Consciousness can reach past the body, and may not end with it. This is what Monroe believed, and what McDonnell thought possible.\n\nWe do not know yet. Something may be going on that has not been measured well.\n\nThat an army looked into it shows that serious people were curious. It does not show that they were right, and being secret did not make it true. Nobody has settled the question for you, which is the best reason to explore it, write down what you find, and test it.",
+    )
+}

@@ -79,6 +79,7 @@ All under `app/src/main/java/app/outbound/`:
 | Hearing balance and one-ear mode | `Ears.kt` |
 | Backup file and restore rules | `Backup.kt` |
 | Journey averages in Tests | `Stats.kt` |
+| The history page | `Story.kt` (keep it to what the sources say) |
 | About text | `about` in `Notes.kt` |
 | Colours, text sizes, ring visual | `ui/Theme.kt` |
 | Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Tests.kt`, `Journal.kt`, `Settings.kt` |
@@ -110,6 +111,8 @@ folder inside it) and choose it in the Tapes tab. Files are matched to the 50 ex
 descriptions in `TapeGuides.kt` are written for this app; do not paste manual text there. Manuals are
 matched by the words "Wave I" to "Wave VIII". The page numbers there fit one scan (16, 10, 11, 8, 9, 11, 12 and 12 pages); other editions can
 still be read whole.
+
+PDFs that belong to no Wave are listed under Documents.
 
 ## Where the tones come from
 

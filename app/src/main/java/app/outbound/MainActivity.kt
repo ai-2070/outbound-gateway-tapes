@@ -76,17 +76,19 @@ private fun App() {
                             start(if (own) p else p.copy(stages = p.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
                         }
                     }
-                    "basics" -> Basics(back)
-                    "settings" -> Settings(data, back) { route = "backup:" }
+                    "basics" -> Basics(back) { route = "story:" }
+                    "story" -> StoryPage(back)
+                    "settings" -> Settings(data, back, { route = "backup:" }) { route = "story:" }
                     "backup" -> BackupPage(data, back)
                     "tape" -> TapePage(id, shelf, back, { route = "manual:$it" }) { p, q, d -> start(p, q, d, false, null) }
                     "manual" -> ManualPage(id.toInt(), shelf, back)
+                    "doc" -> shelf?.documents?.find { it.uri == id }?.let { DocumentPage(it.name, it.uri, true, back) }
                     "edit" -> program(id)?.let { p -> Editor(p, back) { route = "prep:$id" } }
                     "new" -> NewEntry(Kind.valueOf(id), back)
                     "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, back) }
                     else -> when (tab) {
                         0 -> Explore(data, { route = "basics:" }, { route = "settings:" }) { route = "prep:$it" }
-                        1 -> TapesTab(data, shelf) { route = "tape:$it" }
+                        1 -> TapesTab(data, shelf, { route = "doc:$it" }) { route = "tape:$it" }
                         2 -> Lab(data) { route = "edit:$it" }
                         3 -> Tests(data, { route = "prep:target" }, {
                             val e = Entry(kind = Kind.SESSION, title = "Quick trial", trial = Pictures.newTrial()); Store.add(e); route = "entry:${e.id}"

@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 const val SAFETY = "Use headphones at a low volume. Never while driving. Skip this if you have epilepsy or have had psychosis or mania, unless a doctor says otherwise. If it starts costing you sleep or leaves you frightened or unlike yourself, stop and talk to someone."
 
 @Composable
-fun Settings(data: Data, onBack: () -> Unit, backup: () -> Unit) = Page("Settings and about", onBack) {
+fun Settings(data: Data, onBack: () -> Unit, backup: () -> Unit, story: () -> Unit) = Page("Settings and about", onBack) {
     Toggle("Spoken guidance", "A voice gives the prompts during a journey", data.speech) { v -> Store.update { it.copy(speech = v) } }
 
     HorizontalDivider(Modifier.padding(vertical = 16.dp), color = Line)
@@ -36,6 +36,8 @@ fun Settings(data: Data, onBack: () -> Unit, backup: () -> Unit) = Page("Setting
     Notes.about.forEach { (title, text) ->
         Text(title, Modifier.padding(top = 16.dp, bottom = 2.dp), color = Ember); Text(text)
     }
+    Spacer(Modifier.height(14.dp))
+    Outlined("The story of Gateway, the Army and the CIA", Modifier.fillMaxWidth(), story)
     Text("Safety", Modifier.padding(top = 16.dp, bottom = 2.dp), color = Ember); Text(SAFETY)
 }
 

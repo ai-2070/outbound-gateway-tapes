@@ -36,7 +36,10 @@ class TapesTest {
             "/Wave V - Exploring Focus 15/My tones.mp3" to "c",
             "/HemiSync - Gateway Experience - Wave IV Adventure.pdf" to "p4",
             "/HemiSync - Gateway Experience - Wave I Discovery.pdf" to "p1",
+            "/Wave IV/Notes for Wave IV.pdf" to "n4",
+            "/CIA's Gateway Analysis and Assessment.pdf" to "cia",
             "/cover.jpg" to "x"))
+        assertEquals(listOf("cia", "n4"), s.documents.map { it.uri })
         assertEquals(mapOf("5-3" to "a"), s.tapes.mapValues { it.value.uri })
         assertEquals(listOf("c"), s.others.map { it.uri })
         assertEquals(mapOf(4 to "p4", 1 to "p1"), s.manuals)

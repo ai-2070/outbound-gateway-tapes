@@ -103,7 +103,7 @@ object Tapes {
 }
 
 data class Recording(val name: String, val uri: String)
-data class Shelf(val tapes: Map<String, Recording>, val others: List<Recording>, val manuals: Map<Int, String>, val problem: String? = null)
+data class Shelf(val tapes: Map<String, Recording>, val others: List<Recording>, val manuals: Map<Int, String>, val documents: List<Recording> = emptyList(), val problem: String? = null)
 
 /** What was found in the folder the user chose. Files are read where they are, never copied. */
 object Shelves {
@@ -131,12 +131,12 @@ object Shelves {
             sort(files)
         } catch (e: Exception) {
             android.util.Log.e("Tapes", "Could not read folder", e)
-            Shelf(emptyMap(), emptyList(), emptyMap(), "That folder can no longer be opened. Choose it again.")
+            Shelf(emptyMap(), emptyList(), emptyMap(), problem = "That folder can no longer be opened. Choose it again.")
         }
     }
 
     fun sort(files: List<Pair<String, String>>): Shelf {
-        val tapes = mutableMapOf<String, Recording>(); val others = mutableListOf<Recording>(); val manuals = mutableMapOf<Int, String>()
+        val tapes = mutableMapOf<String, Recording>(); val others = mutableListOf<Recording>(); val manuals = mutableMapOf<Int, String>(); val documents = mutableListOf<Recording>()
         for ((path, uri) in files.sortedBy { it.first.lowercase() }) {
             val name = path.substringAfterLast('/')
             when (name.substringAfterLast('.', "").lowercase()) {
@@ -144,9 +144,13 @@ object Shelves {
                     val t = Tapes.match(name)
                     if (t == null) others += Recording(name.substringBeforeLast('.'), uri) else tapes.getOrPut(t.id) { Recording(name, uri) }
                 }
-                "pdf" -> Tapes.wave(path.removeSuffix(".pdf").removeSuffix(".PDF"))?.let { manuals.getOrPut(it) { uri } }
+                "pdf" -> {
+                    val wave = Tapes.wave(path.removeSuffix(".pdf").removeSuffix(".PDF"))
+                    // A second PDF for the same Wave is still worth reading, so it is listed and not dropped.
+                    if (wave != null && wave !in manuals) manuals[wave] = uri else documents += Recording(name.substringBeforeLast('.'), uri)
+                }
             }
         }
-        return Shelf(tapes, others, manuals)
+        return Shelf(tapes, others, manuals, documents)
     }
 }

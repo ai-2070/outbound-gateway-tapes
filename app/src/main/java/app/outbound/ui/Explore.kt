@@ -1,7 +1,11 @@
 package app.outbound.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -47,7 +51,8 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String)
 }
 
 @Composable
-fun Basics(onBack: () -> Unit) = Page("The basics", onBack) {
+fun Basics(onBack: () -> Unit, story: () -> Unit) = Page("The basics", onBack) {
+    Outlined("The story of Gateway, the Army and the CIA", Modifier.fillMaxWidth(), story)
     Notes.basics.forEach { (title, text) ->
         Text(title, Modifier.padding(top = 14.dp, bottom = 4.dp), style = Title); Text(text)
     }
@@ -55,6 +60,21 @@ fun Basics(onBack: () -> Unit) = Page("The basics", onBack) {
     Text("Monroe numbered them. The numbers are only labels.", style = Small, color = Dim)
     Focus.entries.filter { it != Focus.AWAKE }.forEach {
         Text("${it.label}: ${it.meaning.lowercase()}", Modifier.padding(top = 10.dp), color = Ember); Text(it.signs, style = Small, color = Dim)
+    }
+}
+
+@Composable
+fun StoryPage(onBack: () -> Unit) = Page("The Gateway story", onBack) {
+    val context = LocalContext.current
+    Story.parts.forEach { (title, text) ->
+        Text(title, Modifier.padding(top = 18.dp, bottom = 4.dp), style = Title); Text(text)
+    }
+    Text("Read the report yourself", Modifier.padding(top = 26.dp, bottom = 4.dp), style = Title)
+    Text("It is 29 pages, scanned from paper. The button opens the CIA's website in your browser. If you have the PDF, put it in your tapes folder and it appears under Documents in the Tapes tab.")
+    Spacer(Modifier.height(14.dp))
+    Outlined("Open the report in the browser", Modifier.fillMaxWidth()) {
+        try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Story.REPORT))) }
+        catch (_: ActivityNotFoundException) { Toast.makeText(context, "No browser found.", Toast.LENGTH_LONG).show() }
     }
 }
 

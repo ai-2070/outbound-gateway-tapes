@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun TapesTab(data: Data, shelf: Shelf?, open: (String) -> Unit) {
+fun TapesTab(data: Data, shelf: Shelf?, read: (String) -> Unit, open: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -73,6 +73,13 @@ fun TapesTab(data: Data, shelf: Shelf?, open: (String) -> Unit) {
                     }
                     HorizontalDivider(color = Line)
                 }
+            }
+        }
+        val documents = shelf?.documents.orEmpty()
+        if (documents.isNotEmpty()) {
+            item { Text("Documents", Modifier.padding(top = 28.dp, bottom = 4.dp), style = Title) }
+            items(documents, key = { it.uri }) { d ->
+                Text(d.name, Modifier.fillMaxWidth().clickable { read(d.uri) }.padding(vertical = 15.dp)); HorizontalDivider(color = Line)
             }
         }
         val others = shelf?.others.orEmpty()
@@ -138,18 +145,21 @@ private fun ManualExcerpt(manual: String, tape: Tape, pages: Int?) = when (pages
     else -> Text("This is a different edition, so the page cannot be found automatically. Open the whole manual instead.", style = Small, color = Dim)
 }
 
+/** Editions of the older manuals other than the known scan are taken to have two pages side by side as well. */
 @Composable
-fun ManualPage(wave: Int, shelf: Shelf?, onBack: () -> Unit) {
-    val manual = shelf?.manuals?.get(wave)
+fun ManualPage(wave: Int, shelf: Shelf?, onBack: () -> Unit) =
+    DocumentPage("Wave ${Tapes.roman[wave - 1]} manual", shelf?.manuals?.get(wave), wave in Tapes.wholePages, onBack)
+
+@Composable
+fun DocumentPage(title: String, uri: String?, whole: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
-    val pages by produceState<Int?>(null, manual) { value = manual?.let { pageCount(context, it) } }
+    val pages by produceState<Int?>(null, uri) { value = uri?.let { pageCount(context, it) } }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 32.dp)) {
-        item { Quiet("Back", color = Dim, onClick = onBack); Text("Wave ${Tapes.roman[wave - 1]} manual", Modifier.padding(horizontal = 8.dp).padding(bottom = 14.dp), style = Display) }
-        if (manual != null) {
-            // A different edition of the older manuals still has two pages side by side.
-            val whole = wave in Tapes.wholePages
-            items((pages ?: 0) * if (whole) 1 else 2) { ManualImage(manual, it, whole) }
+        item {
+            Quiet("Back", color = Dim, onClick = onBack); Text(title, Modifier.padding(horizontal = 8.dp).padding(bottom = 14.dp), style = Display)
+            if (pages == 0) Text("This PDF could not be opened.", Modifier.padding(horizontal = 8.dp), color = Dim)
         }
+        if (uri != null) items((pages ?: 0) * if (whole) 1 else 2) { ManualImage(uri, it, whole) }
     }
 }
 
@@ -169,7 +179,8 @@ private fun ManualImage(uri: String, page: Int, whole: Boolean) {
                     PdfRenderer(fd).use { pdf ->
                         pdf.openPage(if (whole) page else page / 2).use { sheet ->
                             val span = if (whole) sheet.width.toFloat() else sheet.width / 2f
-                            val left = span * ((if (whole) 0 else page % 2) + 0.07f); val width = span * 0.89f
+                            val margin = if (whole) 0.03f else 0.07f
+                            val left = span * ((if (whole) 0 else page % 2) + margin); val width = span * if (whole) 0.94f else 0.89f
                             val scale = 1200 / width
                             val bitmap = Bitmap.createBitmap(1200, (sheet.height * scale).toInt(), Bitmap.Config.ARGB_8888)
                             bitmap.eraseColor(android.graphics.Color.WHITE)
