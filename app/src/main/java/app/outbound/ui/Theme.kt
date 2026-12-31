@@ -81,6 +81,12 @@ fun Rings(layer: Layer, modifier: Modifier = Modifier, moving: Boolean = true, a
 fun Primary(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
     Button(onClick, modifier.heightIn(min = 54.dp), enabled, RoundedCornerShape(12.dp)) { Text(text, style = Body, fontWeight = FontWeight.Medium) }
 
+/** A button that is plainly a button, without competing with [Primary]. */
+@Composable
+fun Outlined(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    OutlinedButton(onClick, modifier.heightIn(min = 50.dp), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Dim),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Raised, contentColor = Bone), contentPadding = PaddingValues(horizontal = 8.dp)) { Text(text, style = Body, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+
 @Composable
 fun Quiet(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = Bone, onClick: () -> Unit) =
     TextButton(onClick, modifier.heightIn(min = 48.dp), enabled, RoundedCornerShape(12.dp), ButtonDefaults.textButtonColors(contentColor = color), contentPadding = PaddingValues(horizontal = 12.dp)) { Text(text, style = Body) }

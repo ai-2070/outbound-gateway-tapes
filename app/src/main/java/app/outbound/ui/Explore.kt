@@ -26,8 +26,10 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String)
         Text("Where to?", Modifier.align(Alignment.BottomStart).padding(horizontal = 22.dp, vertical = 8.dp), style = Display)
     }
     Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 32.dp)) {
-        Quiet("New to this? Read the basics", Modifier.offset(x = (-12).dp), onClick = basics)
-        Quiet("Settings and about", Modifier.offset(x = (-12).dp), color = Dim, onClick = settings)
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Outlined("Read the basics", Modifier.weight(1f), basics)
+            Outlined("Settings, about", Modifier.weight(1f), settings)
+        }
         Programs.groups.forEachIndexed { i, g ->
             Text(g.title, Modifier.padding(top = if (i == 0) 14.dp else 34.dp), style = Title, color = Ember)
             Text(g.note, Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
