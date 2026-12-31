@@ -59,6 +59,8 @@ object Session {
     /** Tapes only. */
     fun jump(seconds: Int) { service?.tape?.jump(seconds) }
     fun stop() { service?.finish() }
+    /** Lets the user hear the voice at the volume just chosen, since the next prompt may be minutes away. */
+    fun tryVoice() { service?.tryVoice() }
 }
 
 class SessionService : Service(), TextToSpeech.OnInitListener {
@@ -144,10 +146,13 @@ class SessionService : Service(), TextToSpeech.OnInitListener {
 
     private fun say(text: String) {
         val spoken = text.replace("{intent}", intentText).trim()
-        if (spoken.isEmpty()) return
-        val volume = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 0.8f) }
+        val level = Store.data.value.voice
+        if (spoken.isEmpty() || level == 0) return
+        val volume = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, level / 100f) }
         tts?.speak(spoken, TextToSpeech.QUEUE_ADD, volume, "cue")
     }
+
+    fun tryVoice() { if (ttsReady && tts?.isSpeaking == false && synth?.paused == false) say("Like this.") }
 
     /** Audio thread. */
     private fun tick(s: Synth, p: Program) {

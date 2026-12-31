@@ -58,7 +58,7 @@ private fun Hearing(data: Data) {
     if (Session.running.collectAsState().value == null)
         Quiet(if (tone == null) "Play a test tone" else "Stop the test tone", Modifier.offset(x = (-12).dp), color = Ember) {
             // The same tone in both ears: heard in the middle of the head when both ears are equally loud.
-            if (tone == null) tone = Player(Synth(Player.RATE, Program("ears", "Ears", stages = listOf(Stage("Ears", 60, listOf(Layer(300f, 300f, 0.5f)), 0f, 0)), holdLast = true))) else hush()
+            if (tone == null) tone = Player(Synth(Player.RATE, Program("ears", "Ears", stages = listOf(Stage("Ears", 60, listOf(Layer(300f, 300f, 0.5f)), 0f, 0)), holdLast = true)), mixed = false) else hush()
         }
     Text("With headphones on, move the slider until the tone sits in the middle of your head. Used for journeys, Lab signals and tapes. The voice is not changed.", style = Small, color = Dim)
     Spacer(Modifier.height(8.dp))

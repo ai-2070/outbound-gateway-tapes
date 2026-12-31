@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.outbound.*
+import kotlin.math.roundToInt
 
 @Composable
 fun SessionScreen(r: Running, onHide: () -> Unit) {
@@ -93,7 +94,7 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
             Quiet("Hide", color = Dim, onClick = onHide); Spacer(Modifier.weight(1f)); Quiet("Go dark") { dark = true }
         }
         Rings(main, Modifier.fillMaxWidth().weight(1f), moving = !r.paused && r.delay == 0)
-        Column(Modifier.padding(horizontal = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (r.delay > 0) {
                 Text("Begins in ${clock(r.delay)}", style = Display.copy(fontFeatureSettings = "tnum"))
                 Text("Silent until then. You can turn the screen off.", color = Dim, textAlign = TextAlign.Center)
@@ -111,6 +112,7 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
                 Ear("Beats", "${beats(stage.layers)} Hz", Dim, Alignment.CenterHorizontally)
                 Ear("Right", "${hz(main.right)} Hz", Bone, Alignment.End)
             }
+            if (!tape) { Mix(r.program.stages.any { it.cues.isNotEmpty() }); Spacer(Modifier.height(10.dp)) }
             problem?.let { Text(it, style = Small, color = Ember, textAlign = TextAlign.Center) }
             Button({ speak() }, Modifier.fillMaxWidth().height(76.dp), shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = if (recording) Ember else Raised, contentColor = if (recording) Night else Bone)) {
@@ -124,6 +126,26 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
             }
         }
     }
+}
+
+/** The user's own volumes. They are kept for every later session. */
+@Composable
+fun Mix(voice: Boolean) {
+    val data by Store.data.collectAsState()
+    Column(Modifier.fillMaxWidth()) {
+        Volume("Tones", data.tones) { v -> Store.update { it.copy(tones = v) } }
+        Volume("Noise", data.noise) { v -> Store.update { it.copy(noise = v) } }
+        if (voice && data.speech) Volume("Guidance", data.voice, { Session.tryVoice() }) { v -> Store.update { it.copy(voice = v) } }
+    }
+}
+
+@Composable
+private fun Volume(name: String, value: Int, released: () -> Unit = {}, set: (Int) -> Unit) = Row(Modifier.height(42.dp), verticalAlignment = Alignment.CenterVertically) {
+    Text(name, Modifier.width(78.dp), style = Small, color = Dim)
+    Slider(value.toFloat(), { v -> (v / 5).roundToInt().times(5).let { if (it != value) set(it) } },
+        Modifier.weight(1f).semantics { contentDescription = "$name volume" }, valueRange = 0f..100f, onValueChangeFinished = released,
+        colors = SliderDefaults.colors(thumbColor = Bone, activeTrackColor = Dim, inactiveTrackColor = Line))
+    Text(if (value == 0) "Off" else "$value%", Modifier.width(48.dp), style = Small, color = Dim, textAlign = TextAlign.End)
 }
 
 @Composable

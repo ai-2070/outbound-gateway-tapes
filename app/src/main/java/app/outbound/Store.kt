@@ -5,6 +5,8 @@ import android.util.AtomicFile
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -18,11 +20,13 @@ enum class Outcome { OPEN, HIT, MISS }
     val hit get() = pick == target
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class Entry(
-    val id: String = UUID.randomUUID().toString(),
+    @EncodeDefault val id: String = UUID.randomUUID().toString(),
     val kind: Kind,
-    val time: Long = System.currentTimeMillis(),
+    /** Always written: left out as a default, it would come back as the time of reading. */
+    @EncodeDefault val time: Long = System.currentTimeMillis(),
     val title: String,
     val text: String = "",
     val intent: String = "",
@@ -63,6 +67,10 @@ data class Data(
     val balance: Int = 0,
     /** Play both tones in both ears, for hearing with one ear. */
     val mono: Boolean = false,
+    /** Volumes the user sets while listening, 0..100. The tones are as designed at 100, the noise at 50. */
+    val tones: Int = 100,
+    val noise: Int = 50,
+    val voice: Int = 80,
 )
 
 object Store {

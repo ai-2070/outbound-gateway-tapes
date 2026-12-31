@@ -108,6 +108,7 @@ fun Editor(p: Program, onBack: () -> Unit, onRun: () -> Unit) {
             }
         }
         HorizontalDivider(color = Line)
+        if (preview != null) Box(Modifier.padding(horizontal = 22.dp).padding(top = 6.dp)) { Mix(voice = false) }
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton({
                 if (preview != null) silence()

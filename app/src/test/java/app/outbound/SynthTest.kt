@@ -150,6 +150,23 @@ class SynthTest {
         }
     }
 
+    @Test fun volumesChangeOnlyTheirOwnPart() {
+        fun run(tones: Float, noise: Float) = render(Synth(rate, Program("t", "t", stages = listOf(Stage("s", 60, listOf(Layer(200f, 204f, 1f)), 0.3f, 0)))).also { it.mix(tones, noise) }, 14f)
+        val full = amp(run(1f, 1f), 0, 200.0, 4f, 14f)
+        assertEquals(full / 4, amp(run(0.25f, 1f), 0, 200.0, 4f, 14f), 0.004)
+        assertEquals(full, amp(run(1f, 0f), 0, 200.0, 4f, 14f), 0.004)
+        fun level(b: FloatArray) = kotlin.math.sqrt(b.drop(b.size / 2).sumOf { (it * it).toDouble() } / (b.size / 2))
+        assertEquals(2.0, level(run(0f, 2f)) / level(run(0f, 1f)), 0.05)
+        assertEquals(0.0, level(run(0f, 0f)), 1e-6)
+    }
+    @Test fun loudestMixNeverClips() {
+        for (n in Noise.entries) for (level in listOf(0.35f, 1f)) {
+            val s = Synth(rate, Program("t", "t", stages = listOf(Stage("s", 60, List(6) { Layer(200f + 90 * it, 204f + 90 * it, 1f) }, level, 0, sound = n))))
+            s.mix(1f, Synth.MAX_NOISE)
+            val peak = render(s, 30f).maxOf { abs(it) }
+            assertTrue("$n $level peak $peak", peak < 0.95f)
+        }
+    }
     @Test fun everyStageHasAFocusLevelAndNoLevelIsSkippedOnTheWayUp() {
         for (p in Programs.all) {
             var at = Focus.AWAKE

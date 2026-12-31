@@ -6,8 +6,8 @@ import android.media.AudioTrack
 import android.os.Process
 import kotlin.concurrent.thread
 
-/** Streams a [Synth] to the headphones on its own thread. [tick] runs on that thread every 50 ms. */
-class Player(val synth: Synth, private val tick: () -> Unit = {}, private val done: () -> Unit = {}) {
+/** Streams a [Synth] to the headphones on its own thread. [tick] runs on that thread every 50 ms. [mixed] follows the user's volumes. */
+class Player(val synth: Synth, private val mixed: Boolean = true, private val tick: () -> Unit = {}, private val done: () -> Unit = {}) {
     @Volatile private var alive = true
 
     init {
@@ -24,8 +24,10 @@ class Player(val synth: Synth, private val tick: () -> Unit = {}, private val do
             try {
                 track.play()
                 while (alive && !synth.finished) {
+                    val data = Store.data.value
+                    if (mixed) synth.mix(Synth.toneGain(data.tones), Synth.noiseGain(data.noise))
                     synth.render(buffer, FRAMES)
-                    Store.data.value.let { ears.apply(buffer, FRAMES, it.balance, it.mono) }
+                    ears.apply(buffer, FRAMES, data.balance, data.mono)
                     if (track.write(buffer, 0, buffer.size, AudioTrack.WRITE_BLOCKING) < 0) break
                     tick()
                 }

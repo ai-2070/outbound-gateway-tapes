@@ -201,6 +201,7 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
             Quiet(if (sample == null) "Listen" else "Stop listening", Modifier.offset(x = (-12).dp), color = Ember) {
                 if (sample == null) sample = Player(Synth(Player.RATE, Programs.sample(p, data.sound))) else hush()
             }
+        if (sample != null) Mix(voice = false)
         Spacer(Modifier.height(10.dp))
     }
     Toggle("Blind signal", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }

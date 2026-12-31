@@ -31,6 +31,11 @@ class BackupTest {
         assertEquals(listOf("a-0.m4a"), to.list()!!.toList())
     }
 
+    @Test fun anEntrySavedTheMomentItIsMadeKeepsItsTime() = repeat(2000) {
+        val text = Store.json.encodeToString(Entry.serializer(), Entry(kind = Kind.DREAM, title = "t"))
+        assertTrue(text, "\"time\":" in text)
+    }
+
     @Test fun mergeOnlyAddsAndThisPhoneWins() {
         val same = session("x"); val old = same.copy(text = "old"); val now = same.copy(text = "now")
         val mine = Data(listOf(now), sound = Noise.WIND, tapesFolder = "here")
