@@ -49,7 +49,7 @@ fun TapesTab(data: Data, shelf: Shelf?, open: (String) -> Unit) {
                     shelf == null -> "Looking through your folder…"
                     shelf.problem != null -> shelf.problem
                     shelf.tapes.isEmpty() && shelf.others.isEmpty() -> "No recordings in that folder yet. Copy them in, then look again."
-                    else -> "${shelf.tapes.size} of 36 tapes and ${shelf.manuals.size} of 6 manuals found."
+                    else -> "${shelf.tapes.size} of ${Tapes.all.size} tapes and ${shelf.manuals.size} of ${Tapes.waves.size} manuals found."
                 }, color = Dim)
                 Row(Modifier.offset(x = (-12).dp)) {
                     Quiet("Look again", enabled = shelf != null) { Shelves.state.value = null; scope.launch { Shelves.scan(context, data.tapesFolder) } }
@@ -85,7 +85,7 @@ fun TapesTab(data: Data, shelf: Shelf?, open: (String) -> Unit) {
     }
 }
 
-/** [key] is a tape id, or the uri of a recording that is not one of the 36. */
+/** [key] is a tape id, or the uri of a recording that is not in the list. */
 @Composable
 fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -> Unit, play: (Program, String, Int) -> Unit) {
     val tape = Tapes[key]
@@ -134,7 +134,7 @@ fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -
 private fun ManualExcerpt(manual: String, tape: Tape, pages: Int?) = when (pages) {
     null -> Unit
     0 -> Text("This PDF could not be opened.", style = Small, color = Dim)
-    Tapes.manualPages[tape.wave - 1] -> Column { tape.halves.forEach { HalfPage(manual, it) } }
+    Tapes.manualPages[tape.wave - 1] -> Column { tape.halves.forEach { ManualImage(manual, it, tape.wave in Tapes.wholePages) } }
     else -> Text("This is a different edition, so the page cannot be found automatically. Open the whole manual instead.", style = Small, color = Dim)
 }
 
@@ -145,7 +145,11 @@ fun ManualPage(wave: Int, shelf: Shelf?, onBack: () -> Unit) {
     val pages by produceState<Int?>(null, manual) { value = manual?.let { pageCount(context, it) } }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 32.dp)) {
         item { Quiet("Back", color = Dim, onClick = onBack); Text("Wave ${Tapes.roman[wave - 1]} manual", Modifier.padding(horizontal = 8.dp).padding(bottom = 14.dp), style = Display) }
-        if (manual != null) items((pages ?: 0) * 2) { HalfPage(manual, it) }
+        if (manual != null) {
+            // A different edition of the older manuals still has two pages side by side.
+            val whole = wave in Tapes.wholePages
+            items((pages ?: 0) * if (whole) 1 else 2) { ManualImage(manual, it, whole) }
+        }
     }
 }
 
@@ -154,26 +158,27 @@ private suspend fun pageCount(context: Context, uri: String): Int = withContext(
     catch (e: Exception) { android.util.Log.e("Tapes", "Unreadable PDF", e); 0 }
 }
 
-/** The scans hold two booklet pages side by side. Shows one of them, margins trimmed, light on dark. */
+/** Most scans hold two booklet pages side by side. Shows one booklet page, margins trimmed, light on dark. */
 @Composable
-private fun HalfPage(uri: String, half: Int) {
+private fun ManualImage(uri: String, page: Int, whole: Boolean) {
     val context = LocalContext.current
-    val image by produceState<ImageBitmap?>(null, uri, half) {
+    val image by produceState<ImageBitmap?>(null, uri, page) {
         value = withContext(Dispatchers.IO) {
             try {
                 context.contentResolver.openFileDescriptor(Uri.parse(uri), "r")!!.use { fd ->
                     PdfRenderer(fd).use { pdf ->
-                        pdf.openPage(half / 2).use { page ->
-                            val left = page.width / 2f * (half % 2 + 0.07f); val width = page.width / 2f * 0.89f
+                        pdf.openPage(if (whole) page else page / 2).use { sheet ->
+                            val span = if (whole) sheet.width.toFloat() else sheet.width / 2f
+                            val left = span * ((if (whole) 0 else page % 2) + 0.07f); val width = span * 0.89f
                             val scale = 1200 / width
-                            val bitmap = Bitmap.createBitmap(1200, (page.height * scale).toInt(), Bitmap.Config.ARGB_8888)
+                            val bitmap = Bitmap.createBitmap(1200, (sheet.height * scale).toInt(), Bitmap.Config.ARGB_8888)
                             bitmap.eraseColor(android.graphics.Color.WHITE)
-                            page.render(bitmap, null, Matrix().apply { setTranslate(-left, 0f); postScale(scale, scale) }, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            sheet.render(bitmap, null, Matrix().apply { setTranslate(-left, 0f); postScale(scale, scale) }, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                             bitmap.asImageBitmap()
                         }
                     }
                 }
-            } catch (e: Exception) { android.util.Log.e("Tapes", "Page $half", e); null }
+            } catch (e: Exception) { android.util.Log.e("Tapes", "Page $page", e); null }
         }
     }
     val shown = image

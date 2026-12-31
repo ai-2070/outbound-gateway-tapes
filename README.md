@@ -106,9 +106,9 @@ the sound per stage; journeys use the one picked on their start page.
 ## Your own tapes
 
 Put the recordings and PDF manuals in one folder on the phone (Android will not allow the top of Download itself, so use a
-folder inside it) and choose it in the Tapes tab. Files are matched to the 36 exercises by name, in `Tapes.kt`. The
+folder inside it) and choose it in the Tapes tab. Files are matched to the 50 exercises of Waves I to VIII by name, in `Tapes.kt`. The
 descriptions in `TapeGuides.kt` are written for this app; do not paste manual text there. Manuals are
-matched by the words "Wave I" to "Wave VI". The page numbers there fit one scan (16, 10, 11, 8, 9 and 11 pages); other editions can
+matched by the words "Wave I" to "Wave VIII". The page numbers there fit one scan (16, 10, 11, 8, 9, 11, 12 and 12 pages); other editions can
 still be read whole.
 
 ## Where the tones come from

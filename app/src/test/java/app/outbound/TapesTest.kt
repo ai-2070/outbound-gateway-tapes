@@ -5,10 +5,10 @@ import org.junit.Test
 
 class TapesTest {
     @Test fun catalogueIsComplete() {
-        assertEquals((1..6).flatMap { w -> (1..6).map { "$w-$it" } }, Tapes.all.map { it.id })
+        assertEquals((1..8).flatMap { w -> (1..if (w == 8) 8 else 6).map { "$w-$it" } }, Tapes.all.map { it.id })
         for (t in Tapes.all) {
             assertEquals(t.title, t, Tapes.match(t.title + ".flac"))
-            assertTrue(t.title, t.halves.isNotEmpty() && t.halves.all { it < Tapes.manualPages[t.wave - 1] * 2 })
+            assertTrue(t.title, t.halves.isNotEmpty() && t.halves.all { it < Tapes.manualPages[t.wave - 1] * if (t.wave in Tapes.wholePages) 1 else 2 })
         }
     }
 
@@ -21,7 +21,12 @@ class TapesTest {
         assertEquals("6-5", id("CD3 - 5 - Movement to Locale 2 - Intro Focus 21.flac"))
         assertEquals("2-6", id("The Gateway Experience - Wave II - Threshold #6 - Living Body Map.flac"))
         assertEquals("1-4", id("The Gateway Experience - Wave I - Discovery #4 - Release & Recharge.flac"))
+        assertEquals("7-4", id("Wave VII - 4 - Introduction to Focus 27.flac"))
+        assertEquals("7-5", id("Voyager 5 - Retrieval.flac"))
+        assertEquals("8-4", id("Wave VIII - 4 - Healing & Regeneration Center.flac"))
+        assertEquals("8-2", id("02 Meeting With The Entry Director.flac"))
         assertNull(id("Catnapper.mp3"))
+        assertEquals((1..8).toList(), Tapes.roman.map { Tapes.wave("/Gateway/Wave $it/Wave $it - Manual") })
     }
 
     @Test fun sortsAFolder() {
@@ -42,7 +47,8 @@ class TapesTest {
             val g = TapeGuides[t.id]
             assertNotNull("${t.title} guide", g)
             assertTrue(t.title, g!!.aim.isNotBlank() && g.steps.isNotBlank() && g.tip.isNotBlank())
-            assertNotNull("${t.title} level", t.level)
+            // The manual gives no level for The Absolute.
+            if (t.id != "8-8") assertNotNull("${t.title} level", t.level)
         }
     }
 }

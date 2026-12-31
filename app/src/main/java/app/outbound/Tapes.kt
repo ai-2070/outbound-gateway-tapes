@@ -9,7 +9,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * One Gateway exercise. [about] is this app's own summary. [halves] are the booklet pages describing it in the
- * scanned manual: PDF page * 2, plus 1 for the right-hand side. [names] are how files tend to be called.
+ * scanned manual: PDF page * 2, plus 1 for the right-hand side. For [Tapes.wholePages] they are plain PDF pages. [names] are how files tend to be called.
  */
 class Tape(val wave: Int, val number: Int, val title: String, val level: String?, val halves: List<Int>, val about: String, vararg names: String) {
     val id = "$wave-$number"
@@ -20,10 +20,12 @@ class Tape(val wave: Int, val number: Int, val title: String, val level: String?
 fun plain(s: String) = " " + s.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim() + " "
 
 object Tapes {
-    val waves = listOf("Discovery", "Threshold", "Freedom", "Adventure", "Exploring", "Odyssey")
-    val roman = listOf("I", "II", "III", "IV", "V", "VI")
+    val waves = listOf("Discovery", "Threshold", "Freedom", "Adventure", "Exploring", "Odyssey", "Voyager", "Union")
+    val roman = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII")
     /** PDF pages in each scanned manual. A manual with another count is a different scan, so [Tape.halves] would be wrong. */
-    val manualPages = listOf(16, 10, 11, 8, 9, 11)
+    val manualPages = listOf(16, 10, 11, 8, 9, 11, 12, 12)
+    /** Waves whose manual has one booklet page per PDF page, not two. */
+    val wholePages = setOf(7, 8)
 
     val all = listOf(
         Tape(1, 1, "Orientation", "Focus 3", listOf(9, 10, 11), "The toolkit: a mental box for your worries, a statement of intent, and humming to build energy."),
@@ -67,6 +69,22 @@ object Tapes {
         Tape(6, 4, "Nonphysical Friends", "Focus 12", listOf(18, 19), "Ask for help and see who answers.", "Non Physical Friends"),
         Tape(6, 5, "Movement to Locale 2: Intro to Focus 21", "Focus 21", listOf(19, 20), "The first trip to the bridge between this reality and others.", "Movement to Locale 2", "Intro to Focus 21", "Intro Focus 21", "Introduction to Focus 21"),
         Tape(6, 6, "Free Flow Journey in Focus 21", "Focus 21", listOf(20), "Go straight from 12 to 21 and explore. Ask for guidance there.", "Free Flow 21", "Free Flow Focus 21"),
+
+        Tape(7, 1, "Explore Total Self", "Focus 21", listOf(5), "Meet the part of you that knows you best, and ask why you are here.", "Voyager 1"),
+        Tape(7, 2, "Intro to Focus 23", "Focus 23", listOf(5, 6), "A first look at where the recently dead are said to get stuck. You only watch.", "Introduction to Focus 23", "Intro Focus 23", "Voyager 2"),
+        Tape(7, 3, "Intro to Focus 25", "Focus 25", listOf(6, 7), "Visit the places built out of shared beliefs, without joining in.", "Introduction to Focus 25", "Intro Focus 25", "Voyager 3"),
+        Tape(7, 4, "Intro to Focus 27", "Focus 27", listOf(7, 8), "See the place of rest between lives, and make a spot of your own there.", "Introduction to Focus 27", "Intro Focus 27", "Voyager 4"),
+        Tape(7, 5, "Retrieval", "Focus 27", listOf(8, 9), "Take a helper to 23, find someone who is stuck, and bring them to 27.", "Voyager 5"),
+        Tape(7, 6, "Messages From Beyond", "Focus 27", listOf(10), "Meet someone you love, and give and receive messages. Few instructions.", "Messages Beyond", "Voyager 6"),
+
+        Tape(8, 1, "Special Tour", "Focus 27", listOf(5), "Return to your own place in 27, then see the other areas from above."),
+        Tape(8, 2, "Meeting with the Entry Director", "Focus 27", listOf(5), "Ask how you came into this life, and who helped prepare it.", "Entry Director"),
+        Tape(8, 3, "Educational Opportunities", "Focus 27", listOf(6), "Visit the place of learning and ask to be shown how it works.", "Educational Center"),
+        Tape(8, 4, "Healing and Regeneration Center", "Focus 27", listOf(6), "Ask for whatever healing or balance you need most.", "Healing Regeneration", "Healing and Regeneration"),
+        Tape(8, 5, "Planning Center", "Focus 27", listOf(6, 7), "Watch how new ideas enter the world, then follow one on its way in.", "Planning Centre"),
+        Tape(8, 6, "Coordination Area", "Focus 27", listOf(7), "Meet those who look after 27, and ask what lies past it.", "Coordination"),
+        Tape(8, 7, "Inner Earth", "Focus 12", listOf(7, 8), "Start from 12 and travel through the kingdoms of nature to the core of the Earth."),
+        Tape(8, 8, "The Absolute", null, listOf(8), "Put down everything that makes up this life, and step through the last door.", "Absolute"),
     )
     operator fun get(id: String) = all.find { it.id == id }
 
@@ -79,8 +97,8 @@ object Tapes {
         return names.firstOrNull { it.first in name }?.second
     }
 
-    /** Wave number 1..6 from a path, or null. */
-    fun wave(path: String): Int? = Regex(" wave (vi|iv|v|iii|ii|i|[1-6]) ").findAll(plain(path)).lastOrNull()?.groupValues?.get(1)
+    /** Wave number 1..8 from a path, or null. */
+    fun wave(path: String): Int? = Regex(" wave (viii|vii|vi|iv|v|iii|ii|i|[1-8]) ").findAll(plain(path)).lastOrNull()?.groupValues?.get(1)
         ?.let { it.toIntOrNull() ?: (roman.indexOf(it.uppercase()) + 1) }
 }
 
