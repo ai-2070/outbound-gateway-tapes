@@ -14,6 +14,8 @@ class TermsTest {
         }
     }
 
+    @Test fun bridgeLinksLeadSomewhere() = Bridge.links.forEach { assertNotNull(it.first, Terms[it.second.second]) }
+
     @Test fun tapesShowWhatTheyTeach() {
         assertEquals("f10", Terms.inFull("1-2").first().id)
         assertEquals("map", Terms.inFull("2-6").first().id)

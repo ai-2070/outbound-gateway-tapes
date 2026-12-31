@@ -515,6 +515,84 @@ object Programs {
         sealedTarget = true,
     )
 
+    /** After the Rainbow Bridge technique of Josephine and Norman Stevens, in this app's own words. Not from Monroe. */
+    val rainbow = Program(
+        "rainbow", "Rainbow bridge",
+        "Build a channel of light from above your head to below your feet, one point at a time.",
+        listOf(
+            drop(180),
+            Stage("Widen", 90, f12, 0.25f, 45, listOf(
+                Cue(5, "Move past the edges of your body. Further than the room. This is Focus 12."),
+            )),
+            Stage("Your star", 130, f12, 0.2f, 10, listOf(
+                Cue(5, "A hand's width above your head there is a small, bright star. It has always been there."),
+                Cue(40, "Say this to it, and mean it. I am more than this body. I am the light that lives in it."),
+                Cue(65, "I ask the highest in me to do this work. Only what is good for me and for others may come."),
+                Cue(100, "Watch the star. Does it answer? Say what you notice."),
+            )),
+            Stage("Head to heart", 190, f12, 0.2f, 10, listOf(
+                Cue(5, "Send the star out in front of you, a little way down, and straight in to the centre of your head. Then up again to its place."),
+                Cue(55, "Again. Out in front, down, and in at the throat. Then up through the head, and home. It leaves a thread of light."),
+                Cue(105, "Out, down, and in at the heart. Up along the thread."),
+                Cue(150, "If a place feels tight or dark, do not push. Go through it once more, gently."),
+            )),
+            Stage("Belly to ground", 270, f12, 0.2f, 10, listOf(
+                Cue(5, "Out, down, and in at the top of the belly. Then up."),
+                Cue(45, "Out, down, and in below the navel. Up."),
+                Cue(85, "In at the base of the spine. Up through everything you have built."),
+                Cue(125, "In at the knees, and up."),
+                Cue(160, "In at the soles of the feet, and up."),
+                Cue(200, "Last, a hand's width below your feet. A second star is waiting there. Touch it, and come all the way up."),
+            )),
+            Stage("The bridge", 180, f12, 0.18f, 10, listOf(
+                Cue(5, "Now one large triangle. Out, down to the lower star, and in."),
+                Cue(35, "Bring the star up slowly, turning as it climbs. The thread becomes a channel."),
+                Cue(85, "Colours begin to move in it. Which one is strongest? Say it."),
+                Cue(125, "Once more. Down to the ground, and up, turning."),
+            )),
+            Stage("The whirlwind", 150, f12, 0.25f, 10, listOf(
+                Cue(5, "High above you, a white whirlwind starts to spin. Its tip comes down through the channel."),
+                Cue(50, "It passes through the space around you and gathers everything that came loose."),
+                Cue(95, "It carries all of it deep into the ground. Then it is gone. Call another if you need one."),
+            )),
+            Stage("Listen", 160, f12, 0.18f, 10, listOf(
+                Cue(5, "The channel is open. Ask your star. What do I need to know today?"),
+                Cue(45, "Say whatever comes down."),
+                Cue(130, "Wish something good to everyone, and let the light settle."),
+            )),
+            home(),
+        ),
+        brief = "This one is not Monroe's. It follows the Rainbow Bridge technique, which its makers did every day for weeks, a little at a time. Do not force it. If you feel dizzy, pressured or unsettled, stop, open your eyes and press your feet on the floor. Everything about it is on the Rainbow Bridge page in Explore.",
+    )
+
+    val dailyBridge = Program(
+        "bridgeday", "Daily bridge",
+        "A few minutes to widen the bridge and clear yourself, once you have built it.",
+        listOf(
+            Stage("Settle", 60, f10, 0.3f, 10, listOf(
+                Cue(5, "Eyes closed. Three slow breaths. Let the body go quiet."),
+            )),
+            Stage("Your star", 50, f12, 0.2f, 15, listOf(
+                Cue(5, "Find the star above your head. I am more than this body. I ask the highest in me to do this work."),
+            )),
+            Stage("Down and up", 135, f12, 0.2f, 10, listOf(
+                Cue(5, "Out in front of you, down to the star below your feet, and in. Then up slowly, turning."),
+                Cue(45, "Again. Down, and up, turning. The channel gets a little wider."),
+                Cue(85, "Once more. Let the light reach all the way to the edge of you."),
+            )),
+            Stage("The whirlwind", 60, f12, 0.25f, 10, listOf(
+                Cue(5, "Call the whirlwind. Let it sweep down around you, and take what is loose into the ground."),
+            )),
+            Stage("Listen", 45, f12, 0.18f, 10, listOf(
+                Cue(5, "What do I need today? Say the first thing that comes."),
+            )),
+            Stage("Return", 40, back, 0.15f, 15, listOf(
+                Cue(5, "Feel your feet. Take a breath, and open your eyes."),
+            )),
+        ),
+        brief = "Do Rainbow bridge a few times first, so that you know the way. This one is short enough for every day.",
+    )
+
     class Group(val title: String, val note: String, val programs: List<Program>, val numbered: Boolean = true)
 
     /** Explore, in the order to play it: easiest first. */
@@ -523,6 +601,7 @@ object Programs {
         Group("Start here", "The voice stays with you. Repeat these until Focus 10 and 12 feel familiar.", listOf(signal, bodyMap, intuition)),
         Group("Make a change", "Also Focus 12. You hold a picture of something new, then let it go.", listOf(pattern, image, earth)),
         Group("Then", "Longer silences, or on to Focus 15. You have to stay awake on your own.", listOf(open, younger, noTime)),
+        Group("Rainbow bridge", "Not Monroe's, but close to it. Build a bridge of light to your soul. Focus 12, with the voice all the way.", listOf(rainbow, dailyBridge), numbered = false),
         Group("Deep", "The hardest. Expect to need several tries.", listOf(edge, exit)),
         Group("Any time", "On your feet, no level to reach.", listOf(walk), numbered = false),
     )

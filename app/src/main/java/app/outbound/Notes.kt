@@ -46,6 +46,19 @@ object Notes {
         "earth/The whole planet" to "Picture the whole Earth glowing and healthy, and listen for a moment.",
         "earth/Your part" to "Ask for one real thing you can do this week, and say it so that it is recorded.",
 
+        "rainbow/Your star" to "Imagine a small star above your head, and tell it why you are here. It stands for the highest part of you.",
+        "rainbow/Head to heart" to "The star makes a triangle each time: out in front of you, in at one point of the body, and back up. Three points here.",
+        "rainbow/Belly to ground" to "The same, further down each time, ending at a second star below your feet.",
+        "rainbow/The bridge" to "One large triangle through everything, turning on the way up, so that the thread of light grows wider.",
+        "rainbow/The whirlwind" to "Imagine a white whirlwind that sweeps the space around you clean and disappears into the ground.",
+        "rainbow/Listen" to "Ask what you need to know today, and say what comes.",
+
+        "bridgeday/Settle" to "A minute to arrive. You do not need to go deep for this one.",
+        "bridgeday/Your star" to "Turn to the star above your head and say why you are here.",
+        "bridgeday/Down and up" to "Three large triangles. The star turns as it climbs, which is meant to widen the channel.",
+        "bridgeday/The whirlwind" to "Sweeps away whatever came loose. Always end with it.",
+        "bridgeday/Listen" to "One question, and the first answer.",
+
         "open/Open" to "About 15 minutes with almost no voice. Wait, and speak whenever something comes. Long gaps are normal.",
 
         "younger/Take in energy" to "Imagine a beam of white light coming down into you, and breathe it in. You also learn the switch: thumb pressed to finger.",

@@ -37,7 +37,7 @@ From 1.2 on, updates install normally, and *Settings and about > Back up or rest
 
 ## What is in it
 
-- **Explore**: thirteen guided journeys (First look, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
+- **Explore**: fifteen guided journeys (First look, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Rainbow bridge, Daily bridge, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
 - **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled.
 - **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, spoken text, and stop or hold at the end. "Listen" plays changes as you make them.
 - **Tests**: sealed-picture trials scored against chance, blind beat / no-beat sessions, a tally of predictions, and which journeys took you furthest.
@@ -80,6 +80,7 @@ All under `app/src/main/java/app/outbound/`:
 | Backup file and restore rules | `Backup.kt` |
 | Journey averages in Tests | `Stats.kt` |
 | Terms and tools: meaning, steps, tapes | `Terms.kt` (own words only), drawings in `ui/Terms.kt` |
+| Rainbow Bridge page | `Bridge.kt` (own words only) |
 | The history page | `Story.kt` (keep it to what the sources say) |
 | About text | `about` in `Notes.kt` |
 | Colours, text sizes, ring visual | `ui/Theme.kt` |

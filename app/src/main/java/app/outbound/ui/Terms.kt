@@ -23,7 +23,7 @@ import app.outbound.*
 import kotlin.math.*
 
 @Composable
-fun TermsPage(onBack: () -> Unit, open: (String) -> Unit) = Page("Terms and tools", onBack) {
+fun TermsPage(onBack: () -> Unit, open: (String) -> Unit) = Page("Gateway terms and tools", onBack) {
     Text("What each thing is, how to do it, and which tape or journey teaches it. These are Monroe's ideas, explained as he meant them. Whether they do more than guide your attention is for you to find out.")
     Terms.groups.forEach { (title, terms) ->
         Text(title, Modifier.padding(top = 30.dp, bottom = 2.dp), style = Title, color = Ember)
@@ -53,6 +53,43 @@ fun TermPage(t: Term, shelf: Shelf?, onBack: () -> Unit, tape: (String) -> Unit,
     }
 }
 
+@Composable
+fun BridgePage(onBack: () -> Unit, term: (String) -> Unit, journey: (String) -> Unit) = Page("Rainbow Bridge", onBack) {
+    val context = LocalContext.current
+    @Composable fun part(title: String) = Text(title, Modifier.padding(top = 34.dp), style = Title, color = Ember)
+    @Composable fun texts(list: List<Pair<String, String>>) = list.forEach { (name, text) -> Text(name, Modifier.padding(top = 16.dp, bottom = 4.dp), style = Title); Text(text) }
+
+    texts(Bridge.intro)
+    part("Do it")
+    listOf(Programs.rainbow, Programs.dailyBridge).forEach { p -> Link(p.title, p.summary) { journey(p.id) } }
+    HowTo(Bridge.build, null)
+    Text("Then the whirlwind", Modifier.padding(top = 26.dp), style = Title)
+    HowTo(Bridge.whirlwind, null)
+    Bridge.whirlwind.daily?.let { Text(it, Modifier.padding(top = 14.dp)) }
+    part("How long it takes"); texts(Bridge.plan)
+    part("What you get"); texts(Bridge.gains)
+    part("How it connects")
+    Text("It is not part of Gateway, but nearly every piece has a partner there. Tap one to read about it.", Modifier.padding(top = 4.dp))
+    Bridge.links.forEach { (name, to) -> Link(name, to.first) { term(to.second) } }
+    Text("In other traditions", Modifier.padding(top = 20.dp, bottom = 4.dp), style = Title); Text(Bridge.ELSEWHERE)
+    part("Questions"); Fold(Bridge.questions)
+    part("Words you will meet"); Fold(Bridge.terms)
+    Spacer(Modifier.height(28.dp))
+    Outlined("Read the original at soul1.org", Modifier.fillMaxWidth()) { browse(context, "https://soul1.org/site-map") }
+    Text("Opens in your browser. It has the original texts, pictures and videos, which belong to their authors.", Modifier.padding(top = 6.dp), style = Small, color = Dim)
+}
+
+/** Titles that open to their text when tapped. */
+@Composable
+private fun Fold(list: List<Pair<String, String>>) = list.forEach { (title, text) ->
+    var open by rememberSaveable(title) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(vertical = 13.dp)) {
+        Row { Text(title, Modifier.weight(1f)); Text(if (open) "\u2212" else "+", color = Ember) }
+        if (open) Text(text, Modifier.padding(top = 6.dp, end = 20.dp), color = Dim)
+    }
+    HorizontalDivider(color = Line)
+}
+
 /** The drawing, the steps, and the workbook's own pages if the user has that PDF. */
 @Composable
 fun HowTo(t: Term, shelf: Shelf?) {
@@ -80,7 +117,7 @@ fun Link(title: String, detail: String, onClick: () -> Unit) {
 
 @Composable
 private fun Drawing(figure: Figure) {
-    val t by rememberInfiniteTransition("flow").animateFloat(0f, 1f, infiniteRepeatable(tween(5000, easing = LinearEasing)), "flow")
+    val t by rememberInfiniteTransition("flow").animateFloat(0f, 1f, infiniteRepeatable(tween(if (figure == Figure.BRIDGE) 27000 else 5000, easing = LinearEasing)), "flow")
     Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         when (figure) {
             Figure.BREATH -> {
@@ -103,6 +140,19 @@ private fun Drawing(figure: Figure) {
                 Panel("Back away", 120) { body(.7f - .3f * go, color = Ember); if (go < .5f) body(.7f, color = Line) else body(.7f, .5f - .25f * go, Line) }
                 Panel("Mist", 120) { body(.7f, color = Line); repeat(9) { val f = (t * 2 + it / 9f) % 1f; dot(Offset(size.width / 2 + size.width * .3f * f * sin(it * 2.4f), size.height * (.16f * (1 - f))), Ember.copy(alpha = 1 - f)) } }
                 Panel("Float", 120) { body(.7f, color = Line); translate(0f, -size.height * .14f * go) { body(.7f, color = Ember) } }
+            }
+            Figure.BRIDGE -> {
+                Panel("One triangle for each point, from the head down", 280) { side(.72f); triangles(t) }
+                Panel("Then up through all of it, turning, until it widens", 280) { side(.72f); channel(t * 6 % 1f) }
+            }
+            Figure.WHIRLWIND -> Panel("It sweeps down around you, and into the ground.", 260) {
+                val h = size.height; val c = size.width / 2
+                translate(0f, h * .17f) { body(.55f) }
+                repeat(12) {
+                    val f = it / 11f; val rx = h * (.02f + .34f * (1 - f).pow(1.6f)); val y = h * (.05f + .9f * f)
+                    drawOval(Dim.copy(alpha = .55f), Offset(c - rx, y - rx * .16f), Size(rx * 2, rx * .32f), style = Stroke(1.2.dp.toPx()))
+                    val a = 2 * PI * (t * 3 + it * .13f); dot(Offset(c + rx * cos(a).toFloat(), y + rx * .16f * sin(a).toFloat()), Ember)
+                }
             }
             Figure.BALLOON -> {
                 Panel("First over the head and in at the feet") { body(.62f); for (s in listOf(-1f, 1f)) { ring(.30f, .47f); orbit(t, .30f * s, .47f) } }
@@ -171,6 +221,37 @@ private fun DrawScope.rise(t: Float, color: Color) {
         val x = s * if (y > .5f) .045f + (y - .5f) * .1f else .03f * (y / .5f)
         dot(Offset(size.width / 2 + x * h, top + y * h), color)
     }
+}
+
+/** Star, head, throat, heart, solar plexus, sacrum, base of the spine, knees, soles, lower star: heights for [side] at scale .72. */
+private val points = listOf(.07f, .2f, .262f, .34f, .406f, .464f, .507f, .658f, .853f, .94f)
+private val rainbow = listOf(0xFFFF5A5A, 0xFFFF9F45, 0xFFFFD75A, 0xFF6FD08C, 0xFF6FA8FF, 0xFFB48CFF).map(::Color)
+
+private fun DrawScope.star(y: Float) { val c = Offset(size.width / 2, size.height * y); drawCircle(Bone.copy(alpha = .25f), 9.dp.toPx(), c); drawCircle(Bone, 4.dp.toPx(), c) }
+
+/** The star's path out, in at one point and back up. [t] runs through all nine. */
+private fun DrawScope.triangles(t: Float) {
+    val h = size.height; val x = size.width / 2; val top = Offset(x, h * points[0])
+    val now = (t * 9).toInt().coerceAtMost(8); val f = t * 9 - now
+    for (i in 0..8) {
+        val out = Offset(x + h * .24f, h * points[i + 1]); val at = Offset(x, h * points[i + 1]); val on = i == now
+        val c = if (on) Ember else Line; val w = (if (on) 1.8f else 1f).dp.toPx()
+        drawLine(c, top, out, w); drawLine(c, out, at, w)
+        if (i <= now) drawLine(Ember.copy(alpha = .7f), top, if (on && f < .99f && i > 0) Offset(x, h * points[i]) else if (on) top else at, 2.dp.toPx())
+        dot(at, if (i < now || on && f > .6f) Ember else Dim)
+    }
+    val out = Offset(x + h * .24f, h * points[now + 1]); val at = Offset(x, h * points[now + 1])
+    star(points[0]); star(points[9])
+    drawCircle(Ember, 4.5.dp.toPx(), when { f < .4f -> top + (out - top) * (f / .4f); f < .6f -> out + (at - out) * ((f - .4f) / .2f); else -> at + (top - at) * ((f - .6f) / .4f) })
+}
+
+/** The finished channel, with the star climbing it as [t] goes from 0 to 1. */
+private fun DrawScope.channel(t: Float) {
+    val h = size.height; val x = size.width / 2; val w = 1.7.dp.toPx(); val y0 = h * points[0]; val y1 = h * points[9]
+    rainbow.forEachIndexed { i, c -> val dx = (i - 2.5f) * w; drawLine(c, Offset(x + dx, y0), Offset(x + dx, y1), w) }
+    star(points[0]); star(points[9])
+    val y = y1 + (y0 - y1) * t
+    repeat(14) { val b = it / 14f; dot(Offset(x + 11.dp.toPx() * sin(2 * PI * (t * 5 - b * .9f)).toFloat(), (y + h * .11f * b).coerceAtMost(y1)), Ember.copy(alpha = 1 - b)) }
 }
 
 private fun DrawScope.ring(rx: Float, ry: Float, y: Float = 0f) {

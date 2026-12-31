@@ -22,7 +22,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
-fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String) -> Unit) = Box(Modifier.fillMaxSize()) {
+fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, bridge: () -> Unit, open: (String) -> Unit) = Box(Modifier.fillMaxSize()) {
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
     Box(Modifier.fillMaxWidth().height(230.dp)) {
@@ -37,6 +37,7 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String)
         Programs.groups.forEachIndexed { i, g ->
             Text(g.title, Modifier.padding(top = if (i == 0) 14.dp else 34.dp), style = Title, color = Ember)
             Text(g.note, Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
+            if (Programs.rainbow in g.programs) Outlined("What it is, and how to do it", Modifier.fillMaxWidth().padding(top = 8.dp), bridge)
             g.programs.forEach { p -> ProgramRow(p, Programs.number(p)) { open(p.id) } }
         }
         if (data.programs.isNotEmpty()) {
@@ -51,8 +52,10 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String)
 }
 
 @Composable
-fun Basics(onBack: () -> Unit, terms: () -> Unit, story: () -> Unit) = Page("The basics", onBack) {
-    Outlined("Terms and tools: what they mean, how to use them", Modifier.fillMaxWidth(), terms)
+fun Basics(onBack: () -> Unit, terms: () -> Unit, bridge: () -> Unit, story: () -> Unit) = Page("The basics", onBack) {
+    Outlined("Gateway terms and tools", Modifier.fillMaxWidth(), terms)
+    Spacer(Modifier.height(10.dp))
+    Outlined("The Rainbow Bridge", Modifier.fillMaxWidth(), bridge)
     Spacer(Modifier.height(10.dp))
     Outlined("The story of Gateway, the Army and the CIA", Modifier.fillMaxWidth(), story)
     Notes.basics.forEach { (title, text) ->
@@ -75,10 +78,13 @@ fun StoryPage(onBack: () -> Unit) = Page("The Gateway story", onBack) {
     Text("It is 29 pages, scanned from paper. The button opens the CIA's website in your browser. If you have the PDF, put it in your tapes folder and it appears under Documents in the Tapes tab.")
     Spacer(Modifier.height(14.dp))
     Outlined("Open the report in the browser", Modifier.fillMaxWidth()) {
-        try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Story.REPORT))) }
-        catch (_: ActivityNotFoundException) { Toast.makeText(context, "No browser found.", Toast.LENGTH_LONG).show() }
+        browse(context, Story.REPORT)
     }
 }
+
+fun browse(context: android.content.Context, url: String) =
+    try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    catch (_: ActivityNotFoundException) { Toast.makeText(context, "No browser found.", Toast.LENGTH_LONG).show() }
 
 @Composable
 fun ProgramRow(p: Program, number: Int? = null, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {

@@ -83,11 +83,12 @@ private fun App() {
                             start(if (own) p else p.copy(stages = p.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
                         }
                     }
-                    "basics" -> Basics(back, { follow("terms:") }) { follow("story:") }
+                    "basics" -> Basics(back, { follow("terms:") }, { follow("bridge:") }) { follow("story:") }
                     "terms" -> TermsPage(back) { follow("term:$it") }
                     "term" -> Terms[id]?.let { t -> TermPage(t, shelf, back, { follow("tape:$it") }) { follow("prep:$it") } }
+                    "bridge" -> BridgePage(back, { follow("term:$it") }) { follow("prep:$it") }
                     "story" -> StoryPage(back)
-                    "settings" -> Settings(data, back, { follow("backup:") }) { follow("story:") }
+                    "settings" -> Settings(data, back) { follow("backup:") }
                     "backup" -> BackupPage(data, back)
                     "tape" -> TapePage(id, shelf, back, { follow("manual:$it") }, { follow("term:$it") }) { p, q, d -> start(p, q, d, false, null) }
                     "manual" -> ManualPage(id.toInt(), shelf, back)
@@ -96,7 +97,7 @@ private fun App() {
                     "new" -> NewEntry(Kind.valueOf(id), back)
                     "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, back) }
                     else -> when (tab) {
-                        0 -> Explore(data, { route = "basics:" }, { route = "settings:" }) { route = "prep:$it" }
+                        0 -> Explore(data, { route = "basics:" }, { route = "settings:" }, { route = "bridge:" }) { route = "prep:$it" }
                         1 -> TapesTab(data, shelf, { route = "doc:$it" }) { route = "tape:$it" }
                         2 -> Lab(data) { route = "edit:$it" }
                         3 -> Tests(data, { route = "prep:target" }, {
