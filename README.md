@@ -79,6 +79,7 @@ All under `app/src/main/java/app/outbound/`:
 | Hearing balance and one-ear mode | `Ears.kt` |
 | Backup file and restore rules | `Backup.kt` |
 | Journey averages in Tests | `Stats.kt` |
+| Terms and tools: meaning, steps, tapes | `Terms.kt` (own words only), drawings in `ui/Terms.kt` |
 | The history page | `Story.kt` (keep it to what the sources say) |
 | About text | `about` in `Notes.kt` |
 | Colours, text sizes, ring visual | `ui/Theme.kt` |

@@ -94,7 +94,7 @@ fun TapesTab(data: Data, shelf: Shelf?, read: (String) -> Unit, open: (String) -
 
 /** [key] is a tape id, or the uri of a recording that is not in the list. */
 @Composable
-fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -> Unit, play: (Program, String, Int) -> Unit) {
+fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -> Unit, term: (String) -> Unit, play: (Program, String, Int) -> Unit) {
     val tape = Tapes[key]
     val recording = if (tape != null) shelf?.tapes?.get(tape.id) else shelf?.others?.find { it.uri == key }
     val context = LocalContext.current
@@ -124,6 +124,21 @@ fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -
         tape?.let { TapeGuides[it.id] }?.let { g ->
             listOf("What it is for" to g.aim, "What you do" to g.steps, "Good to know" to g.tip).forEach { (name, text) ->
                 Text(name, Modifier.padding(top = 22.dp, bottom = 4.dp), style = Title); Text(text)
+            }
+        }
+
+        if (tape != null) {
+            val full = Terms.inFull(tape.id)
+            full.forEach { t ->
+                HorizontalDivider(Modifier.padding(top = 28.dp), color = Line)
+                Text(t.name, Modifier.padding(top = 20.dp), style = Title, color = Ember); Text(t.what, Modifier.padding(top = 4.dp))
+                HowTo(t, shelf)
+            }
+            val rest = Terms.taught(tape.id) - full.toSet() + Terms.usedBy(tape.id)
+            val ready = if (tape.id == "1-1") emptyList() else Terms.ready
+            for ((name, terms) in listOf("Also used here" to rest, "Get ready with" to ready)) if (terms.isNotEmpty()) {
+                Text(name, Modifier.padding(top = 30.dp), style = Title)
+                terms.forEach { Link(it.name, it.use) { term(it.id) } }
             }
         }
 
@@ -163,14 +178,14 @@ fun DocumentPage(title: String, uri: String?, whole: Boolean, onBack: () -> Unit
     }
 }
 
-private suspend fun pageCount(context: Context, uri: String): Int = withContext(Dispatchers.IO) {
+suspend fun pageCount(context: Context, uri: String): Int = withContext(Dispatchers.IO) {
     try { context.contentResolver.openFileDescriptor(Uri.parse(uri), "r")!!.use { fd -> PdfRenderer(fd).use { it.pageCount } } }
     catch (e: Exception) { android.util.Log.e("Tapes", "Unreadable PDF", e); 0 }
 }
 
 /** Most scans hold two booklet pages side by side. Shows one booklet page, margins trimmed, light on dark. */
 @Composable
-private fun ManualImage(uri: String, page: Int, whole: Boolean) {
+fun ManualImage(uri: String, page: Int, whole: Boolean) {
     val context = LocalContext.current
     val image by produceState<ImageBitmap?>(null, uri, page) {
         value = withContext(Dispatchers.IO) {

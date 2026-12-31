@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.Role
@@ -43,27 +44,33 @@ private fun App() {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     /** "kind:id" of the page over the tab, or null. */
     var route by rememberSaveable { mutableStateOf<String?>(null) }
+    /** The pages under [route], for Back. */
+    var trail by rememberSaveable { mutableStateOf(listOf<String>()) }
+    /** Keeps the scroll position of pages in [trail] and of the tabs. */
+    val pages = rememberSaveableStateHolder()
+    fun follow(to: String) { trail = trail + listOfNotNull(route); route = to }
+    fun leave() { (trail + listOfNotNull(route)).forEach(pages::removeState); trail = emptyList(); route = null }
     var hidden by rememberSaveable { mutableStateOf(false) }
 
     val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     fun start(p: Program, intent: String, delay: Int, blind: Boolean, before: Int?, months: Int? = null) {
         if (Build.VERSION.SDK_INT >= 33) notify.launch(Manifest.permission.POST_NOTIFICATIONS)
-        hidden = false; route = null
+        hidden = false; leave()
         Session.start(context, p, intent, delay, blind, before, months)
     }
-    LaunchedEffect(ended) { ended?.let { route = "entry:$it"; Session.ended.value = null } }
+    LaunchedEffect(ended) { ended?.let { leave(); route = "entry:$it"; Session.ended.value = null } }
 
     if (!data.introSeen) return Intro()
     running?.let { if (!hidden) return SessionScreen(it) { hidden = true } }
 
     fun program(id: String) = data.programs.find { it.id == id } ?: Programs.all.find { it.id == id }
-    val back = { route = null }
+    val back = { route?.let(pages::removeState); route = trail.lastOrNull(); trail = trail.dropLast(1) }
     BackHandler(route != null, back)
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             val id = route?.substringAfter(':').orEmpty()
-            key(route ?: "tab$tab") {
+            pages.SaveableStateProvider(route ?: "tab$tab") {
                 when (route?.substringBefore(':')) {
                     "prep" -> program(id)?.let { p ->
                         Prepare(p, back, if (p.sealedTarget) null else ({
@@ -76,11 +83,13 @@ private fun App() {
                             start(if (own) p else p.copy(stages = p.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
                         }
                     }
-                    "basics" -> Basics(back) { route = "story:" }
+                    "basics" -> Basics(back, { follow("terms:") }) { follow("story:") }
+                    "terms" -> TermsPage(back) { follow("term:$it") }
+                    "term" -> Terms[id]?.let { t -> TermPage(t, shelf, back, { follow("tape:$it") }) { follow("prep:$it") } }
                     "story" -> StoryPage(back)
-                    "settings" -> Settings(data, back, { route = "backup:" }) { route = "story:" }
+                    "settings" -> Settings(data, back, { follow("backup:") }) { follow("story:") }
                     "backup" -> BackupPage(data, back)
-                    "tape" -> TapePage(id, shelf, back, { route = "manual:$it" }) { p, q, d -> start(p, q, d, false, null) }
+                    "tape" -> TapePage(id, shelf, back, { follow("manual:$it") }, { follow("term:$it") }) { p, q, d -> start(p, q, d, false, null) }
                     "manual" -> ManualPage(id.toInt(), shelf, back)
                     "doc" -> shelf?.documents?.find { it.uri == id }?.let { DocumentPage(it.name, it.uri, true, back) }
                     "edit" -> program(id)?.let { p -> Editor(p, back) { route = "prep:$id" } }
@@ -107,7 +116,7 @@ private fun App() {
             HorizontalDivider(color = Line)
             Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
                 tabs.forEachIndexed { i, name ->
-                    Box(Modifier.weight(1f).height(58.dp).clickable(role = Role.Tab) { route = null; tab = i }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).height(58.dp).clickable(role = Role.Tab) { leave(); tab = i }, contentAlignment = Alignment.Center) {
                         Text(name, style = Small, color = if (tab == i) Ember else Dim)
                     }
                 }

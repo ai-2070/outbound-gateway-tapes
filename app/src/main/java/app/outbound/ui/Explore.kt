@@ -51,7 +51,9 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, open: (String)
 }
 
 @Composable
-fun Basics(onBack: () -> Unit, story: () -> Unit) = Page("The basics", onBack) {
+fun Basics(onBack: () -> Unit, terms: () -> Unit, story: () -> Unit) = Page("The basics", onBack) {
+    Outlined("Terms and tools: what they mean, how to use them", Modifier.fillMaxWidth(), terms)
+    Spacer(Modifier.height(10.dp))
     Outlined("The story of Gateway, the Army and the CIA", Modifier.fillMaxWidth(), story)
     Notes.basics.forEach { (title, text) ->
         Text(title, Modifier.padding(top = 14.dp, bottom = 4.dp), style = Title); Text(text)
