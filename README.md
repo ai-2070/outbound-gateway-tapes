@@ -140,8 +140,7 @@ A journey with `pattern = true` needs a line of text and a date to check it. The
 
 ## License
 
-Outbound is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it.
-If you pass on a version of it, changed or not, you have to pass on its source code under the same license.
+Outbound is open source under the [MIT License](LICENSE).
 
 Titles are set in [Jost](https://github.com/indestructible-type), under the SIL Open Font License, in `app/src/main/assets/licenses`.
 The voice recordings were made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), whose model is under the Apache License 2.0.
