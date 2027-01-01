@@ -102,7 +102,8 @@ private fun App() {
                     "story" -> StoryPage(back)
                     "settings" -> Settings(data, back) { follow("backup:") }
                     "backup" -> BackupPage(data, back)
-                    "tape" -> TapePage(id, shelf, back, { follow("manual:$it") }, { follow("term:$it") }) { p, q, d -> start(p, q, d, false, null) }
+                    "tape" -> TapePage(id, shelf, back, { follow("manual:$it") }, { follow("get:") }, { follow("term:$it") }) { p, q, d -> start(p, q, d, false, null) }
+                    "get" -> GetTapes(back, { follow("terms:") }, { follow("story:") }) { follow("prep:$it") }
                     "manual" -> ManualPage(id.toInt(), shelf, back)
                     "doc" -> shelf?.documents?.find { it.uri == id }?.let { DocumentPage(it.name, it.uri, true, back) }
                     "edit" -> program(id)?.let { p -> Editor(p, back) { route = "prep:$id" } }
@@ -113,7 +114,7 @@ private fun App() {
                     "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, data, back) { s -> follow("symbol:$s") } }
                     else -> when (at.tab) {
                         0 -> Explore(data, { route = "basics:" }, { route = "settings:" }, { route = "bridge:" }) { route = "prep:$it" }
-                        1 -> TapesTab(data, shelf, { route = "doc:$it" }) { route = "tape:$it" }
+                        1 -> TapesTab(data, shelf, { route = "get:" }, { route = "doc:$it" }) { route = "tape:$it" }
                         2 -> Lab(data) { route = "edit:$it" }
                         else -> Journal(data, { route = "entry:$it" }, { route = "backup:" }, { route = "symbols:" }, { route = "results:" }) { route = "new:${it.name}" }
                     }

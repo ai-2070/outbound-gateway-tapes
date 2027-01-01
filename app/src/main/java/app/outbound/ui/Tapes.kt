@@ -1,5 +1,9 @@
 package app.outbound.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -24,7 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun TapesTab(data: Data, shelf: Shelf?, read: (String) -> Unit, open: (String) -> Unit) {
+fun TapesTab(data: Data, shelf: Shelf?, get: () -> Unit, read: (String) -> Unit, open: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -40,10 +44,12 @@ fun TapesTab(data: Data, shelf: Shelf?, read: (String) -> Unit, open: (String) -
             Text("Tapes", style = Display)
             Spacer(Modifier.height(14.dp))
             if (data.tapesFolder == null) {
-                Text("Play your own Gateway tapes here, with their manual pages, voice recording and journal.")
-                Text("Put the recordings and the PDF manuals in one folder on this phone, such as Download/Gateway. Subfolders are fine. Then choose it. The app reads them there and copies nothing.", Modifier.padding(top = 10.dp), color = Dim)
+                Text("The original Gateway course by Robert Monroe. Play your own copy here, with its manual pages, voice recording and journal.")
+                Text("Tap any tape below to read what it is for and what you do in it.", Modifier.padding(top = 10.dp), color = Dim)
                 Spacer(Modifier.height(16.dp))
-                Primary("Choose folder", Modifier.fillMaxWidth()) { pick.launch(null) }
+                Primary("Choose my tapes folder", Modifier.fillMaxWidth()) { pick.launch(null) }
+                Spacer(Modifier.height(10.dp))
+                Outlined("How to get them and add them", Modifier.fillMaxWidth(), get)
             } else {
                 Text(when {
                     shelf == null -> "Looking through your folder…"
@@ -55,6 +61,7 @@ fun TapesTab(data: Data, shelf: Shelf?, read: (String) -> Unit, open: (String) -
                     Quiet("Look again", enabled = shelf != null) { Shelves.state.value = null; scope.launch { Shelves.scan(context, data.tapesFolder) } }
                     Quiet("Change folder", color = Dim) { pick.launch(null) }
                 }
+                if (shelf != null && shelf.tapes.size < Tapes.all.size) Outlined("Get or add the missing ones", Modifier.fillMaxWidth().padding(top = 6.dp), get)
             }
         }
         Tapes.waves.forEachIndexed { w, name ->
@@ -92,9 +99,64 @@ fun TapesTab(data: Data, shelf: Shelf?, read: (String) -> Unit, open: (String) -
     }
 }
 
+private const val SHOP = "https://hemi-sync.com/product-category/by-genre/gateway-experience/"
+private const val INSTITUTE = "https://www.monroeinstitute.org/"
+
+/** Only the official shop is linked. The recordings and manuals belong to their makers. */
+@Composable
+fun GetTapes(onBack: () -> Unit, terms: () -> Unit, story: () -> Unit, journey: (String) -> Unit) = Page("Getting the tapes", onBack) {
+    val context = LocalContext.current
+    @Composable fun heading(text: String) = Text(text, Modifier.padding(top = 30.dp, bottom = 4.dp), style = Title, color = Ember)
+    @Composable fun step(n: Int, title: String, text: String) = Row(Modifier.padding(top = 14.dp)) {
+        Text("$n", Modifier.width(30.dp), style = Title, color = Ember)
+        Column(Modifier.weight(1f)) { Text(title); Text(text, Modifier.padding(top = 2.dp), style = Small, color = Dim) }
+    }
+    Text("Everything here grew out of Robert Monroe's work. The Gateway Experience is his original course, and it is still sold by the people who carry it on. Buying it supports them.")
+
+    heading("Get the originals")
+    Text("They come in eight parts, called Waves. Start with Wave I. You do not need all eight at once, and some exercises are sold on their own.")
+    Text("Pick MP3 or FLAC, which you can copy to this phone. The shop says a manual is included with each Wave. Ask them first if you want to be sure it comes with the files.", Modifier.padding(top = 10.dp), color = Dim)
+    Spacer(Modifier.height(14.dp))
+    Primary("Open the official shop", Modifier.fillMaxWidth()) { browse(context, SHOP) }
+    Spacer(Modifier.height(10.dp))
+    Outlined("Visit the Monroe Institute", Modifier.fillMaxWidth()) { browse(context, INSTITUTE) }
+    Text("Both open in your browser. Outbound is not connected to either of them and earns nothing from it.", Modifier.padding(top = 10.dp), style = Small, color = Dim)
+
+    heading("Add them to this app")
+    Text("The same steps work for a copy you already have.")
+    step(1, "Make one folder on this phone", "For example Gateway, inside Download.")
+    step(2, "Copy the recordings into it", "MP3, FLAC, M4A, WAV, OGG, OPUS or AAC. Unpack ZIP files first. CDs have to be turned into files on a computer.")
+    step(3, "Add the manuals, if you have them", "As PDF files. Keep the Wave in the name, such as Wave I.pdf.")
+    step(4, "Keep the original names", "The app finds each tape by its title, such as Introduction to Focus 10. Folders for each Wave are fine.")
+    step(5, "Choose the folder in the Tapes tab", "Everything stays where it is. If you add more later, tap Look again.")
+    Folder()
+
+    heading("Until you have them")
+    Text("Learn what Monroe discovered, and try the first experiences here.")
+    Spacer(Modifier.height(6.dp))
+    Link("The story of Gateway", "Who Monroe was, and how the Army and the CIA came into it", story)
+    Link("Gateway terms and tools", "What each tool is, and how to use it", terms)
+    listOf("first", "ten", "twelve").mapNotNull { id -> Programs.all.find { it.id == id } }.forEach { p -> Link(p.title, p.summary) { journey(p.id) } }
+}
+
+@Composable
+private fun Folder() = Column(Modifier.fillMaxWidth().padding(top = 20.dp).border(1.dp, Line, RoundedCornerShape(14.dp)).padding(horizontal = 18.dp, vertical = 14.dp)) {
+    listOf(0 to "Gateway", 1 to "Wave I", 2 to "Orientation.mp3", 2 to "Introduction to Focus 10.mp3", 2 to "Wave I.pdf", 1 to "Wave II", 2 to "Introduction to Focus 12.mp3").forEach { (deep, name) ->
+        val file = deep == 2
+        Row(Modifier.padding(start = (deep * 22).dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Canvas(Modifier.size(18.dp, 15.dp)) {
+                val line = Stroke(1.5.dp.toPx(), join = StrokeJoin.Round); val w = size.width; val h = size.height
+                if (file) drawPath(Path().apply { moveTo(w * .2f, 0f); lineTo(w * .6f, 0f); lineTo(w * .85f, h * .28f); lineTo(w * .85f, h); lineTo(w * .2f, h); close() }, Dim, style = line)
+                else drawPath(Path().apply { moveTo(0f, h); lineTo(0f, h * .08f); lineTo(w * .36f, h * .08f); lineTo(w * .5f, h * .26f); lineTo(w, h * .26f); lineTo(w, h); close() }, Ember, style = line)
+            }
+            Text(name, Modifier.padding(start = 10.dp), style = Small, color = if (file) Dim else Bone)
+        }
+    }
+}
+
 /** [key] is a tape id, or the uri of a recording that is not in the list. */
 @Composable
-fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -> Unit, term: (String) -> Unit, play: (Program, String, Int) -> Unit) {
+fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -> Unit, get: () -> Unit, term: (String) -> Unit, play: (Program, String, Int) -> Unit) {
     val tape = Tapes[key]
     val recording = if (tape != null) shelf?.tapes?.get(tape.id) else shelf?.others?.find { it.uri == key }
     val context = LocalContext.current
@@ -118,8 +180,10 @@ fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -
                 play(Program("tape", title, stages = listOf(Stage(title, 0, emptyList())), tape = recording.uri), purpose, wait)
             }
             Text(recording.name, Modifier.padding(top = 8.dp), style = Small, color = Dim)
-        } else if (shelf != null) Text("This recording is not in your folder.", color = Dim)
-        else if (Store.data.value.tapesFolder == null) Text("Choose your folder in the Tapes tab to play this and read its manual page.", color = Dim)
+        } else if (shelf != null || Store.data.value.tapesFolder == null) {
+            Text(if (shelf != null) "This recording is not in your folder yet." else "With your own copy of this tape you can play it here.", Modifier.padding(bottom = 10.dp), color = Dim)
+            if (tape != null) Outlined("How to get it and add it", Modifier.fillMaxWidth(), get)
+        }
 
         tape?.let { TapeGuides[it.id] }?.let { g ->
             listOf("What it is for" to g.aim, "What you do" to g.steps, "Good to know" to g.tip).forEach { (name, text) ->

@@ -109,7 +109,7 @@ object Notes {
     fun of(p: Program, s: Stage): String? = own["${p.id}/${s.title}"] ?: if (Programs.all.any { it.id == p.id }) shared[s.title] else null
 
     val basics = listOf(
-        "Do I need the tapes first?" to "No. Learn Focus 10 and Learn Focus 12 teach you what the first tapes teach, in this app's own words, and every journey starts from wide awake. If you have the tapes, Wave I is a good, longer introduction to the same levels, and you can mix the two.",
+        "Do I need the tapes first?" to "You can begin without them. Learn Focus 10 and Learn Focus 12 show you the first steps in this app's own words. The tapes are the original course, led by Monroe himself, and they take their time. If you like what you find here, they are well worth having, and you can mix the two. The Tapes tab shows where to get them.",
         "Before you start" to "Choose a time when you will not be disturbed and are not already sleepy. Use headphones with left on the left ear, quiet enough that the voice is easy to hear. Lie on your back or sit back in a chair. Sit up if you tend to fall asleep.",
         "During" to "Follow the voice loosely. When it asks for something, take the first thing that comes, even if it seems made up. To say it, tap Speak what you receive, or use Go dark and tap anywhere on the black screen. Tap again when you are done.",
         "Is it real, or am I imagining it?" to "At the time you usually cannot tell, and you do not have to. Say it now and judge it later. What holds up, in the Journal, helps you check whether what you get is more than chance.",

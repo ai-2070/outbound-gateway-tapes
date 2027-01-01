@@ -38,7 +38,7 @@ From 1.2 on, updates install normally, and *Settings and about > Back up or rest
 ## What is in it
 
 - **Explore**: seventeen guided journeys (First look, Learn Focus 10, Learn Focus 12, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Rainbow bridge, Daily bridge, Open-eyed walk) and the sealed picture game. A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
-- **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled.
+- **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled. For people without them, a page links to the [official shop](https://hemi-sync.com/product-category/by-genre/gateway-experience/) and explains where to put the files.
 - **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, a note on the screen, and stop or hold at the end. "Listen" plays changes as you make them.
 - **Journal**: sessions, synchronicities, dreams and locked predictions, with search, text export, and backup to a single file.
   - *Your symbols*: words and images you tag, how they came, and whether they showed up in sessions or in life first.
