@@ -8,7 +8,7 @@
 
 A free Android app for the Gateway tapes by Robert Monroe, also known as the Gateway Experience, the Gateway Process or the Gateway Project. Play your own copies with every exercise explained, take 17 guided journeys, or build your own tones for each ear.
 
-### [Download for Android](https://github.com/ai-2070/outbound/releases/latest)
+### [Download for Android](https://github.com/ai-2070/outbound-gateway-tapes/releases/latest)
 
 Free · No ads · No account · Works offline · Open source
 
@@ -260,7 +260,7 @@ Tap a Wave to see what is in it:
 
 ## Get started
 
-1. **[Download the latest version](https://github.com/ai-2070/outbound/releases/latest)** on your phone. It needs Android 8.0 or later.
+1. **[Download the latest version](https://github.com/ai-2070/outbound-gateway-tapes/releases/latest)** on your phone. It needs Android 8.0 or later.
 2. Open the file and allow the install. Android asks because it does not come from the Play Store.
 3. Put on headphones at a low volume and start with **First look**. It takes five minutes.
 
@@ -323,7 +323,7 @@ Yes, it is free, without ads or anything to buy. It is for Android only.
 
 ## Help it grow
 
-- **Found a problem or have an idea?** [Open an issue](https://github.com/ai-2070/outbound/issues).
+- **Found a problem or have an idea?** [Open an issue](https://github.com/ai-2070/outbound-gateway-tapes/issues).
 - **Built a good journey in the Lab?** Share the file with others.
 - **Like it?** A star helps other people find it.
 
