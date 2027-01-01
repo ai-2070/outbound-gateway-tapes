@@ -8,7 +8,7 @@
 
 A free Android app for the Gateway tapes by Robert Monroe, also known as the Gateway Experience, the Gateway Process or the Gateway Project. Play your own copies with every exercise explained, take 17 guided journeys, or build your own tones for each ear.
 
-### [Download for Android](https://github.com/ai-2070/outbound-gateway-tapes/releases/latest)
+### [Download for Android](https://github.com/ai-2070/outbound-gateway-tapes/releases/latest) · [Visit the website](https://outbound.ai2070.net)
 
 Free · No ads · No account · Works offline · Open source
 
@@ -76,6 +76,8 @@ Set the frequency for each ear, from 20 to 1200 Hz. Layer up to 6 tone pairs, ch
 
 **Share a journey** as a small file, and open the ones other people made.
 
+Try the idea first with the [binaural beat generator](https://outbound.ai2070.net/binaural-beat-generator) in your browser.
+
 </td>
 <td width="38%" align="center"><img src="docs/screens/lab.png" width="270" alt="Binaural beat generator with a separate frequency for the left and right ear, in several timed stages"></td>
 </tr></table>
@@ -112,9 +114,9 @@ The checks can surprise you either way.
 
 ### Understand the ideas
 
-What is Focus 10? What is the energy conversion box, patterning or a REBAL? Each tool is explained in plain language, with a drawing, the steps, and the tape or journey that teaches it.
+What is Focus 10? What is the energy conversion box, patterning or a REBAL? Each tool is explained in plain language, with a drawing, the steps, and the tape or journey that teaches it. They are also [on the website](https://outbound.ai2070.net/terms).
 
-There is also the story of Gateway, and why the US Army and the CIA took an interest.
+There is also [the story of Gateway](https://outbound.ai2070.net/gateway-project), and why the US Army and the CIA took an interest. And there is [the Rainbow Bridge](https://outbound.ai2070.net/rainbow-bridge), which is not Monroe's: a channel of light that you build to your soul.
 
 </td>
 </tr></table>
@@ -131,7 +133,7 @@ There is also the story of Gateway, and why the US Army and the CIA took an inte
 
 ## The Gateway tapes, explained
 
-The Gateway Experience is Robert Monroe's original course: 50 exercises in eight parts, called Waves. Outbound has a page for every one, with its Focus level, what it is for, what you do and what to know first. You can read them all without owning the tapes.
+The Gateway Experience is Robert Monroe's original course: 50 exercises in eight parts, called Waves. Outbound has a page for every one, with its Focus level, what it is for, what you do and what to know first. You can read them all without owning the tapes, in the app or [on the website](https://outbound.ai2070.net/gateway-tapes).
 
 <p align="center">
   <img src="docs/screens/tapes.png" width="31%" alt="Gateway tapes player for Android: the tape to continue, how many of the 50 are heard, and the list by Wave with Focus levels">
@@ -154,107 +156,123 @@ Tap a Wave to see what is in it:
 
 <details open><summary><b>Wave I: Discovery</b></summary>
 
+[All of Wave I on the website](https://outbound.ai2070.net/gateway-tapes/wave-1)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| Orientation | 3 | The toolkit: a mental box for your worries, a statement of intent, and humming to build energy. |
-| Introduction to Focus 10 | 10 | Release the body part by part until it sleeps and you do not. |
-| Advanced Focus 10 | 10 | Build an energy balloon around yourself, and learn to switch it on in daily life. |
-| Release and Recharge | 10 | Take out a fear, then the emotion under it, and recover what was there before both. |
-| Exploration, Sleep | 10 | Go into sleep on purpose and remember it. The signal fades out and leaves you asleep. |
-| Free Flow 10 | 10 | No script. Bring one purpose, written down beforehand, and be your own guide. |
+| [Orientation](https://outbound.ai2070.net/gateway-tapes/orientation) | 3 | The toolkit: a mental box for your worries, a statement of intent, and humming to build energy. |
+| [Introduction to Focus 10](https://outbound.ai2070.net/gateway-tapes/introduction-to-focus-10) | 10 | Release the body part by part until it sleeps and you do not. |
+| [Advanced Focus 10](https://outbound.ai2070.net/gateway-tapes/advanced-focus-10) | 10 | Build an energy balloon around yourself, and learn to switch it on in daily life. |
+| [Release and Recharge](https://outbound.ai2070.net/gateway-tapes/release-and-recharge) | 10 | Take out a fear, then the emotion under it, and recover what was there before both. |
+| [Exploration, Sleep](https://outbound.ai2070.net/gateway-tapes/exploration-sleep) | 10 | Go into sleep on purpose and remember it. The signal fades out and leaves you asleep. |
+| [Free Flow 10](https://outbound.ai2070.net/gateway-tapes/free-flow-10) | 10 | No script. Bring one purpose, written down beforehand, and be your own guide. |
 
 </details>
 
 <details><summary><b>Wave II: Threshold</b></summary>
 
+[All of Wave II on the website](https://outbound.ai2070.net/gateway-tapes/wave-2)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| Introduction to Focus 12 | 12 | The first move past the body. Notice what is different from 10, without effort. |
-| Problem Solving | 12 | Hold a question, send it outward, let it go, and wait. Answers may come later, in ordinary life. |
-| One-Month Patterning | 12 | Set a specific pattern for your life in the present tense, then release it. |
-| Color Breathing | 12 | Work with energy as colour: green to calm, red for strength, purple to restore. |
-| Energy Bar Tool | 12 | Make a personal tool of energy that you can shape, charge and point. |
-| Living Body Map | 12 | Scan the body as a coloured outline, one system at a time, and send purple where it is needed. |
+| [Introduction to Focus 12](https://outbound.ai2070.net/gateway-tapes/introduction-to-focus-12) | 12 | The first move past the body. Notice what is different from 10, without effort. |
+| [Problem Solving](https://outbound.ai2070.net/gateway-tapes/problem-solving) | 12 | Hold a question, send it outward, let it go, and wait. Answers may come later, in ordinary life. |
+| [One-Month Patterning](https://outbound.ai2070.net/gateway-tapes/one-month-patterning) | 12 | Set a specific pattern for your life in the present tense, then release it. |
+| [Color Breathing](https://outbound.ai2070.net/gateway-tapes/color-breathing) | 12 | Work with energy as colour: green to calm, red for strength, purple to restore. |
+| [Energy Bar Tool](https://outbound.ai2070.net/gateway-tapes/energy-bar-tool) | 12 | Make a personal tool of energy that you can shape, charge and point. |
+| [Living Body Map](https://outbound.ai2070.net/gateway-tapes/living-body-map) | 12 | Scan the body as a coloured outline, one system at a time, and send purple where it is needed. |
 
 </details>
 
 <details><summary><b>Wave III: Freedom</b></summary>
 
+[All of Wave III on the website](https://outbound.ai2070.net/gateway-tapes/wave-3)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| Lift Off | 10 | Settle into the part of you that is not the body, and let it rise. |
-| Remote Viewing | 10 | Three experiments with a partner who hides things for you to perceive. Read the page first: it needs setting up. |
-| Vectors | 12 | Imagine a clock face around the body and learn to move your perception in each direction. |
-| Five Questions | 12 | Who you are, who you were before this life, your purpose, how to serve it, and the most important message for you now. |
-| Energy Food | 12 | Learn a method for restoring energy, to use later while wide awake. |
-| First Stage Separation | 12 | Five ways to leave the body: roll, pivot, back away, flow out, float. |
+| [Lift Off](https://outbound.ai2070.net/gateway-tapes/lift-off) | 10 | Settle into the part of you that is not the body, and let it rise. |
+| [Remote Viewing](https://outbound.ai2070.net/gateway-tapes/remote-viewing) | 10 | Three experiments with a partner who hides things for you to perceive. Read the page first: it needs setting up. |
+| [Vectors](https://outbound.ai2070.net/gateway-tapes/vectors) | 12 | Imagine a clock face around the body and learn to move your perception in each direction. |
+| [Five Questions](https://outbound.ai2070.net/gateway-tapes/five-questions) | 12 | Who you are, who you were before this life, your purpose, how to serve it, and the most important message for you now. |
+| [Energy Food](https://outbound.ai2070.net/gateway-tapes/energy-food) | 12 | Learn a method for restoring energy, to use later while wide awake. |
+| [First Stage Separation](https://outbound.ai2070.net/gateway-tapes/first-stage-separation) | 12 | Five ways to leave the body: roll, pivot, back away, flow out, float. |
 
 </details>
 
 <details><summary><b>Wave IV: Adventure</b></summary>
 
+[All of Wave IV on the website](https://outbound.ai2070.net/gateway-tapes/wave-4)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| One Year Patterning | 12 | Patterning again, for who you want to be a year from now. Think it through first. |
-| Five Messages | 12 | Stay open and receive five messages. Leave the analysing until afterwards. |
-| Free Flow 12 | 12 | Set a beacon to find your way back, choose a purpose, and go where you like. |
-| NVC I | 12 | Communication without words: learn what light, movement and emotion mean to you. |
-| NVC II | 12 | Send your intent without words, then listen for a reply. |
-| Compoint 12 | 12 | Build a meeting place you can return to, and see who comes. |
+| [One Year Patterning](https://outbound.ai2070.net/gateway-tapes/one-year-patterning) | 12 | Patterning again, for who you want to be a year from now. Think it through first. |
+| [Five Messages](https://outbound.ai2070.net/gateway-tapes/five-messages) | 12 | Stay open and receive five messages. Leave the analysing until afterwards. |
+| [Free Flow 12](https://outbound.ai2070.net/gateway-tapes/free-flow-12) | 12 | Set a beacon to find your way back, choose a purpose, and go where you like. |
+| [NVC I](https://outbound.ai2070.net/gateway-tapes/nvc-i) | 12 | Communication without words: learn what light, movement and emotion mean to you. |
+| [NVC II](https://outbound.ai2070.net/gateway-tapes/nvc-ii) | 12 | Send your intent without words, then listen for a reply. |
+| [Compoint 12](https://outbound.ai2070.net/gateway-tapes/compoint-12) | 12 | Build a meeting place you can return to, and see who comes. |
 
 </details>
 
 <details><summary><b>Wave V: Exploring</b></summary>
 
+[All of Wave V on the website](https://outbound.ai2070.net/gateway-tapes/wave-5)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| Advanced Focus 12 | 12 | A free return to 12 to perceive, set patterns, or reopen contact. |
-| Discovering Intuition | 12 | Find your own marker: the feeling that tells you something is a true knowing. |
-| Exploring Intuition | 12 | Meet the source of your intuition, ask what beliefs block it, and release them. |
-| Intro to Focus 15 | 15 | Out of time, back to 12, and out of time again, until the way is familiar. |
-| Mission 15: Creation and Manifestation | 15 | Use the stillness of 15 to put an intention into motion. |
-| Exploring Focus 15 | 15 | Free time in no time. |
+| [Advanced Focus 12](https://outbound.ai2070.net/gateway-tapes/advanced-focus-12) | 12 | A free return to 12 to perceive, set patterns, or reopen contact. |
+| [Discovering Intuition](https://outbound.ai2070.net/gateway-tapes/discovering-intuition) | 12 | Find your own marker: the feeling that tells you something is a true knowing. |
+| [Exploring Intuition](https://outbound.ai2070.net/gateway-tapes/exploring-intuition) | 12 | Meet the source of your intuition, ask what beliefs block it, and release them. |
+| [Intro to Focus 15](https://outbound.ai2070.net/gateway-tapes/introduction-to-focus-15) | 15 | Out of time, back to 12, and out of time again, until the way is familiar. |
+| [Mission 15: Creation and Manifestation](https://outbound.ai2070.net/gateway-tapes/mission-15-creation-and-manifestation) | 15 | Use the stillness of 15 to put an intention into motion. |
+| [Exploring Focus 15](https://outbound.ai2070.net/gateway-tapes/exploring-focus-15) | 15 | Free time in no time. |
 
 </details>
 
 <details><summary><b>Wave VI: Odyssey</b></summary>
 
+[All of Wave VI on the website](https://outbound.ai2070.net/gateway-tapes/wave-6)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| Sensing Locale 1 | 12 | Find the second body around the physical one, and learn to control it. |
-| Expansion in Locale 1 | 12 | Speed it up, swell it outward like a bubble, and move to its edge. |
-| Point of Departure | 12 | Turn the second body half way round and go out of phase with the physical. |
-| Nonphysical Friends | 12 | Ask for help and see who answers. |
-| Movement to Locale 2: Intro to Focus 21 | 21 | The first trip to the bridge between this reality and others. |
-| Free Flow Journey in Focus 21 | 21 | Go straight from 12 to 21 and explore. Ask for guidance there. |
+| [Sensing Locale 1](https://outbound.ai2070.net/gateway-tapes/sensing-locale-1) | 12 | Find the second body around the physical one, and learn to control it. |
+| [Expansion in Locale 1](https://outbound.ai2070.net/gateway-tapes/expansion-in-locale-1) | 12 | Speed it up, swell it outward like a bubble, and move to its edge. |
+| [Point of Departure](https://outbound.ai2070.net/gateway-tapes/point-of-departure) | 12 | Turn the second body half way round and go out of phase with the physical. |
+| [Nonphysical Friends](https://outbound.ai2070.net/gateway-tapes/nonphysical-friends) | 12 | Ask for help and see who answers. |
+| [Movement to Locale 2: Intro to Focus 21](https://outbound.ai2070.net/gateway-tapes/movement-to-locale-2-intro-to-focus-21) | 21 | The first trip to the bridge between this reality and others. |
+| [Free Flow Journey in Focus 21](https://outbound.ai2070.net/gateway-tapes/free-flow-journey-in-focus-21) | 21 | Go straight from 12 to 21 and explore. Ask for guidance there. |
 
 </details>
 
 <details><summary><b>Wave VII: Voyager</b></summary>
 
+[All of Wave VII on the website](https://outbound.ai2070.net/gateway-tapes/wave-7)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| Explore Total Self | 21 | Meet the part of you that knows you best, and ask why you are here. |
-| Intro to Focus 23 | 23 | A first look at where the recently dead are said to get stuck. You only watch. |
-| Intro to Focus 25 | 25 | Visit the places built out of shared beliefs, without joining in. |
-| Intro to Focus 27 | 27 | See the place of rest between lives, and make a spot of your own there. |
-| Retrieval | 27 | Take a helper to 23, find someone who is stuck, and bring them to 27. |
-| Messages From Beyond | 27 | Meet someone you love, and give and receive messages. Few instructions. |
+| [Explore Total Self](https://outbound.ai2070.net/gateway-tapes/explore-total-self) | 21 | Meet the part of you that knows you best, and ask why you are here. |
+| [Intro to Focus 23](https://outbound.ai2070.net/gateway-tapes/introduction-to-focus-23) | 23 | A first look at where the recently dead are said to get stuck. You only watch. |
+| [Intro to Focus 25](https://outbound.ai2070.net/gateway-tapes/introduction-to-focus-25) | 25 | Visit the places built out of shared beliefs, without joining in. |
+| [Intro to Focus 27](https://outbound.ai2070.net/gateway-tapes/introduction-to-focus-27) | 27 | See the place of rest between lives, and make a spot of your own there. |
+| [Retrieval](https://outbound.ai2070.net/gateway-tapes/retrieval) | 27 | Take a helper to 23, find someone who is stuck, and bring them to 27. |
+| [Messages From Beyond](https://outbound.ai2070.net/gateway-tapes/messages-from-beyond) | 27 | Meet someone you love, and give and receive messages. Few instructions. |
 
 </details>
 
 <details><summary><b>Wave VIII: Union</b></summary>
 
+[All of Wave VIII on the website](https://outbound.ai2070.net/gateway-tapes/wave-8)
+
 | Exercise | Focus level | What it is about |
 |---|---|---|
-| Special Tour | 27 | Return to your own place in 27, then see the other areas from above. |
-| Meeting with the Entry Director | 27 | Ask how you came into this life, and who helped prepare it. |
-| Educational Opportunities | 27 | Visit the place of learning and ask to be shown how it works. |
-| Healing and Regeneration Center | 27 | Ask for whatever healing or balance you need most. |
-| Planning Center | 27 | Watch how new ideas enter the world, then follow one on its way in. |
-| Coordination Area | 27 | Meet those who look after 27, and ask what lies past it. |
-| Inner Earth | 12 | Start from 12 and travel through the kingdoms of nature to the core of the Earth. |
-| The Absolute | – | Put down everything that makes up this life, and step through the last door. |
+| [Special Tour](https://outbound.ai2070.net/gateway-tapes/special-tour) | 27 | Return to your own place in 27, then see the other areas from above. |
+| [Meeting with the Entry Director](https://outbound.ai2070.net/gateway-tapes/meeting-with-the-entry-director) | 27 | Ask how you came into this life, and who helped prepare it. |
+| [Educational Opportunities](https://outbound.ai2070.net/gateway-tapes/educational-opportunities) | 27 | Visit the place of learning and ask to be shown how it works. |
+| [Healing and Regeneration Center](https://outbound.ai2070.net/gateway-tapes/healing-and-regeneration-center) | 27 | Ask for whatever healing or balance you need most. |
+| [Planning Center](https://outbound.ai2070.net/gateway-tapes/planning-center) | 27 | Watch how new ideas enter the world, then follow one on its way in. |
+| [Coordination Area](https://outbound.ai2070.net/gateway-tapes/coordination-area) | 27 | Meet those who look after 27, and ask what lies past it. |
+| [Inner Earth](https://outbound.ai2070.net/gateway-tapes/inner-earth) | 12 | Start from 12 and travel through the kingdoms of nature to the core of the Earth. |
+| [The Absolute](https://outbound.ai2070.net/gateway-tapes/the-absolute) | – | Put down everything that makes up this life, and step through the last door. |
 
 </details>
 
@@ -279,36 +297,50 @@ Something leaves your phone only when you save or share a backup, share a journe
 <details><summary><b>What are binaural beats?</b></summary><br>
 
 Each ear hears a steady tone, and the two are slightly different, such as 200 Hz on the left and 204 Hz on the right. Your brain combines them into a slow pulse, here 4 times a second. It only works with headphones.
+
+Read more: [hear one in your browser](https://outbound.ai2070.net/binaural-beat-generator)
 </details>
 
 <details><summary><b>Do binaural beats really work?</b></summary><br>
 
 People do report strong experiences with sounds like these. Studies of whether the beat itself causes them are mixed. Nothing shows that sound or imagery cures illness, reverses ageing or gives you knowledge you could not have. Outbound is not medical treatment. It has a blind test built in, so you can check for yourself.
+
+Read more: [what the studies say](https://outbound.ai2070.net/guides/do-binaural-beats-work)
 </details>
 
 <details><summary><b>What is Focus 10?</b></summary><br>
 
 Robert Monroe's name for the state where the body is asleep and the mind is awake. Focus 12 is a wider awareness beyond the body, Focus 15 is called "no time", and Focus 21 is the edge of the physical. They are labels for experiences, not something measured in the brain.
+
+Read more: [Focus 10 and how to reach it](https://outbound.ai2070.net/terms/focus-10) · [all focus levels](https://outbound.ai2070.net/guides/monroe-focus-levels)
 </details>
 
 <details><summary><b>What is the Gateway Project?</b></summary><br>
 
 A popular name for the Gateway Experience, a course of recordings that Robert Monroe and his institute made to guide people into unusual states of mind. Many people know it from a 1983 US Army report about it, the "Analysis and Assessment of Gateway Process", which the CIA released in 2003. The app tells the story, and what the report does and does not show.
+
+Read more: [the Gateway Project and the CIA](https://outbound.ai2070.net/gateway-project)
 </details>
 
 <details><summary><b>How do I play the Gateway tapes on Android?</b></summary><br>
 
 Copy your recordings into a folder on your phone, open the Tapes tab and choose that folder. Outbound finds each exercise by its name and puts it in order.
+
+Read more: [how to use the Gateway tapes](https://outbound.ai2070.net/guides/how-to-use-the-gateway-tapes)
 </details>
 
 <details><summary><b>In what order should I listen to the Gateway tapes?</b></summary><br>
 
 From Wave I to Wave VIII, and in order inside each Wave, because later exercises use what earlier ones teach. Repeat one as often as you like before going on. The app shows which one is next.
+
+Read more: [the full list in order](https://outbound.ai2070.net/gateway-tapes)
 </details>
 
 <details><summary><b>Do I need the Gateway tapes?</b></summary><br>
 
 The journeys work without them. If this interests you, the <a href="https://hemi-sync.com/product-category/by-genre/gateway-experience/">original course</a> is worth exploring, and you can play your own copy in the app.
+
+Read more: [where to get them](https://outbound.ai2070.net/guides/where-to-get-the-gateway-tapes)
 </details>
 
 <details><summary><b>Can it give me an out-of-body experience?</b></summary><br>
