@@ -36,6 +36,14 @@ class BackupTest {
         assertTrue(text, "\"time\":" in text)
     }
 
+    @Test fun startingSoundAndSignalsSavedBeforeItChanged() {
+        val d = Store.json.decodeFromString(Data.serializer(), "{}")
+        assertEquals(listOf(35, 50, 35), listOf(d.tones, d.noise, d.voice)); assertEquals(Noise.WIND, d.sound)
+        assertEquals(Noise.WIND, Programs.blank("new").stages.single().sound)
+        val old = """{"id":"o","title":"Old","stages":[{"title":"s","seconds":60,"layers":[{"left":200.0,"right":204.0}]}]}"""
+        assertEquals(Noise.PINK, Store.json.decodeFromString(Program.serializer(), old).stages.single().sound)
+    }
+
     @Test fun mergeOnlyAddsAndThisPhoneWins() {
         val same = session("x"); val old = same.copy(text = "old"); val now = same.copy(text = "now")
         val mine = Data(listOf(now), sound = Noise.WIND, tapesFolder = "here")

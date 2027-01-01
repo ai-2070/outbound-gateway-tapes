@@ -105,7 +105,8 @@ A session stopped within a minute with no recordings is discarded.
 `Background` in `Synth.kt` shapes one pink noise source into waves, wind and deep. Rules, checked by `SynthTest`: no
 recordings, the same in both ears, no tone of its own, and movement far slower than the slowest beat. Lab signals set
 the sound per stage; journeys use the one picked on their start page.
-While something plays, Tones, Noise and Guidance each have a volume, kept for next time.
+While something plays, Tones, Noise and Guidance each have a volume, kept for next time. They start at 35%,
+50% and 35%, with wind as the sound.
 
 ## Your own tapes
 

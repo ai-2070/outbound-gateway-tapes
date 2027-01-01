@@ -31,6 +31,7 @@ data class Stage(
     /** Seconds spent sliding from the previous stage's sound to this one's. */
     val glide: Int = 20,
     val cues: List<Cue> = emptyList(),
+    /** Stays pink: saved Lab signals leave the default out, so changing it would change them. New ones start with wind. */
     val sound: Noise = Noise.PINK,
 )
 

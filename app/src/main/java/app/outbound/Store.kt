@@ -60,17 +60,18 @@ data class Data(
     /** Folder the user chose for their own recordings and manuals. */
     val tapesFolder: String? = null,
     /** Background for the built-in journeys. Lab signals set their own, stage by stage. */
-    val sound: Noise = Noise.PINK,
+    val sound: Noise = Noise.WIND,
     /** Show what each stage asks for on a journey's start page. */
     val explain: Boolean = true,
     /** Hearing balance, -[BALANCE_MAX]..[BALANCE_MAX]. Above zero turns the left ear down, below zero the right. */
     val balance: Int = 0,
     /** Play both tones in both ears, for hearing with one ear. */
     val mono: Boolean = false,
-    /** Volumes the user sets while listening, 0..100. The tones are as designed at 100, the noise at 50. */
-    val tones: Int = 100,
+    /** Volumes the user sets while listening, 0..100. The stages are written for tones at 100 and noise at 50;
+     *  the starting levels were picked by ear. */
+    val tones: Int = 35,
     val noise: Int = 50,
-    val voice: Int = 80,
+    val voice: Int = 35,
 )
 
 object Store {
