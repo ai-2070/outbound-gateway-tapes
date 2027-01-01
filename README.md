@@ -39,7 +39,7 @@ From 1.2 on, updates install normally, and *Settings and about > Back up or rest
 
 - **Explore**: seventeen guided journeys (First look, Learn Focus 10, Learn Focus 12, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Rainbow bridge, Daily bridge, Open-eyed walk) and the sealed picture game. A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
 - **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled. For people without them, a page links to the [official shop](https://hemi-sync.com/product-category/by-genre/gateway-experience/) and explains where to put the files.
-- **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, a note on the screen, and stop or hold at the end. "Listen" plays changes as you make them. Share a signal as a small file, and open signals from others.
+- **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, a note on the screen, and stop or hold at the end. "Listen" plays changes as you make them. Share a journey as a small file, and open journeys from others.
 - **Journal**: sessions, synchronicities, dreams and locked predictions, with search, text export, and backup to a single file.
   - *Your symbols*: words and images you tag, how they came, and whether they showed up in sessions or in life first.
   - *What holds up*: sealed pictures scored against chance, blind beat / no-beat sessions, a tally of predictions, and which journeys took you furthest.
@@ -90,7 +90,7 @@ All under `app/src/main/java/app/outbound/`:
 | About text | `about` in `Notes.kt` |
 | Colours, text sizes, ring visual | `ui/Theme.kt` |
 | Transitions, tab bar, level marks | `ui/Motion.kt` |
-| Shared signal files, and the checks on them | `Shared.kt` |
+| Shared journey files, and the checks on them | `Shared.kt` |
 | Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Results.kt`, `Journal.kt`, `Settings.kt` |
 
 A stage looks like this:
@@ -110,7 +110,7 @@ A session stopped within a minute with no recordings is discarded.
 ## Backgrounds
 
 `Background` in `Synth.kt` shapes one pink noise source into waves, wind and deep. Rules, checked by `SynthTest`: no
-recordings, the same in both ears, no tone of its own, and movement far slower than the slowest beat. Lab signals set
+recordings, the same in both ears, no tone of its own, and movement far slower than the slowest beat. Lab journeys set
 the sound per stage; journeys use the one picked on their start page.
 While something plays, Tones, Noise and Guidance each have a volume, kept for next time. They start at 35%,
 50% and 35%, with wind as the sound.

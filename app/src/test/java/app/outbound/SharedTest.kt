@@ -26,5 +26,5 @@ class SharedTest {
         bad.forEach { assertTrue(it, runCatching { Shared.read(it) }.isFailure) }
         assertTrue(runCatching { Shared.read(ByteArray(600_000) { 32 }.inputStream()) }.isFailure)
     }
-    @Test fun fileNamesAreSafe() { assertEquals("a b.outbound.json", Shared.fileName(mine.copy(title = "../a/b?"))); assertEquals("Signal.outbound.json", Shared.fileName(mine.copy(title = "//"))) }
+    @Test fun fileNamesAreSafe() { assertEquals("a b.outbound.json", Shared.fileName(mine.copy(title = "../a/b?"))); assertEquals("Journey.outbound.json", Shared.fileName(mine.copy(title = "//"))) }
 }

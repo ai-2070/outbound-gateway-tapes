@@ -50,7 +50,7 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, bridge: () -> 
         Text("A guessing game with real odds. Describe a hidden picture, then find it among four.", Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
         ProgramRow(Programs.target) { open(Programs.target.id) }
         if (data.programs.isNotEmpty()) {
-            Text("Your signals", Modifier.padding(top = 34.dp, bottom = 4.dp), style = Title, color = Ember)
+            Text("Your own journeys", Modifier.padding(top = 34.dp, bottom = 4.dp), style = Title, color = Ember)
             data.programs.forEach { ProgramRow(it) { open(it.id) } }
         }
     }
@@ -249,6 +249,6 @@ fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (St
     }
 
     heading("More options")
-    Toggle("Blind signal", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }
+    Toggle("Blind test", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }
     if (onEdit != null) Quiet(if (builtIn) "Copy to Lab and change it" else "Edit in Lab", Modifier.fillMaxWidth(), onClick = onEdit)
 }

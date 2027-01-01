@@ -30,13 +30,13 @@ fun Lab(data: Data, open: (String) -> Unit) = Page("Lab") {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) Shared.incoming.value = it }
     Text("Set each ear yourself. Chain stages so the sound changes on a timer, then stops or holds.", color = Dim)
     Spacer(Modifier.height(18.dp))
-    Primary("New signal", Modifier.fillMaxWidth()) {
+    Primary("New journey", Modifier.fillMaxWidth()) {
         val p = Programs.blank(UUID.randomUUID().toString()); Store.save(p); open(p.id)
     }
     Spacer(Modifier.height(10.dp))
-    Outlined("Open a shared signal", Modifier.fillMaxWidth()) { pick.launch(arrayOf("*/*")) }
-    if (data.programs.isNotEmpty()) Text("Your signals", Modifier.padding(top = 28.dp), style = Title, color = Ember)
-    else Text("What you build is kept here. You can share a signal with anyone who has the app, and open theirs.", Modifier.padding(top = 18.dp), style = Small, color = Dim)
+    Outlined("Open a shared journey", Modifier.fillMaxWidth()) { pick.launch(arrayOf("*/*")) }
+    if (data.programs.isNotEmpty()) Text("Your own journeys", Modifier.padding(top = 28.dp), style = Title, color = Ember)
+    else Text("What you build is kept here. You can share a journey with anyone who has the app, and open theirs.", Modifier.padding(top = 18.dp), style = Small, color = Dim)
     data.programs.forEach { ProgramRow(it) { open(it.id) } }
 }
 
@@ -115,13 +115,13 @@ fun Editor(p: Program, onBack: () -> Unit, onRun: () -> Unit) {
                     Choice("Hold until I stop", p.holdLast) { Store.save(p.copy(holdLast = true)) }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 18.dp), color = Line)
-                Outlined("Share this signal", Modifier.fillMaxWidth()) {
+                Outlined("Share this journey", Modifier.fillMaxWidth()) {
                     try { context.startActivity(Shared.send(context, p)) }
-                    catch (e: Exception) { android.util.Log.e("Shared", "Could not share", e); android.widget.Toast.makeText(context, "The signal could not be shared.", android.widget.Toast.LENGTH_LONG).show() }
+                    catch (e: Exception) { android.util.Log.e("Shared", "Could not share", e); android.widget.Toast.makeText(context, "The journey could not be shared.", android.widget.Toast.LENGTH_LONG).show() }
                 }
                 Text("Sends a small file with all stages, sounds, names and notes. Nothing from your Journal is in it.", Modifier.padding(top = 8.dp), style = Small, color = Dim)
                 Spacer(Modifier.height(10.dp))
-                Quiet("Delete signal", Modifier.offset(x = (-12).dp), color = Ember) { deleting = true }
+                Quiet("Delete journey", Modifier.offset(x = (-12).dp), color = Ember) { deleting = true }
             }
         }
         HorizontalDivider(color = Line)
@@ -151,17 +151,17 @@ fun OpenShared(added: (String) -> Unit) {
         found = null; failed = false
         try { found = withContext(Dispatchers.IO) { checkNotNull(context.contentResolver.openInputStream(from)).use(Shared::read) } }
         catch (e: CancellationException) { throw e }
-        catch (e: Exception) { android.util.Log.e("Shared", "Not a signal", e); failed = true }
+        catch (e: Exception) { android.util.Log.e("Shared", "Not a journey", e); failed = true }
         Shared.incoming.value = null
     }
-    if (failed) AlertDialog({ failed = false }, { Quiet("Close", color = Ember) { failed = false } }, title = { Text("This is not a signal", style = Title) }, containerColor = Raised,
-        text = { Text("Signals end in .outbound.json. If the file is right, it may have been damaged on the way, or made with a newer version of the app.") })
+    if (failed) AlertDialog({ failed = false }, { Quiet("Close", color = Ember) { failed = false } }, title = { Text("This is not a journey", style = Title) }, containerColor = Raised,
+        text = { Text("Shared journeys end in .outbound.json. If the file is right, it may have been damaged on the way, or made with a newer version of the app.") })
     found?.let { p ->
         AlertDialog({ found = null }, { Quiet("Add to my Lab", color = Ember) { Store.save(p); found = null; added(p.id) } }, dismissButton = { Quiet("Not now", color = Dim) { found = null } },
             title = { Text(p.title, style = Title) }, containerColor = Raised,
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("A signal someone shared. ${p.stages.size} ${if (p.stages.size == 1) "stage" else "stages"}, ${if (p.holdLast) "then it holds" else clock(p.seconds)}.")
+                    Text("A journey someone shared. ${p.stages.size} ${if (p.stages.size == 1) "stage" else "stages"}, ${if (p.holdLast) "then it holds" else clock(p.seconds)}.")
                     Shape(p, Modifier.fillMaxWidth().padding(vertical = 14.dp).height(60.dp))
                     p.stages.take(8).forEach { Text("${it.title.ifBlank { "Stage" }}: ${beats(it.layers)} Hz", style = Small, color = Dim) }
                     if (p.stages.size > 8) Text("and ${p.stages.size - 8} more", style = Small, color = Dim)

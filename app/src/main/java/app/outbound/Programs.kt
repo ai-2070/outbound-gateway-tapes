@@ -756,7 +756,7 @@ object Programs {
     val all = journeys + target
 
     fun blank(id: String) = Program(
-        id, "New signal",
+        id, "New journey",
         stages = listOf(Stage("Stage 1", 600, listOf(Layer(198f, 202f, 0.6f)), 0.2f, 20, sound = Noise.WIND)),
     )
 }

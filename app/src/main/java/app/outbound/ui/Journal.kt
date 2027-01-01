@@ -99,7 +99,7 @@ fun BackupPage(data: Data, onBack: () -> Unit) = Page("Back up", onBack) {
         if (uri != null) run("The backup could not be saved. Try another folder.") {
             val d = Store.data.value
             Backup.write(d, Store.captures, checkNotNull(context.contentResolver.openOutputStream(uri, "wt")))
-            "Saved ${count(d.entries.size, "entry", "entries")}, ${count(d.entries.sumOf { it.captures.size }, "recording", "recordings")} and ${count(d.programs.size, "Lab signal", "Lab signals")}."
+            "Saved ${count(d.entries.size, "entry", "entries")}, ${count(d.entries.sumOf { it.captures.size }, "recording", "recordings")} and ${count(d.programs.size, "Lab journey", "Lab journeys")}."
         }
     }
     val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -108,8 +108,8 @@ fun BackupPage(data: Data, onBack: () -> Unit) = Page("Back up", onBack) {
             val old = Store.data.value
             Store.update { Backup.merge(it, other) }
             val entries = Store.data.value.entries.size - old.entries.size
-            val signals = Store.data.value.programs.size - old.programs.size
-            val added = listOfNotNull(count(entries, "entry", "entries").takeIf { entries > 0 }, count(signals, "Lab signal", "Lab signals").takeIf { signals > 0 })
+            val journeys = Store.data.value.programs.size - old.programs.size
+            val added = listOfNotNull(count(entries, "entry", "entries").takeIf { entries > 0 }, count(journeys, "Lab journey", "Lab journeys").takeIf { journeys > 0 })
             if (added.isEmpty()) "Nothing new in that backup. Everything in it is already here." else "Added ${added.joinToString(" and ")}."
         }
     }
@@ -118,7 +118,7 @@ fun BackupPage(data: Data, onBack: () -> Unit) = Page("Back up", onBack) {
     Primary("Save a backup", Modifier.fillMaxWidth(), !busy && (data.entries.isNotEmpty() || data.programs.isNotEmpty())) {
         save.launch("outbound-${java.time.LocalDate.now()}.zip")
     }
-    Text("One file with your entries, voice recordings and Lab signals. It is not encrypted, so anyone who has it can read it.", Modifier.padding(top = 8.dp), style = Small, color = Dim)
+    Text("One file with your entries, voice recordings and Lab journeys. It is not encrypted, so anyone who has it can read it.", Modifier.padding(top = 8.dp), style = Small, color = Dim)
     Spacer(Modifier.height(18.dp))
     Quiet("Restore from a backup", Modifier.offset(x = (-12).dp), !busy, Ember) { load.launch(arrayOf("application/zip", "application/octet-stream")) }
     Text("Adds what is missing. Nothing on this phone is replaced or deleted.", style = Small, color = Dim)
@@ -255,7 +255,7 @@ fun EntryScreen(e: Entry, data: Data, onBack: () -> Unit, symbol: (String) -> Un
         } else {
             var depth by remember(e.id) { mutableIntStateOf(e.depth ?: 0) }
             Rating("How far from ordinary did you go?", depth, { depth = it }) { if (e.sham == null) set { it.copy(depth = depth) } }
-            if (e.sham != null) Primary("Save rating and reveal the signal", Modifier.fillMaxWidth()) { set { it.copy(depth = depth) } }
+            if (e.sham != null) Primary("Save rating and reveal the sound", Modifier.fillMaxWidth()) { set { it.copy(depth = depth) } }
         }
     }
 

@@ -127,6 +127,6 @@ object Notes {
         "Where the sounds come from" to "The app makes the tones and the background as they play. Many of the tone pairs were measured from the Gateway recordings. The journeys, timing and wording are this app's own. The voice is computer-made (Kokoro, Apache 2.0) and recorded in advance, so it never reads what you type.",
         "Typeface" to "Titles are set in Jost, by the Jost Project Authors, under the SIL Open Font License.",
         "Privacy" to "Nobody else sees your journal. We do not collect, send or analyse anything you write or record, and the app cannot go online: it has no internet permission. There is no account, no ads and no tracking. The averages in the Journal are worked out on this phone.",
-        "When something can leave the phone" to "If you save or share a backup. If you share a Lab signal, which holds only its sounds, names and notes. If Android's own backup is on, which includes what you write but not your voice recordings. Nothing else.",
+        "When something can leave the phone" to "If you save or share a backup. If you share a Lab journey, which holds only its sounds, names and notes. If Android's own backup is on, which includes what you write but not your voice recordings. Nothing else.",
     )
 }

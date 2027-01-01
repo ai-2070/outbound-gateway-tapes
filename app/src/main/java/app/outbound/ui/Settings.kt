@@ -62,7 +62,7 @@ private fun Hearing(data: Data) {
             // Its level is fixed, so it can be heard with the tones turned off, and about as loud as a journey.
             if (tone == null) tone = Player(Synth(Player.RATE, Program("ears", "Ears", stages = listOf(Stage("Ears", 60, listOf(Layer(300f, 300f, 0.15f)), 0f, 0)), holdLast = true)), mixed = false) else hush()
         }
-    Text("With headphones on, move the slider until the tone sits in the middle of your head. Used for journeys, Lab signals and tapes. The voice is not changed.", style = Small, color = Dim)
+    Text("With headphones on, move the slider until the tone sits in the middle of your head. Used for journeys, including your own, and for tapes. The voice is not changed.", style = Small, color = Dim)
     Spacer(Modifier.height(8.dp))
     Toggle("I hear with one ear", "Plays both tones in both ears, so you hear the beat in the sound itself. Also works without headphones. Does not change tapes.", data.mono) { v -> Store.update { it.copy(mono = v) } }
 }

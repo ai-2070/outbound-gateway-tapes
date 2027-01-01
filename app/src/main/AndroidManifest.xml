@@ -23,13 +23,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- A Lab signal someone shared. -->
-            <intent-filter android:label="Open signal">
+            <!-- A Lab journey someone shared. -->
+            <intent-filter android:label="Open journey">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" android:mimeType="application/json" />
             </intent-filter>
-            <intent-filter android:label="Open signal">
+            <intent-filter android:label="Open journey">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/json" />

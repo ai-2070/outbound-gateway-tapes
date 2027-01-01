@@ -21,7 +21,7 @@ fun Results(data: Data, onBack: () -> Unit, play: () -> Unit) = Page("What holds
     Text("Beat or no beat", style = Title)
     val blind = data.entries.filter { it.sham != null && it.depth != null }
     val real = blind.filter { it.sham == false }; val sham = blind.filter { it.sham == true }
-    if (blind.isEmpty()) Text("Turn on “Blind signal” before a journey. You rate how far you went without knowing if the beat was real, and the averages build up here.", Modifier.padding(top = 4.dp))
+    if (blind.isEmpty()) Text("Turn on “Blind test” before a journey. You rate how far you went without knowing if the beat was real, and the averages build up here.", Modifier.padding(top = 4.dp))
     else {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Stat("With beat, ${real.size}", avg(real)); Stat("Without, ${sham.size}", avg(sham))
