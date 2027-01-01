@@ -7,8 +7,8 @@ class SymbolsTest {
     private fun e(kind: Kind, time: Long, vararg s: Symbol) = Entry(kind = kind, title = "t", time = time, symbols = s.toList())
 
     @Test fun sameWordIsOneSymbolHoweverItIsTyped() {
-        val all = symbolStories(listOf(e(Kind.SYNC, 20, Symbol("seraphim")), e(Kind.SESSION, 10, Symbol("Seraphim ", Came.BEFORE), Symbol("door")), e(Kind.PREDICTION, 5)))
-        assertEquals(listOf("seraphim", "door"), all.map { it.key })
+        val all = symbolStories(listOf(e(Kind.SYNC, 20, Symbol("lantern")), e(Kind.SESSION, 10, Symbol("Lantern ", Came.BEFORE), Symbol("door")), e(Kind.PREDICTION, 5)))
+        assertEquals(listOf("lantern", "door"), all.map { it.key })
         assertEquals(listOf(10L, 20L), all[0].seen.map { it.time }); assertEquals(mapOf(Came.BEFORE to 1), all[0].came)
         assertTrue(all[0].order!!.startsWith("It came to you first")); assertNull(all[1].order)
     }

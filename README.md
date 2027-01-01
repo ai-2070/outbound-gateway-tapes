@@ -137,3 +137,13 @@ The vibration, return and walk tones, the timing and the wording are this app's 
 ## Patterns
 
 A journey with `pattern = true` needs a line of text and a date to check it. The session entry gets `due` and an open `outcome`; from that date the top of the Journal asks whether it happened (`Entry.ready` in `Store.kt`). There is no notification.
+
+## License
+
+Outbound is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it.
+If you pass on a version of it, changed or not, you have to pass on its source code under the same license.
+
+Titles are set in [Jost](https://github.com/indestructible-type), under the SIL Open Font License, in `app/src/main/assets/licenses`.
+The voice recordings were made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), whose model is under the Apache License 2.0.
+
+Outbound is not connected to the Monroe Institute or Hemi-Sync. Their recordings and manuals are not part of it, and this license does not cover them.
