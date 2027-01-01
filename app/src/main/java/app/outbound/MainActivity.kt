@@ -1,6 +1,7 @@
 package app.outbound
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -28,8 +29,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Store.init(this)
+        // Not again when the phone only rebuilds the screen.
+        if (savedInstanceState == null) Shared.from(intent)?.let { Shared.incoming.value = it }
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(Night.toArgb()))
         setContent { OutboundTheme { App() } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        Shared.from(intent)?.let { Shared.incoming.value = it }
     }
 }
 
@@ -71,6 +79,7 @@ private fun App() {
     running?.let { last.value = it }
     val layer = when { !data.introSeen -> INTRO; running != null && !hidden -> SESSION; else -> PAGES }
     BackHandler(layer == PAGES && route != null, back)
+    OpenShared { leave(); tab = 2; route = "edit:$it" }
 
     AnimatedContent(layer, Modifier.fillMaxSize(), { if (targetState == SESSION) fadeIn(tween(700, 90)) togetherWith fadeOut(tween(110)) else fadeIn(tween(320, 60)) togetherWith fadeOut(tween(160)) }, label = "layer") { shown ->
     when (shown) {
