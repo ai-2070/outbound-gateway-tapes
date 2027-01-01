@@ -31,8 +31,8 @@ you type is never given to a speech app.
 Needs Android 8.0 or later. Download the APK from the latest release, open it on the phone and allow the install. Android
 warns about it because it does not come from the Play Store.
 
-**Coming from 1.0 or 1.1:** those were signed with a different key, so Android will not install 1.2 over them. In the old
-app, use *Journal > Export* to keep a text copy, uninstall it, then install 1.2. Old entries cannot be loaded back in.
+**Coming from 1.0 or 1.1:** those were signed with a different key, so Android will not install newer versions over them. In the old
+app, use *Journal > Export* to keep a text copy, uninstall it, then install the latest one. Old entries cannot be loaded back in.
 From 1.2 on, updates install normally, and *Settings and about > Back up or restore* saves everything.
 
 ## What is in it
