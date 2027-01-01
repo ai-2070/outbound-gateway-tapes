@@ -78,7 +78,7 @@ private fun App() {
                             val copy = if (own) p else p.copy(id = UUID.randomUUID().toString(), title = "${p.title} (mine)")
                             if (!own) Store.save(copy)
                             route = "edit:${copy.id}"
-                        })) { q, d, b, r, m ->
+                        }), { follow("term:$it") }, { follow("bridge:") }) { q, d, b, r, m ->
                             val own = data.programs.any { it.id == p.id }
                             start(if (own) p else p.copy(stages = p.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
                         }

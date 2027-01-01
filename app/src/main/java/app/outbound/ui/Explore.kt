@@ -10,6 +10,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
@@ -141,19 +142,30 @@ fun StartDelay(wait: Int, set: (Int) -> Unit) = Column {
 }
 
 @Composable
-fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (String, Int, Boolean, Int?, Int?) -> Unit) = Page(p.title, onBack) {
-    var ask by remember { mutableStateOf("") }
-    var wait by remember { mutableIntStateOf(0) }
-    var blind by remember { mutableStateOf(false) }
-    var before by remember { mutableIntStateOf(5) }
-    var months by remember { mutableIntStateOf(1) }
+fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String) -> Unit, bridge: () -> Unit, start: (String, Int, Boolean, Int?, Int?) -> Unit) = Page(p.title, onBack) {
+    var ask by rememberSaveable { mutableStateOf("") }
+    var wait by rememberSaveable { mutableIntStateOf(0) }
+    var blind by rememberSaveable { mutableStateOf(false) }
+    var before by rememberSaveable { mutableIntStateOf(5) }
+    var months by rememberSaveable { mutableIntStateOf(1) }
     val headphones = rememberHeadphones()
+    val data by Store.data.collectAsState()
+    val guide = JourneyGuides[p]
+    val builtIn = Programs.all.any { it.id == p.id }
+    val levels = p.stages.mapNotNull(Programs::focus).distinct().filter { it != Focus.AWAKE }.sorted()
     var sample by remember { mutableStateOf<Player?>(null) }
     fun hush() { sample?.synth?.stop(); sample = null }
     DisposableEffect(Unit) { onDispose { sample?.synth?.stop() } }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { hush() }
+    @Composable fun heading(text: String) = Text(text, Modifier.padding(top = 26.dp, bottom = 4.dp), style = Title)
 
-    if (p.brief.isNotEmpty()) { Text(p.brief); Spacer(Modifier.height(18.dp)) }
+    Text((listOf("${(p.seconds + 30) / 60} min") + levels.map { it.label }).joinToString(", "), color = Ember)
+    if (guide != null) {
+        Text(guide.aim, Modifier.padding(top = 8.dp))
+        Text("First time? Read how it goes, further down, before you begin.", Modifier.padding(top = 8.dp), style = Small, color = Dim)
+    }
+    Spacer(Modifier.height(20.dp))
+
     p.ask?.let { Field(ask, { v -> ask = v }, it, lines = 2); Spacer(Modifier.height(18.dp)) }
     if (p.pattern) {
         Text("Check it in", style = Small, color = Dim)
@@ -162,53 +174,61 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, start: (Strin
         }
     }
     p.rate?.let { Rating("$it Right now, 0 to 10", before, { v -> before = v }); Spacer(Modifier.height(14.dp)) }
-
-    Shape(p, Modifier.fillMaxWidth().height(72.dp))
-    Spacer(Modifier.height(8.dp))
-    val data by Store.data.collectAsState()
-    val explain = data.explain
-    p.stages.forEach { s ->
-        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-            Text(s.title, Modifier.weight(1f).padding(end = 6.dp), style = Small)
-            Text(Programs.focus(s)?.label.orEmpty(), Modifier.width(70.dp), style = Small, color = Ember)
-            Text("${beats(s.layers)} Hz", Modifier.width(112.dp), style = Small, color = Dim)
-            Text(clock(s.seconds), style = Small, color = Dim, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
-        }
-        if (explain) Notes.of(p, s)?.let { Text(it, Modifier.padding(bottom = 12.dp), style = Small, color = Dim) }
-    }
-
-    if (p.stages.any { Notes.of(p, it) != null })
-        Quiet(if (explain) "Hide the explanations" else "Explain each stage", Modifier.offset(x = (-12).dp), color = Ember) { Store.update { it.copy(explain = !explain) } }
-
-    val levels = p.stages.mapNotNull(Programs::focus).distinct().filter { it != Focus.AWAKE }.sorted()
-    if (levels.isNotEmpty()) {
-        Text("How to know you are there", Modifier.padding(top = 20.dp), style = Title)
-        levels.forEach {
-            Text("${it.label}: ${it.meaning.lowercase()}", Modifier.padding(top = 8.dp), color = Ember)
-            Text(it.signs, style = Small, color = Dim)
-        }
-        Text("The sound and the voice take you through them in order. Nothing to do first, and no test to pass.", Modifier.padding(top = 10.dp), style = Small, color = Dim)
-    }
-
-    Spacer(Modifier.height(20.dp))
-    if (!p.sealedTarget && p.id != "walk") {
-        StartDelay(wait) { wait = it }
-        Spacer(Modifier.height(10.dp))
-    }
-    if (Programs.all.any { it.id == p.id }) {
+    if (!p.sealedTarget && p.id != "walk") { StartDelay(wait) { wait = it }; Spacer(Modifier.height(14.dp)) }
+    if (builtIn) {
         SoundChoice(data.sound) { n -> Store.update { it.copy(sound = n) }; sample?.synth?.edit(Programs.sample(p, n).stages[0]) }
         if (Session.running.collectAsState().value == null)
             Quiet(if (sample == null) "Listen" else "Stop listening", Modifier.offset(x = (-12).dp), color = Ember) {
                 if (sample == null) sample = Player(Synth(Player.RATE, Programs.sample(p, data.sound))) else hush()
             }
         if (sample != null) Mix(voice = false)
-        Spacer(Modifier.height(10.dp))
     }
-    Toggle("Blind signal", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(10.dp))
     if (!headphones && !data.mono) Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember)
     val missing = p.pattern && ask.isBlank()
     if (missing) Text("Fill in your line above first.", Modifier.padding(bottom = 12.dp), color = Ember)
     Primary(if (headphones || data.mono) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { hush(); start(ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
-    if (onEdit != null) Quiet(if (Programs.all.any { it.id == p.id }) "Copy to Lab and change it" else "Edit in Lab", Modifier.fillMaxWidth(), onClick = onEdit)
+
+    if (p.brief.isNotEmpty()) { heading("Good to know"); Text(p.brief) }
+    if (guide != null) { heading("What it can be like"); Text(guide.like) }
+
+    Text("How it goes", Modifier.padding(top = 34.dp), style = Title, color = Ember)
+    Shape(p, Modifier.fillMaxWidth().padding(top = 10.dp).height(72.dp))
+    Text("The beats in each step, from start to finish. Higher lines are faster.", Modifier.padding(top = 6.dp), style = Small, color = Dim)
+    val explained = p.stages.any { Notes.of(p, it) != null }
+    p.stages.forEachIndexed { i, s ->
+        val note = if (data.explain) Notes.of(p, s) else null
+        Row(Modifier.fillMaxWidth().padding(top = if (note != null) 26.dp else 10.dp)) {
+            Text("${i + 1}", Modifier.width(26.dp), color = Ember)
+            Column(Modifier.weight(1f)) {
+                Text(s.title)
+                Text(listOfNotNull(Programs.focus(s)?.label, "${beats(s.layers)} Hz").joinToString(", "), style = Small, color = Dim)
+            }
+            Text(clock(s.seconds), style = Small, color = Dim)
+        }
+        if (note != null) {
+            JourneyGuides.figure(p, s)?.let { Drawing(it) }
+            Text(note, Modifier.padding(top = 10.dp))
+        }
+    }
+    if (explained) Quiet(if (data.explain) "Show only the list" else "Explain each step", Modifier.offset(x = (-12).dp).padding(top = 8.dp), color = Ember) { Store.update { it.copy(explain = !it.explain) } }
+
+    if (levels.isNotEmpty()) {
+        heading("How to know you are there")
+        levels.forEach {
+            Text("${it.label}: ${it.meaning.lowercase()}", Modifier.padding(top = 8.dp), color = Ember)
+            Text(it.signs, style = Small, color = Dim)
+        }
+        Text("The sound and the voice take you through them in order. Nothing to do first, and no test to pass.", Modifier.padding(top = 10.dp), style = Small, color = Dim)
+    }
+    val terms = JourneyGuides.terms(p); val fromBridge = p.id == "rainbow" || p.id == "bridgeday"
+    if (terms.isNotEmpty() || fromBridge) {
+        heading("What it uses")
+        if (fromBridge) Link("Rainbow Bridge", "What it is, how long it takes and what it is for", bridge)
+        terms.forEach { t -> Link(t.name, t.use) { term(t.id) } }
+    }
+
+    heading("More options")
+    Toggle("Blind signal", "Half the time, secretly play the same tone in both ears. Shows whether the beat itself does anything for you.", blind) { blind = it }
+    if (onEdit != null) Quiet(if (builtIn) "Copy to Lab and change it" else "Edit in Lab", Modifier.fillMaxWidth(), onClick = onEdit)
 }

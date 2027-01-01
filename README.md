@@ -70,6 +70,8 @@ All under `app/src/main/java/app/outbound/`:
 | To change | Edit |
 |---|---|
 | Beginner page and stage explanations | `Notes.kt` |
+| What a journey is for, and which drawing each stage gets | `JourneyGuides.kt` |
+| The drawings | `ui/Drawings.kt` |
 | Order and grouping in Explore | `groups` in `Programs.kt` |
 | Journeys: tones, timing, spoken lines, pictures | `Programs.kt` |
 | Sound generation, fades, number of layers | `Synth.kt` |
@@ -80,7 +82,7 @@ All under `app/src/main/java/app/outbound/`:
 | Hearing balance and one-ear mode | `Ears.kt` |
 | Backup file and restore rules | `Backup.kt` |
 | Journey averages in Tests | `Stats.kt` |
-| Terms and tools: meaning, steps, tapes | `Terms.kt` (own words only), drawings in `ui/Terms.kt` |
+| Terms and tools: meaning, steps, tapes | `Terms.kt` (own words only) |
 | Rainbow Bridge page | `Bridge.kt` (own words only) |
 | The history page | `Story.kt` (keep it to what the sources say) |
 | About text | `about` in `Notes.kt` |
