@@ -112,20 +112,20 @@ object Notes {
         "Do I need the tapes first?" to "No. Learn Focus 10 and Learn Focus 12 teach you what the first tapes teach, in this app's own words, and every journey starts from wide awake. If you have the tapes, Wave I is a good, longer introduction to the same levels, and you can mix the two.",
         "Before you start" to "Choose a time when you will not be disturbed and are not already sleepy. Use headphones with left on the left ear, quiet enough that the voice is easy to hear. Lie on your back or sit back in a chair. Sit up if you tend to fall asleep.",
         "During" to "Follow the voice loosely. When it asks for something, take the first thing that comes, even if it seems made up. To say it, tap Speak what you receive, or use Go dark and tap anywhere on the black screen. Tap again when you are done.",
-        "Is it real, or am I imagining it?" to "At the time you usually cannot tell, and you do not have to. Say it now and judge it later. The Tests tab is there to check whether what you get is more than chance.",
+        "Is it real, or am I imagining it?" to "At the time you usually cannot tell, and you do not have to. Say it now and judge it later. What holds up, in the Journal, helps you check whether what you get is more than chance.",
         "If nothing happens" to "That is common, above all in the first sessions. Most people get faint thoughts or feelings, not films. Do the same journey a few times before you change to another.",
         "If you fall asleep" to "Also common, and harmless. Sit up next time, or go earlier in the day.",
         "If it feels strange" to "Heaviness, tingling, twitches and a feeling of floating are often reported. To stop, open your eyes and move your fingers, or tap End. If it frightens you, stop. Nothing is lost by leaving early.",
         "Afterwards" to "Write down what you got straight away, because it fades like a dream. Then get up, move and have some water before you drive or do anything that needs care.",
         "Where to begin" to "First look, which takes five minutes. Then Learn Focus 10 on a few different days, and Learn Focus 12. After that Ask and receive, with a small question you can check later. Then go down the list.",
-        "What is known, and what is not" to "People do report strong experiences with sounds like these. Studies of whether the beat itself causes them are mixed, and nothing shows that sound or imagery cures illness, reverses ageing or gives knowledge you could not have. That is why this app has a Tests tab.",
+        "What is known, and what is not" to "People do report strong experiences with sounds like these. Studies of whether the beat itself causes them are mixed, and nothing shows that sound or imagery cures illness, reverses ageing or gives knowledge you could not have. That is why the Journal has a page called What holds up.",
     )
 
     val about = listOf(
         "What it is" to "Sounds and spoken journeys for exploring altered states, and a journal and tests to judge what comes of it.",
         "Who made this" to "An independent project inspired by the Gateway material. It is not affiliated with or endorsed by the Monroe Institute, Monroe Products or Hemi-Sync, and contains none of their recordings or texts.",
         "Where the sounds come from" to "The app makes the tones and the background as they play. Many of the tone pairs were measured from the Gateway recordings. The journeys, timing and wording are this app's own. The voice is computer-made (Kokoro, Apache 2.0) and recorded in advance, so it never reads what you type.",
-        "Privacy" to "Nobody else sees your journal. We do not collect, send or analyse anything you write or record, and the app cannot go online: it has no internet permission. There is no account, no ads and no tracking. The averages in Tests are worked out on this phone.",
+        "Privacy" to "Nobody else sees your journal. We do not collect, send or analyse anything you write or record, and the app cannot go online: it has no internet permission. There is no account, no ads and no tracking. The averages in the Journal are worked out on this phone.",
         "When something can leave the phone" to "If you save or share a backup. If Android's own backup is on, which includes what you write but not your voice recordings. Nothing else.",
     )
 }

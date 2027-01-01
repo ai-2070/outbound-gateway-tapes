@@ -44,6 +44,9 @@ data class Entry(
     val after: Int? = null,
     /** When a pattern should be checked against what really happened. */
     val due: Long? = null,
+    val symbols: List<Symbol> = emptyList(),
+    /** Written down later, with a date the user picked. */
+    val remembered: Boolean = false,
 ) {
     fun ready(now: Long) = due != null && due <= now && outcome == Outcome.OPEN
 }
@@ -62,6 +65,8 @@ data class Data(
     /** Background for the built-in journeys. Lab signals set their own, stage by stage. */
     val sound: Noise = Noise.WIND,
     /** Show what each stage asks for on a journey's start page. */
+    /** What each symbol means to the user, by [Symbol.key]. */
+    val meanings: Map<String, String> = emptyMap(),
     /** Whether journeys start with the box, the hum, the reason and the count. */
     val prepare: Boolean = true,
     val explain: Boolean = true,

@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val tabs = listOf("Explore", "Tapes", "Lab", "Tests", "Journal")
+private val tabs = listOf("Explore", "Tapes", "Lab", "Journal")
 
 @Composable
 private fun App() {
@@ -63,6 +63,7 @@ private fun App() {
     if (!data.introSeen) return Intro { route = it }
     running?.let { if (!hidden) return SessionScreen(it) { hidden = true } }
 
+    fun quick() { val e = Entry(kind = Kind.SESSION, title = "Quick trial", trial = Pictures.newTrial()); Store.add(e); follow("entry:${e.id}") }
     fun program(id: String) = data.programs.find { it.id == id } ?: Programs.all.find { it.id == id }
     val back = { route?.let(pages::removeState); route = trail.lastOrNull(); trail = trail.dropLast(1) }
     BackHandler(route != null, back)
@@ -78,7 +79,7 @@ private fun App() {
                             val copy = if (own) p else p.copy(id = UUID.randomUUID().toString(), title = "${p.title} (mine)")
                             if (!own) Store.save(copy)
                             route = "edit:${copy.id}"
-                        }), { follow("term:$it") }, { follow("bridge:") }) { run, q, d, b, r, m ->
+                        }), { follow("term:$it") }, { follow("bridge:") }, { SealedGame(data, ::quick) { follow("entry:$it") } }) { run, q, d, b, r, m ->
                             val own = data.programs.any { it.id == p.id }
                             start(if (own) run else run.copy(stages = run.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
                         }
@@ -94,16 +95,16 @@ private fun App() {
                     "manual" -> ManualPage(id.toInt(), shelf, back)
                     "doc" -> shelf?.documents?.find { it.uri == id }?.let { DocumentPage(it.name, it.uri, true, back) }
                     "edit" -> program(id)?.let { p -> Editor(p, back) { route = "prep:$id" } }
-                    "new" -> NewEntry(Kind.valueOf(id), back)
-                    "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, back) }
+                    "new" -> NewEntry(Kind.valueOf(id), back) { route = "entry:$it" }
+                    "symbols" -> SymbolsPage(data, back) { follow("symbol:$it") }
+                    "symbol" -> SymbolPage(id, data, back) { follow("entry:$it") }
+                    "results" -> Results(data, back) { follow("prep:target") }
+                    "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, data, back) { s -> follow("symbol:$s") } }
                     else -> when (tab) {
                         0 -> Explore(data, { route = "basics:" }, { route = "settings:" }, { route = "bridge:" }) { route = "prep:$it" }
                         1 -> TapesTab(data, shelf, { route = "doc:$it" }) { route = "tape:$it" }
                         2 -> Lab(data) { route = "edit:$it" }
-                        3 -> Tests(data, { route = "prep:target" }, {
-                            val e = Entry(kind = Kind.SESSION, title = "Quick trial", trial = Pictures.newTrial()); Store.add(e); route = "entry:${e.id}"
-                        }) { route = "entry:$it" }
-                        else -> Journal(data, { route = "entry:$it" }, { route = "backup:" }) { route = "new:${it.name}" }
+                        else -> Journal(data, { route = "entry:$it" }, { route = "backup:" }, { route = "symbols:" }, { route = "results:" }) { route = "new:${it.name}" }
                     }
                 }
             }
@@ -154,7 +155,7 @@ private fun Intro(go: (String?) -> Unit) {
                     title("What you do there")
                     Text("You ask, explore or change something, and say out loud what comes.")
                     Drawing(Figure.ANSWERS)
-                    Text("It is often faint at first, and can feel made up. Say it anyway. The Journal keeps it, and the Tests tab helps you find out what holds up.", Modifier.padding(top = 20.dp))
+                    Text("It is often faint at first, and can feel made up. Say it anyway. The Journal keeps it, shows what comes back, and helps you find out what holds up.", Modifier.padding(top = 20.dp))
                 }
                 else -> {
                     title("Before you start")

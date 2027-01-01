@@ -56,6 +56,7 @@ object Backup {
         val entries = mine.entries.map { it.id }.toSet()
         val programs = mine.programs.map { it.id }.toSet()
         return mine.copy(
+            meanings = other.meanings + mine.meanings.filterValues { it.isNotBlank() },
             entries = mine.entries + other.entries.distinctBy { it.id }.filter { it.id !in entries },
             programs = mine.programs + other.programs.distinctBy { it.id }.filter { it.id !in programs },
         )

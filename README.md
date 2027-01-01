@@ -7,7 +7,7 @@ something to do at each stage. Speak what arrives, keep it in a journal, and tes
   <img src="docs/screens/explore.png" width="24%" alt="Explore: the journeys in suggested order">
   <img src="docs/screens/journey.png" width="24%" alt="A journey's start page with each stage explained">
   <img src="docs/screens/lab.png" width="24%" alt="Lab: setting the tone for each ear">
-  <img src="docs/screens/tests.png" width="24%" alt="Tests: predictions and journeys compared">
+  <img src="docs/screens/symbol.png" width="24%" alt="A symbol: when it came, how, and what it means to you">
 </p>
 
 > **Before you use it.** Headphones at a low volume. Never while driving. Skip it if you have epilepsy or have had
@@ -16,7 +16,7 @@ something to do at each stage. Speak what arrives, keep it in a journal, and tes
 
 **What is known.** People do report strong experiences with sounds like these. Studies of whether the beat itself causes
 them are mixed. Nothing shows that sound or imagery cures illness, reverses ageing or gives knowledge you could not have,
-and this app is not medical treatment. The Tests tab exists so you can check for yourself.
+and this app is not medical treatment. The Journal has a page, *What holds up*, so you can check for yourself.
 
 **Independent.** Inspired by the Gateway material, but not affiliated with or endorsed by the Monroe Institute, Monroe
 Products or Hemi-Sync. It contains none of their recordings or texts.
@@ -37,11 +37,12 @@ From 1.2 on, updates install normally, and *Settings and about > Back up or rest
 
 ## What is in it
 
-- **Explore**: seventeen guided journeys (First look, Learn Focus 10, Learn Focus 12, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Rainbow bridge, Daily bridge, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
+- **Explore**: seventeen guided journeys (First look, Learn Focus 10, Learn Focus 12, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Rainbow bridge, Daily bridge, Open-eyed walk) and the sealed picture game. A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
 - **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled.
 - **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, a note on the screen, and stop or hold at the end. "Listen" plays changes as you make them.
-- **Tests**: sealed-picture trials scored against chance, blind beat / no-beat sessions, a tally of predictions, and which journeys took you furthest.
 - **Journal**: sessions, synchronicities, dreams and locked predictions, with search, text export, and backup to a single file.
+  - *Your symbols*: words and images you tag, how they came, and whether they showed up in sessions or in life first.
+  - *What holds up*: sealed pictures scored against chance, blind beat / no-beat sessions, a tally of predictions, and which journeys took you furthest.
 - **Settings and about**: spoken guidance, balance between the ears, a mode for hearing with one ear, backup, and about.
 
 Body map and Younger ask for a 0 to 10 rating before and after. Set `rate` on any program to get the same.
@@ -81,13 +82,14 @@ All under `app/src/main/java/app/outbound/`:
 | What is saved | `Store.kt` (new fields need default values, or old journals stop loading) |
 | Hearing balance and one-ear mode | `Ears.kt` |
 | Backup file and restore rules | `Backup.kt` |
-| Journey averages in Tests | `Stats.kt` |
+| Journey averages | `Stats.kt` |
+| Symbols and where they came back | `Symbols.kt`, `ui/Symbols.kt` |
 | Terms and tools: meaning, steps, tapes | `Terms.kt` (own words only) |
 | Rainbow Bridge page | `Bridge.kt` (own words only) |
 | The history page | `Story.kt` (keep it to what the sources say) |
 | About text | `about` in `Notes.kt` |
 | Colours, text sizes, ring visual | `ui/Theme.kt` |
-| Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Tests.kt`, `Journal.kt`, `Settings.kt` |
+| Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Results.kt`, `Journal.kt`, `Settings.kt` |
 
 A stage looks like this:
 

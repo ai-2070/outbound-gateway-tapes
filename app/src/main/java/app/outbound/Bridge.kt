@@ -17,7 +17,7 @@ object Bridge {
     val gains = listOf(
         "What its teachers promise" to "A lasting link with your soul, and clearer intuition. Fewer moods and worries picked up from others. Less pull from old patterns, which they call karma. More energy, slower ageing and better health. In the end, no more fear of death, because you know yourself as more than the body.",
         "What that rests on" to "On what they and a few clairvoyants saw in their students. Nobody has tested it from outside, and nothing shows that it slows ageing or prevents illness. Treat it as something to try, not as medicine.",
-        "What you can check yourself" to "Whether you feel calmer and more centred after a few weeks. Whether other people's moods stick to you less. Whether your hunches get better, which the Tests tab can show. Write down where you are now, before you begin.",
+        "What you can check yourself" to "Whether you feel calmer and more centred after a few weeks. Whether other people's moods stick to you less. Whether your hunches get better, which What holds up in the Journal can show. Write down where you are now, before you begin.",
     )
 
     val plan = listOf(

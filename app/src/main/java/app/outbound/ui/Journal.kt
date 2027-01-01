@@ -25,17 +25,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 
 fun day(t: Long): String = DateFormat.getDateInstance(DateFormat.LONG).format(Date(t))
 fun date(t: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(t))
 
 @Composable
-fun Journal(data: Data, open: (String) -> Unit, backup: () -> Unit, new: (Kind) -> Unit) {
+fun Journal(data: Data, open: (String) -> Unit, backup: () -> Unit, symbols: () -> Unit, results: () -> Unit, new: (Kind) -> Unit) {
     var query by remember { mutableStateOf("") }
     var kind by remember { mutableStateOf<Kind?>(null) }
     val shown = remember(data.entries, query, kind) {
-        data.entries.filter { e -> (kind == null || e.kind == kind) && (query.isBlank() || listOf(e.title, e.text, e.intent).any { it.contains(query.trim(), true) }) }
+        data.entries.filter { e -> (kind == null || e.kind == kind) && (query.isBlank() || (listOf(e.title, e.text, e.intent) + e.symbols.map { it.name }).any { it.contains(query.trim(), true) }) }
             .sortedByDescending { it.time }
     }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().imePadding(), contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 32.dp)) {
@@ -44,14 +46,19 @@ fun Journal(data: Data, open: (String) -> Unit, backup: () -> Unit, new: (Kind) 
                 Text("Journal", Modifier.weight(1f), style = Display)
                 Quiet("Back up", color = Dim, onClick = backup)
             }
+            if (data.entries.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (data.entries.any { it.symbols.isNotEmpty() }) Outlined("Your symbols", Modifier.weight(1f), symbols)
+                Outlined("What holds up", Modifier.weight(1f), results)
+            }
             val ready = data.entries.filter { it.ready(System.currentTimeMillis()) }
             if (ready.isNotEmpty()) {
                 Text("Time to check. Did it happen?", Modifier.padding(top = 14.dp), style = Small, color = Dim)
                 ready.forEach { e -> Quiet("“${e.intent}”", Modifier.offset(x = (-12).dp), color = Ember) { open(e.id) } }
             }
             Text("Log", Modifier.padding(top = 14.dp), style = Small, color = Dim)
-            Row(Modifier.padding(top = 6.dp, bottom = 16.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(top = 6.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(Kind.SYNC, Kind.PREDICTION, Kind.DREAM).forEach { k -> Choice("+ ${k.label}", false) { new(k) } }
+                Choice("+ Past session", false) { new(Kind.SESSION) }
             }
             if (data.entries.isNotEmpty()) {
                 Field(query, { query = it }, "Search for a word, name or number")
@@ -130,10 +137,11 @@ private fun count(n: Int, one: String, many: String) = "$n ${if (n == 1) one els
 
 private fun export(d: Data) = d.entries.sortedBy { it.time }.joinToString("\n\n") { e ->
     buildList {
-        add("${date(e.time)}  ${e.kind.label}: ${e.title}")
+        add("${date(e.time)}${if (e.remembered) ", from memory" else ""}  ${e.kind.label}: ${e.title}")
         if (e.intent.isNotBlank()) add((if (e.due != null) "Pattern: " else "Asked: ") + e.intent)
         e.due?.let { add("Check on: ${day(it)}") }
         if (e.text.isNotBlank()) add(e.text)
+        if (e.symbols.isNotEmpty()) add("Symbols: " + e.symbols.joinToString(", ") { s -> s.name + (s.came?.let { " (${it.label.lowercase()})" } ?: "") })
         e.depth?.let { add("Depth: $it/10") }
         if (e.before != null) add("${e.rate} Before ${e.before}, after ${e.after ?: "not rated"}")
         e.outcome?.let { add("Outcome: ${it.name.lowercase()}") }
@@ -143,32 +151,63 @@ private fun export(d: Data) = d.entries.sortedBy { it.time }.joinToString("\n\n"
 }
 
 @Composable
-fun NewEntry(kind: Kind, onBack: () -> Unit) = Page(kind.label, onBack) {
+fun NewEntry(kind: Kind, onBack: () -> Unit, saved: (String) -> Unit) = Page(if (kind == Kind.SESSION) "Past session" else kind.label, onBack) {
+    val past = kind == Kind.SESSION
+    var asked by remember { mutableStateOf("") }
+    /** Null means now. */
+    var on by remember { mutableStateOf<LocalDate?>(null) }
+    var picking by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var text by remember { mutableStateOf("") }
     Text(when (kind) {
         Kind.PREDICTION -> "Be specific enough that a stranger could say whether it happened. The wording locks when you save."
         Kind.SYNC -> "What lined up with what? Include what you were thinking or doing just before."
+        Kind.SESSION -> "Something that came to you before you had this app, or with a tape or another method. It is marked as written from memory."
         else -> "Write it before you move around. Fragments are fine."
     }, color = Dim)
     Spacer(Modifier.height(14.dp))
-    Field(title, { title = it }, if (kind == Kind.PREDICTION) "What will happen, and by when" else "Title")
+    if (past) { Field(asked, { asked = it }, "What you asked, if anything"); Spacer(Modifier.height(10.dp)) }
+    Field(title, { title = it }, when (kind) { Kind.PREDICTION -> "What will happen, and by when"; Kind.SESSION -> "How you did it, such as Wave I or on my own"; else -> "Title" })
     Spacer(Modifier.height(10.dp))
-    Field(text, { text = it }, "Details", lines = 6)
-    Spacer(Modifier.height(16.dp))
-    Primary(if (kind == Kind.PREDICTION) "Lock it in" else "Save", Modifier.fillMaxWidth(), title.isNotBlank() || text.isNotBlank()) {
-        Store.add(Entry(kind = kind, title = title.trim(), text = text.trim(), outcome = if (kind == Kind.PREDICTION) Outcome.OPEN else null)); onBack()
+    Field(text, { text = it }, if (past) "What came" else "Details", lines = 6)
+    if (kind != Kind.PREDICTION) {
+        Text(if (past) "When was it? A rough date is fine." else "When", Modifier.padding(top = 16.dp), style = Small, color = Dim)
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!past) Choice("Now", on == null) { on = null }
+            Choice(on?.let { day(noon(it)) } ?: if (past) "Pick a date" else "Earlier", on != null) { picking = true }
+        }
     }
+    if (picking) PastDate({ picking = false }) { on = it }
+    Spacer(Modifier.height(16.dp))
+    Primary(if (kind == Kind.PREDICTION) "Lock it in" else "Save", Modifier.fillMaxWidth(), (title.isNotBlank() || text.isNotBlank()) && (!past || on != null)) {
+        val e = Entry(kind = kind, title = title.trim(), text = text.trim(), intent = asked.trim(), outcome = if (kind == Kind.PREDICTION) Outcome.OPEN else null,
+            time = on?.let(::noon) ?: System.currentTimeMillis(), remembered = on != null)
+        Store.add(e)
+        // The next page is where symbols are added.
+        if (kind == Kind.PREDICTION) onBack() else saved(e.id)
+    }
+}
+
+private fun noon(d: LocalDate) = d.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PastDate(close: () -> Unit, pick: (LocalDate) -> Unit) {
+    // The picker counts in UTC days.
+    val today = remember { LocalDate.now().toEpochDay() * 86_400_000L }
+    val state = rememberDatePickerState(selectableDates = remember { object : SelectableDates { override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today } })
+    DatePickerDialog(close, { Quiet("Choose", enabled = state.selectedDateMillis != null, color = Ember) { state.selectedDateMillis?.let { pick(LocalDate.ofEpochDay(Math.floorDiv(it, 86_400_000L))) }; close() } },
+        dismissButton = { Quiet("Cancel", onClick = close) }) { DatePicker(state) }
 }
 
 /** Both the debrief right after a session and the place to reread any entry. */
 @Composable
-fun EntryScreen(e: Entry, onBack: () -> Unit) = Page(e.title.ifBlank { e.kind.label }, onBack) {
+fun EntryScreen(e: Entry, data: Data, onBack: () -> Unit, symbol: (String) -> Unit) = Page(e.title.ifBlank { e.kind.label }, onBack) {
     var deleting by remember { mutableStateOf(false) }
     fun set(change: (Entry) -> Entry) = Store.edit(e.id, change)
     val t = e.trial
 
-    Text(date(e.time) + if (e.seconds > 0) ", ${clock(e.seconds)}" else "", color = Dim, style = Small)
+    Text((if (e.remembered) "${day(e.time)}, from memory" else date(e.time)) + if (e.seconds > 0) ", ${clock(e.seconds)}" else "", color = Dim, style = Small)
     if (e.intent.isNotBlank()) Text("“${e.intent}”", Modifier.padding(top = 10.dp), style = Title)
     Spacer(Modifier.height(16.dp))
 
@@ -180,6 +219,9 @@ fun EntryScreen(e: Entry, onBack: () -> Unit) = Page(e.title.ifBlank { e.kind.la
         var text by remember(e.id) { mutableStateOf(e.text) }
         Field(text, { v -> text = v; set { it.copy(text = v) } }, when { t != null -> "Colours, shapes, textures"; e.kind == Kind.SESSION -> "What came through?"; else -> "Details" }, lines = 5)
     }
+
+    // Trials and predictions keep their own score, and nothing else should colour it.
+    if (t == null && e.kind != Kind.PREDICTION) SymbolPicker(e, remember(data.entries) { symbolStories(data.entries) }, symbol)
 
     if (t != null) {
         Spacer(Modifier.height(16.dp))
@@ -204,7 +246,7 @@ fun EntryScreen(e: Entry, onBack: () -> Unit) = Page(e.title.ifBlank { e.kind.la
         if (past.size > 1) Text("Across ${past.size} sessions: ${"%.1f".format(past.map { it.before!! }.average())} before, ${"%.1f".format(past.map { it.after!! }.average())} after.", color = Dim)
     }
 
-    if (e.kind == Kind.SESSION && (t == null || e.sham != null)) {
+    if (e.kind == Kind.SESSION && !e.remembered && (t == null || e.sham != null)) {
         HorizontalDivider(Modifier.padding(vertical = 18.dp), color = Line)
         if (e.sham != null && e.depth != null) {
             Text("Depth ${e.depth} of 10")

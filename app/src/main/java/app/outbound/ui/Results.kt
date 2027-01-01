@@ -9,34 +9,13 @@ import app.outbound.*
 import kotlin.math.roundToInt
 
 @Composable
-fun Tests(data: Data, begin: () -> Unit, quick: () -> Unit, openEntry: (String) -> Unit) = Page("Tests") {
-    val trials = data.entries.filter { it.trial != null }
-    val scored = trials.filter { it.trial?.pick != null }
-    val hits = scored.count { it.trial!!.hit }
-
+fun Results(data: Data, onBack: () -> Unit, play: () -> Unit) = Page("What holds up", onBack) {
     Text("If something gets through, it should show up here. These are the checks that can surprise you either way.", color = Dim)
 
     Spacer(Modifier.height(24.dp))
     Text("Sealed picture", style = Title)
-    Text("The app picks a picture at random and tells you nothing. You describe it, then find it among four. Guessing gets one in four.", Modifier.padding(top = 4.dp))
-    if (scored.isNotEmpty()) {
-        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat("Hits", "$hits of ${scored.size}"); Stat("Your rate", "${(hits * 100f / scored.size).roundToInt()}%"); Stat("Guessing", "25%")
-        }
-        val c = chanceOfAtLeast(hits, scored.size)
-        Text(when {
-            scored.size < 20 -> "Too few trials to mean anything yet. Decide on a number in advance, such as 40, and judge it then."
-            c < 0.01 -> "Luck alone would do this well about 1 time in ${(1 / c).roundToInt()}. That is unusual. Have someone else run the test on you next."
-            c < 0.05 -> "Luck alone would do this well about 1 time in ${(1 / c).roundToInt()}. Interesting, not conclusive. Keep going."
-            else -> "This is within what luck produces: it would do this well ${(c * 100).roundToInt()}% of the time."
-        }, Modifier.padding(top = 10.dp), color = Dim)
-    }
-    trials.filter { it.trial?.pick == null && it.id != Session.running.collectAsState().value?.entryId }.forEach { e ->
-        Quiet("Finish the trial from ${date(e.time)}", color = Ember) { openEntry(e.id) }
-    }
-    Spacer(Modifier.height(14.dp))
-    Primary("Begin with sound, 6½ min", Modifier.fillMaxWidth(), onClick = begin)
-    Quiet("Quick trial, no sound", Modifier.fillMaxWidth(), onClick = quick)
+    SealedScore(data)
+    Quiet("Play a round", Modifier.offset(x = (-12).dp), color = Ember, onClick = play)
 
     HorizontalDivider(Modifier.padding(vertical = 22.dp), color = Line)
     Text("Beat or no beat", style = Title)
@@ -53,7 +32,7 @@ fun Tests(data: Data, begin: () -> Unit, quick: () -> Unit, openEntry: (String) 
     HorizontalDivider(Modifier.padding(vertical = 22.dp), color = Line)
     Text("Predictions", style = Title)
     val p = data.entries.filter { it.kind == Kind.PREDICTION }
-    if (p.isEmpty()) Text("When you get a feeling about something ahead, log it in the Journal before it happens. The wording locks, so you can score it fairly later.", Modifier.padding(top = 4.dp))
+    if (p.isEmpty()) Text("When you get a feeling about something ahead, log it here in the Journal before it happens. The wording locks, so you can score it fairly later.", Modifier.padding(top = 4.dp))
     else Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Stat("Came true", "${p.count { it.outcome == Outcome.HIT }}"); Stat("Did not", "${p.count { it.outcome == Outcome.MISS }}"); Stat("Waiting", "${p.count { it.outcome == Outcome.OPEN }}")
     }
@@ -84,3 +63,34 @@ private fun avg(l: List<Entry>) = if (l.isEmpty()) "none yet" else "%.1f".format
 
 @Composable
 private fun Stat(name: String, value: String) = Column { Text(name, style = Small, color = Dim); Text(value, style = Number) }
+
+@Composable
+private fun SealedScore(data: Data) {
+    val scored = data.entries.filter { it.trial?.pick != null }
+    val hits = scored.count { it.trial!!.hit }
+    if (scored.isEmpty()) Text("No finished rounds yet. Guessing gets one in four.", Modifier.padding(top = 4.dp))
+    if (scored.isNotEmpty()) {
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Stat("Hits", "$hits of ${scored.size}"); Stat("Your rate", "${(hits * 100f / scored.size).roundToInt()}%"); Stat("Guessing", "25%")
+        }
+        val c = chanceOfAtLeast(hits, scored.size)
+        Text(when {
+            scored.size < 20 -> "Too few rounds to mean anything yet. Decide on a number in advance, such as 40, and judge it then."
+            c < 0.01 -> "Luck alone would do this well about 1 time in ${(1 / c).roundToInt()}. That is unusual. Have someone else run the test on you next."
+            c < 0.05 -> "Luck alone would do this well about 1 time in ${(1 / c).roundToInt()}. Interesting, not conclusive. Keep going."
+            else -> "This is within what luck produces: it would do this well ${(c * 100).roundToInt()}% of the time."
+        }, Modifier.padding(top = 10.dp), color = Dim)
+    }
+}
+
+/** Under the Begin button of the sealed picture. */
+@Composable
+fun SealedGame(data: Data, quick: () -> Unit, open: (String) -> Unit) {
+    Quiet("Quick round, no sound", Modifier.fillMaxWidth(), onClick = quick)
+    val running = Session.running.collectAsState().value?.entryId
+    data.entries.filter { it.trial != null && it.trial.pick == null && it.id != running }.forEach { e ->
+        Quiet("Finish the round from ${date(e.time)}", Modifier.offset(x = (-12).dp), color = Ember) { open(e.id) }
+    }
+    Text("Your score", Modifier.padding(top = 26.dp, bottom = 4.dp), style = Title)
+    SealedScore(data)
+}

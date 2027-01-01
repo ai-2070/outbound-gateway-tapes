@@ -95,7 +95,7 @@ object Terms {
             Term("intuition", "Intuition marker", "To tell a true knowing from a guess",
                 "The particular feeling you have when you simply know something. Once you recognise it, you can look for it.",
                 listOf("Remember a time when you knew something and were right.", "Find where and how you felt it in the body.", "Give that feeling a short phrase.", "Later, ask your question, say the phrase, and see whether the feeling comes."),
-                note = "Write down each guess before you know the answer. The Tests tab shows how often you are right.", tapes = listOf("5-2", "5-3"), journeys = listOf("intuition", "walk")),
+                note = "Write down each guess before you know the answer. What holds up, in the Journal, shows how often you are right.", tapes = listOf("5-2", "5-3"), journeys = listOf("intuition", "walk")),
             Term("messages", "Open channel and Five Messages", "To receive without asking",
                 "Staying open in Focus 12 and taking whatever comes. The tape asks for five messages, the most important one last.",
                 listOf("In Focus 12, let go of every question.", "Wait. When something comes, say it aloud.", "Do not work out the meaning until you are back."),

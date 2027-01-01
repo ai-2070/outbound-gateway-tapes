@@ -772,6 +772,12 @@ object Pictures {
         listOf(Picture("train", "🚂", "Steam train", 0xFF33302E), Picture("bridge", "🌉", "Bridge", 0xFF1D2340), Picture("wheel", "🎡", "Ferris wheel", 0xFF43314A), Picture("rocket", "🚀", "Rocket", 0xFF1A1C30)),
         listOf(Picture("eagle", "🦅", "Eagle", 0xFF4A3A2A), Picture("horse", "🐎", "Horse", 0xFF54402A), Picture("spider", "🕷️", "Spider", 0xFF2B2B2B), Picture("butterfly", "🦋", "Butterfly", 0xFF24385A)),
         listOf(Picture("key", "🗝️", "Old key", 0xFF3B3324), Picture("bell", "🔔", "Bell", 0xFF57431A), Picture("violin", "🎻", "Violin", 0xFF4A2318), Picture("clock", "🕰️", "Clock", 0xFF3F2C1E)),
+        listOf(Picture("rainbow", "🌈", "Rainbow", 0xFF2A3F5A), Picture("tornado", "🌪️", "Tornado", 0xFF3A3F45), Picture("lightning", "⚡", "Lightning", 0xFF2B2A4A), Picture("comet", "☄️", "Comet", 0xFF15182E)),
+        listOf(Picture("apple", "🍎", "Apple", 0xFF4A1E1E), Picture("melon", "🍉", "Watermelon", 0xFF1F4430), Picture("grapes", "🍇", "Grapes", 0xFF3A2450), Picture("bread", "🍞", "Bread", 0xFF5A4022)),
+        listOf(Picture("castle", "🏰", "Castle", 0xFF37404F), Picture("island", "🏝️", "Desert island", 0xFF1F5560), Picture("tent", "⛺", "Tent", 0xFF2F4630), Picture("statue", "🗿", "Stone head", 0xFF3D3D3A)),
+        listOf(Picture("crown", "👑", "Crown", 0xFF4F2040), Picture("umbrella", "☂️", "Umbrella", 0xFF2A3350), Picture("boot", "👢", "Boot", 0xFF4A3020), Picture("balloon", "🎈", "Balloon", 0xFF31506A)),
+        listOf(Picture("turtle", "🐢", "Turtle", 0xFF2A4A35), Picture("snake", "🐍", "Snake", 0xFF4A4526), Picture("owl", "🦉", "Owl", 0xFF2E2A3A), Picture("elephant", "🐘", "Elephant", 0xFF45484F)),
+        listOf(Picture("hammer", "🔨", "Hammer", 0xFF3A3A3F), Picture("anchor", "⚓", "Anchor", 0xFF1C3347), Picture("scissors", "✂️", "Scissors", 0xFF503038), Picture("telescope", "🔭", "Telescope", 0xFF1E2238)),
     )
     private val byId = groups.flatten().associateBy { it.id }
     operator fun get(id: String) = byId.getValue(id)

@@ -41,6 +41,9 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, bridge: () -> 
             if (Programs.rainbow in g.programs) Outlined("What it is, and how to do it", Modifier.fillMaxWidth().padding(top = 8.dp), bridge)
             g.programs.forEach { p -> ProgramRow(if (data.prepare && Programs.canPrepare(p)) Programs.prepared(p) else p) { open(p.id) } }
         }
+        Text("Play", Modifier.padding(top = 34.dp), style = Title, color = Ember)
+        Text("A guessing game with real odds. Describe a hidden picture, then find it among four.", Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
+        ProgramRow(Programs.target) { open(Programs.target.id) }
         if (data.programs.isNotEmpty()) {
             Text("Your signals", Modifier.padding(top = 34.dp, bottom = 4.dp), style = Title, color = Ember)
             data.programs.forEach { ProgramRow(it) { open(it.id) } }
@@ -142,7 +145,7 @@ fun StartDelay(wait: Int, set: (Int) -> Unit) = Column {
 }
 
 @Composable
-fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String) -> Unit, bridge: () -> Unit, start: (Program, String, Int, Boolean, Int?, Int?) -> Unit) = Page(plain.title, onBack) {
+fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String) -> Unit, bridge: () -> Unit, game: @Composable () -> Unit, start: (Program, String, Int, Boolean, Int?, Int?) -> Unit) = Page(plain.title, onBack) {
     var ask by rememberSaveable { mutableStateOf("") }
     var wait by rememberSaveable { mutableIntStateOf(0) }
     var blind by rememberSaveable { mutableStateOf(false) }
@@ -197,6 +200,7 @@ fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (St
     if (missing) Text("Fill in your line above first.", Modifier.padding(bottom = 12.dp), color = Ember)
     Primary(if (headphones || data.mono) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { hush(); start(p, ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
 
+    if (p.sealedTarget) game()
     if (p.brief.isNotEmpty()) { heading("Good to know"); Text(p.brief) }
     if (guide != null) { heading("What it can be like"); Text(guide.like) }
 
