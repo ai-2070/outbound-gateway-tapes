@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -156,7 +157,7 @@ fun Drawing(figure: Figure) {
                 body(.9f, color = Line)
                 scale(cos(2 * PI * t).toFloat().let { if (abs(it) < .06f) .06f else it }, 1f) { outline(.9f, Ember) }
             }
-            Figure.FLOAT -> Panel("Straight up, lighter than the air.") { lying(.82f, Line); lying(.82f - .58f * (1 - (1 - t) * (1 - t)), Ember.copy(alpha = if (t > .85f) (1 - t) / .15f else 1f)) }
+            Figure.FLOAT -> Panel("Straight up, lighter than the air.") { lying(.76f, Line); lying(.76f - .52f * (1 - (1 - t) * (1 - t)), Ember.copy(alpha = if (t > .85f) (1 - t) / .15f else 1f)) }
             Figure.REPAIR -> Panel("Gather it in your hands. Send it where it is needed.") {
                 val purple = Color(0xFFB48CFF); val to = at(.96f, .055f, .74f)
                 body()
@@ -212,6 +213,61 @@ fun Drawing(figure: Figure) {
                 drawRect(Bone.copy(alpha = show(1)), Offset(center.x + h * .72f, h * .4f), Size(h * .2f, h * .2f), style = Stroke(2.dp.toPx()))
                 fun wave(i: Int, n: Int) = Offset(center.x - h * .2f + n * h * .04f, h * (.06f + i * .05f) + h * .012f * sin(n * 1.6f))
                 repeat(3) { i -> repeat(10) { k -> drawLine(Dim.copy(alpha = show(2)), wave(i, k), wave(i, k + 1), 1.5.dp.toPx()) } }
+            }
+            Figure.TAPE -> Panel("One tone for each ear, on tape.", 190) {
+                val h = size.height; val w = h * .78f; val line = Stroke(1.5.dp.toPx())
+                drawRoundRect(Bone, Offset(center.x - w, h * .06f), Size(w * 2, h * .88f), CornerRadius(h * .07f), style = line)
+                drawRoundRect(Line, Offset(center.x - w * .8f, h * .2f), Size(w * 1.6f, h * .46f), CornerRadius(h * .05f), style = line)
+                for ((side, colour) in listOf(-1 to Ember, 1 to Bone)) {
+                    val c = Offset(center.x + side * w * .44f, h * .43f)
+                    drawCircle(colour.copy(alpha = .35f), h * (if (side < 0) .2f - .04f * t else .15f + .04f * t), c, style = line)
+                    drawCircle(colour, h * .1f, c, style = line)
+                    repeat(3) { val a = 2 * PI * (t + it / 3f); val d = Offset(cos(a).toFloat(), sin(a).toFloat()); drawLine(colour, c + d * (h * .05f), c + d * (h * .1f), 2.dp.toPx(), StrokeCap.Round) }
+                }
+                for ((side, colour) in listOf(-1 to Ember, 1 to Bone)) repeat(9) {
+                    val tall = h * (.02f + .05f * pulse(t * 2 + it * .17f + side * .1f)); val x = center.x + side * w * (.08f + .07f * it)
+                    drawLine(colour, Offset(x, h * .8f - tall), Offset(x, h * .8f + tall), 2.dp.toPx(), StrokeCap.Round)
+                }
+            }
+            Figure.EARS -> Panel("Two tones go in. Where they meet, a slow beat appears.", 250) {
+                val h = size.height; val w = size.width; val c = Offset(center.x, h * .3f); val r = h * .2f
+                // Waves per width differ far more than in the real tones, or the beat would not be visible.
+                fun wave(from: Float, to: Float, y: Float, tall: (Float) -> Float, colour: Color) {
+                    var last = Offset(from, y + tall(0f)); val n = 160
+                    for (i in 1..n) { val f = i / n.toFloat(); val p = Offset(from + (to - from) * f, y + tall(f)); drawLine(colour, last, p, 1.6.dp.toPx(), StrokeCap.Round); last = p }
+                }
+                fun s(x: Float) = sin(2 * PI * x).toFloat()
+                wave(0f, c.x - r * 1.1f, c.y, { h * .05f * s(it * 5 - t * 5) }, Ember)
+                wave(w, c.x + r * 1.1f, c.y, { h * .05f * s(it * 6 - t * 6) }, Bone)
+                glow(c, .06f + .03f * pulse(t * 3))
+                drawCircle(Bone, r, c, style = Stroke(1.5.dp.toPx()))
+                for (side in listOf(-1, 1)) {
+                    val neck = Offset(c.x + side * r * .38f, c.y + r * 1.25f)
+                    drawLine(Bone, Offset(neck.x, c.y + r * .92f), neck, 1.5.dp.toPx(), StrokeCap.Round)
+                    drawLine(Bone, neck, Offset(c.x + side * r * 1.5f, c.y + r * 1.6f), 1.5.dp.toPx(), StrokeCap.Round)
+                }
+                drawCircle(Ember, h * .018f, Offset(c.x - r, c.y)); drawCircle(Bone, h * .018f, Offset(c.x + r, c.y))
+                wave(0f, w, h * .8f, { h * .075f * (s(it * 21 - t * 7) + s(it * 24 - t * 10)) }, Ember)
+            }
+            Figure.LEVELS -> Panel("Each level is a little further out.", 250) {
+                val h = size.height; val up = pulse(t) * 4
+                lying(.8f, Dim)
+                repeat(4) { i ->
+                    val y = h * (.62f - .17f * i); val rx = h * (.24f + .12f * i); val near = (1 - abs(up - i - .5f)).coerceIn(0f, 1f)
+                    drawOval(Ember.copy(alpha = .25f + .75f * near), Offset(center.x - rx, y - rx * .15f), Size(rx * 2, rx * .3f), style = Stroke((1.2f + near).dp.toPx()))
+                }
+                glow(Offset(center.x, h * (.74f - .155f * up)), .05f)
+            }
+            Figure.TRIP -> Panel("Down, across, and back up.", 190) {
+                val h = size.height; val w = size.width
+                fun path(f: Float): Offset {
+                    val deep = when { f < .12f -> 0f; f < .36f -> pulse((f - .12f) / .48f); f < .74f -> 1f; f < .9f -> 1 - pulse((f - .74f) / .32f); else -> 0f }
+                    return Offset(w * (.04f + .92f * f), h * (.2f + .6f * deep))
+                }
+                drawLine(Line, Offset(0f, h * .2f), Offset(w, h * .2f), 1.dp.toPx())
+                for (i in 0 until 100) { val f = i / 100f; drawLine(if (f < t) Ember else Dim.copy(alpha = .5f), path(f), path(f + .01f), 2.dp.toPx(), StrokeCap.Round) }
+                repeat(5) { i -> val p = path(.42f + .07f * i); val on = ((t - .42f - .07f * i) / .05f).coerceIn(0f, 1f); drawLine(Bone.copy(alpha = on), p - Offset(0f, h * .07f), p - Offset(0f, h * (.1f + .12f * scatter(i + 1))), 2.dp.toPx(), StrokeCap.Round) }
+                glow(path(t), .06f)
             }
             Figure.STAR -> Panel("A hand's width above your head.") {
                 translate(0f, size.height * .1f) { body(.76f) }

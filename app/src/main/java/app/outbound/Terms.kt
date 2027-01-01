@@ -2,7 +2,8 @@ package app.outbound
 
 enum class Figure { BREATH, TEN, TWELVE, BALLOON, BAR, MAP, CLOCK, EXITS, BRIDGE, WHIRLWIND,
     ANSWERS, RECEIVE, COMPARE, PICTURE, STEP_IN, LET_GO, STILL, MOMENTS, EDGE, CONTACT, EXPAND, ROPE, TURN, FLOAT, REPAIR, GOLD, MIST, LIGHT_IN, EARTH,
-    BOX, SLEEP, FOLLOW, SEALED, STAR, TRIANGLES, CHANNEL }
+    BOX, SLEEP, FOLLOW, SEALED, STAR, TRIANGLES, CHANNEL,
+    TAPE, EARS, LEVELS, TRIP }
 
 /**
  * One idea from the Gateway material. [use] says what it is for. [tapes] teach it, the most important first, [also] are tapes that rely on it.
