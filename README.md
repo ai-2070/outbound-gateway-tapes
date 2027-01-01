@@ -14,11 +14,14 @@ Free · No ads · No account · Works offline · Open source
 
 </div>
 
+<p align="center"><a href="#what-you-can-do">Features</a> · <a href="#the-gateway-tapes-explained">Gateway tapes</a> · <a href="#get-started">Get started</a> · <a href="#your-journal-is-yours">Privacy</a> · <a href="#questions">Questions</a></p>
+
 ## Not another relaxation app
 
 Most binaural beats apps play one tone to help you sleep or focus. Outbound is for people who want to *do* something in that state: ask a question, practise intuition, explore the edge of the body, and check afterwards whether any of it holds up.
 
 - **17 guided journeys** with a recorded voice, from a five-minute first look to Focus 21
+- **All 50 Gateway tapes explained**, from Wave I to VIII, and a player for your own copies
 - **A Lab** where you set the tone for each ear, chain stages on a timer, and share what you make
 - **A private journal** for sessions, dreams, synchronicities and predictions
 - **Honest checks** that can prove you wrong, which is what makes a hit interesting
@@ -116,19 +119,6 @@ There is also the story of Gateway, and why the US Army and the CIA took an inte
 </td>
 </tr></table>
 
-<table><tr>
-<td width="62%" valign="middle">
-
-### Play your own Gateway tapes
-
-Already have the Gateway Experience? Choose your folder, and each exercise gets its description, Focus level, manual page and journal.
-
-The recordings are **not included**. The app links to the official shop, so the people who carry on the work are supported.
-
-</td>
-<td width="38%" align="center"><img src="docs/screens/tapes.png" width="270" alt="Tapes screen listing the Gateway Experience exercises by Wave, with the Focus level of each"></td>
-</tr></table>
-
 ### More screens
 
 <p align="center">
@@ -138,6 +128,128 @@ The recordings are **not included**. The app links to the official shop, so the 
   <img src="docs/screens/journal.png" width="19%" alt="Journal with a dream, a synchronicity and a session">
   <img src="docs/screens/terms.png" width="19%" alt="List of Gateway terms and tools such as Resonant Tuning, Focus 10 and Focus 12">
 </p>
+
+## The Gateway tapes, explained
+
+The Gateway Experience is Robert Monroe's original course: 50 exercises in eight parts, called Waves. Outbound has a page for every one, with its Focus level, what it is for, what you do and what to know first. You can read them all without owning the tapes.
+
+<p align="center">
+  <img src="docs/screens/tapes.png" width="270" alt="List of the Gateway Experience tapes by Wave, with the Focus level of each">
+  &nbsp;&nbsp;
+  <img src="docs/screens/tape.png" width="270" alt="Page for the Introduction to Focus 10 tape: what it is for, what you do and what to know">
+</p>
+
+**Have the tapes?** Put them in a folder on your phone and choose it. Each recording is matched to its page by name, and plays with your own manual page, voice recording and journal.
+
+**Don't have them?** The recordings are **not included**. They are sold in the [official shop](https://hemi-sync.com/product-category/by-genre/gateway-experience/), and buying them supports the people who carry on the work.
+
+Tap a Wave to see what is in it:
+
+<details open><summary><b>Wave I: Discovery</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| Orientation | 3 | The toolkit: a mental box for your worries, a statement of intent, and humming to build energy. |
+| Introduction to Focus 10 | 10 | Release the body part by part until it sleeps and you do not. |
+| Advanced Focus 10 | 10 | Build an energy balloon around yourself, and learn to switch it on in daily life. |
+| Release and Recharge | 10 | Take out a fear, then the emotion under it, and recover what was there before both. |
+| Exploration, Sleep | 10 | Go into sleep on purpose and remember it. The signal fades out and leaves you asleep. |
+| Free Flow 10 | 10 | No script. Bring one purpose, written down beforehand, and be your own guide. |
+
+</details>
+
+<details><summary><b>Wave II: Threshold</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| Introduction to Focus 12 | 12 | The first move past the body. Notice what is different from 10, without effort. |
+| Problem Solving | 12 | Hold a question, send it outward, let it go, and wait. Answers may come later, in ordinary life. |
+| One-Month Patterning | 12 | Set a specific pattern for your life in the present tense, then release it. |
+| Color Breathing | 12 | Work with energy as colour: green to calm, red for strength, purple to restore. |
+| Energy Bar Tool | 12 | Make a personal tool of energy that you can shape, charge and point. |
+| Living Body Map | 12 | Scan the body as a coloured outline, one system at a time, and send purple where it is needed. |
+
+</details>
+
+<details><summary><b>Wave III: Freedom</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| Lift Off | 10 | Settle into the part of you that is not the body, and let it rise. |
+| Remote Viewing | 10 | Three experiments with a partner who hides things for you to perceive. Read the page first: it needs setting up. |
+| Vectors | 12 | Imagine a clock face around the body and learn to move your perception in each direction. |
+| Five Questions | 12 | Who you are, who you were before this life, your purpose, how to serve it, and the most important message for you now. |
+| Energy Food | 12 | Learn a method for restoring energy, to use later while wide awake. |
+| First Stage Separation | 12 | Five ways to leave the body: roll, pivot, back away, flow out, float. |
+
+</details>
+
+<details><summary><b>Wave IV: Adventure</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| One Year Patterning | 12 | Patterning again, for who you want to be a year from now. Think it through first. |
+| Five Messages | 12 | Stay open and receive five messages. Leave the analysing until afterwards. |
+| Free Flow 12 | 12 | Set a beacon to find your way back, choose a purpose, and go where you like. |
+| NVC I | 12 | Communication without words: learn what light, movement and emotion mean to you. |
+| NVC II | 12 | Send your intent without words, then listen for a reply. |
+| Compoint 12 | 12 | Build a meeting place you can return to, and see who comes. |
+
+</details>
+
+<details><summary><b>Wave V: Exploring</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| Advanced Focus 12 | 12 | A free return to 12 to perceive, set patterns, or reopen contact. |
+| Discovering Intuition | 12 | Find your own marker: the feeling that tells you something is a true knowing. |
+| Exploring Intuition | 12 | Meet the source of your intuition, ask what beliefs block it, and release them. |
+| Intro to Focus 15 | 15 | Out of time, back to 12, and out of time again, until the way is familiar. |
+| Mission 15: Creation and Manifestation | 15 | Use the stillness of 15 to put an intention into motion. |
+| Exploring Focus 15 | 15 | Free time in no time. |
+
+</details>
+
+<details><summary><b>Wave VI: Odyssey</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| Sensing Locale 1 | 12 | Find the second body around the physical one, and learn to control it. |
+| Expansion in Locale 1 | 12 | Speed it up, swell it outward like a bubble, and move to its edge. |
+| Point of Departure | 12 | Turn the second body half way round and go out of phase with the physical. |
+| Nonphysical Friends | 12 | Ask for help and see who answers. |
+| Movement to Locale 2: Intro to Focus 21 | 21 | The first trip to the bridge between this reality and others. |
+| Free Flow Journey in Focus 21 | 21 | Go straight from 12 to 21 and explore. Ask for guidance there. |
+
+</details>
+
+<details><summary><b>Wave VII: Voyager</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| Explore Total Self | 21 | Meet the part of you that knows you best, and ask why you are here. |
+| Intro to Focus 23 | 23 | A first look at where the recently dead are said to get stuck. You only watch. |
+| Intro to Focus 25 | 25 | Visit the places built out of shared beliefs, without joining in. |
+| Intro to Focus 27 | 27 | See the place of rest between lives, and make a spot of your own there. |
+| Retrieval | 27 | Take a helper to 23, find someone who is stuck, and bring them to 27. |
+| Messages From Beyond | 27 | Meet someone you love, and give and receive messages. Few instructions. |
+
+</details>
+
+<details><summary><b>Wave VIII: Union</b></summary>
+
+| Exercise | Focus level | What it is about |
+|---|---|---|
+| Special Tour | 27 | Return to your own place in 27, then see the other areas from above. |
+| Meeting with the Entry Director | 27 | Ask how you came into this life, and who helped prepare it. |
+| Educational Opportunities | 27 | Visit the place of learning and ask to be shown how it works. |
+| Healing and Regeneration Center | 27 | Ask for whatever healing or balance you need most. |
+| Planning Center | 27 | Watch how new ideas enter the world, then follow one on its way in. |
+| Coordination Area | 27 | Meet those who look after 27, and ask what lies past it. |
+| Inner Earth | 12 | Start from 12 and travel through the kingdoms of nature to the core of the Earth. |
+| The Absolute | – | Put down everything that makes up this life, and step through the last door. |
+
+</details>
 
 ## Get started
 
