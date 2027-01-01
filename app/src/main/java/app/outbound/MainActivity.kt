@@ -60,7 +60,7 @@ private fun App() {
     }
     LaunchedEffect(ended) { ended?.let { leave(); route = "entry:$it"; Session.ended.value = null } }
 
-    if (!data.introSeen) return Intro()
+    if (!data.introSeen) return Intro { route = it }
     running?.let { if (!hidden) return SessionScreen(it) { hidden = true } }
 
     fun program(id: String) = data.programs.find { it.id == id } ?: Programs.all.find { it.id == id }
@@ -78,9 +78,9 @@ private fun App() {
                             val copy = if (own) p else p.copy(id = UUID.randomUUID().toString(), title = "${p.title} (mine)")
                             if (!own) Store.save(copy)
                             route = "edit:${copy.id}"
-                        }), { follow("term:$it") }, { follow("bridge:") }) { q, d, b, r, m ->
+                        }), { follow("term:$it") }, { follow("bridge:") }) { run, q, d, b, r, m ->
                             val own = data.programs.any { it.id == p.id }
-                            start(if (own) p else p.copy(stages = p.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
+                            start(if (own) run else run.copy(stages = run.stages.map { it.copy(sound = data.sound) }), q, d, b, r, m)
                         }
                     }
                     "basics" -> Basics(back, { follow("terms:") }, { follow("bridge:") }) { follow("story:") }
@@ -126,18 +126,51 @@ private fun App() {
     }
 }
 
+/** Shown once. Whoever skips still sees the last page, because of the warning on it. */
 @Composable
-private fun Intro() = Page(null) {
-    Rings(Layer(196f, 204f), Modifier.fillMaxWidth().height(230.dp))
-    Text("Go and look.", style = Display)
-    Spacer(Modifier.height(14.dp))
-    Text("Each ear gets its own tone. The difference between them is a beat that exists only in your brain. The journeys use it as a way in, then give you something to do there.")
-    Spacer(Modifier.height(14.dp))
-    Text("Speak what you receive. Test it. Keep what holds up.")
-    Spacer(Modifier.height(14.dp))
-    Text("Your journal is private. The app cannot go online, and nothing you write or record is sent to us or analysed.")
-    Spacer(Modifier.height(22.dp))
-    Text(SAFETY, style = Small, color = Dim)
-    Spacer(Modifier.height(22.dp))
-    Primary("Continue", Modifier.fillMaxWidth()) { Store.update { it.copy(introSeen = true) } }
+private fun Intro(go: (String?) -> Unit) {
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    BackHandler(step > 0) { step-- }
+    fun done(to: String?) { go(to); Store.update { it.copy(introSeen = true) } }
+    key(step) {
+        Page(null) {
+            @Composable fun title(text: String) { Text(text, Modifier.padding(top = 20.dp, bottom = 14.dp), style = Display) }
+            when (step) {
+                0 -> {
+                    Rings(Layer(196f, 204f), Modifier.fillMaxWidth().height(230.dp))
+                    title("Go and look.")
+                    Text("Each ear gets its own tone. The difference between them is a beat that exists only in your brain. The journeys use it as a way in, then give you something to do there.")
+                }
+                1 -> {
+                    title("Where you go")
+                    Text("Robert Monroe gave these states numbers. The first two are where nearly everything happens.")
+                    Drawing(Figure.TEN)
+                    Text("Focus 10: mind awake, body asleep", Modifier.padding(top = 10.dp), color = Ember)
+                    Drawing(Figure.TWELVE)
+                    Text("Focus 12: wider than your body", Modifier.padding(top = 10.dp), color = Ember)
+                    Text("You do not have to know how. Two journeys teach you, step by step.", Modifier.padding(top = 14.dp))
+                }
+                2 -> {
+                    title("What you do there")
+                    Text("You ask, explore or change something, and say out loud what comes.")
+                    Drawing(Figure.ANSWERS)
+                    Text("It is often faint at first, and can feel made up. Say it anyway. The Journal keeps it, and the Tests tab helps you find out what holds up.", Modifier.padding(top = 20.dp))
+                }
+                else -> {
+                    title("Before you start")
+                    Text("Put on headphones, lie down or lean back, and choose a time when nobody needs you.")
+                    Text("Your journal is private. The app cannot go online, and nothing you write or record is sent to us or analysed.", Modifier.padding(top = 14.dp))
+                    Text(SAFETY, Modifier.padding(top = 22.dp, bottom = 22.dp))
+                    Primary("Start with First look, 5 min", Modifier.fillMaxWidth()) { done("prep:first") }
+                    Spacer(Modifier.height(10.dp))
+                    Outlined("Look around on my own", Modifier.fillMaxWidth()) { done(null) }
+                }
+            }
+            if (step < 3) {
+                Spacer(Modifier.height(26.dp))
+                Primary("Continue", Modifier.fillMaxWidth()) { step++ }
+                Quiet("Skip", Modifier.fillMaxWidth(), color = Dim) { step = 3 }
+            }
+        }
+    }
 }

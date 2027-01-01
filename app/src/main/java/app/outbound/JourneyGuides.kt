@@ -8,6 +8,10 @@ object JourneyGuides {
     private val guides = mapOf(
         "first" to JourneyGuide("To hear the beat, meet the voice and say one thing out loud, so that nothing is new when you start a real one.",
             "Mostly like lying down and listening. A word or a picture may pass by. That is already the thing the longer journeys work with."),
+        "ten" to JourneyGuide("To learn the preparation and reach Focus 10, where the body sleeps and you stay awake. Everything else starts there.",
+            "Like the moment before you fall asleep, only longer. Hands may feel huge or missing, and sounds may seem far away. The first time it may simply be restful."),
+        "twelve" to JourneyGuide("To go from Focus 10 to Focus 12, where you are wider than your body and can ask and receive.",
+            "The dark may seem to open up, or you may feel large, light or unusually clear. Colours and half pictures are common."),
         "signal" to JourneyGuide("To take one question in with you, and catch the answer before your thinking mind gets to it.",
             "Answers are often small and sideways: a door, a colour, half a sentence, a sudden certainty. They may make sense only hours later."),
         "open" to JourneyGuide("To receive without asking. You do not steer, and you find out what comes when there is no question.",
@@ -42,7 +46,8 @@ object JourneyGuides {
     operator fun get(p: Program) = guides[p.id]
 
     private val figures = mapOf(
-        "Drop in" to Figure.TEN, "Settle" to Figure.TEN, "Tune" to Figure.TEN, "Widen" to Figure.TWELVE, "No time" to Figure.STILL, "Off the clock" to Figure.STILL,
+        "Drop in" to Figure.TEN, "Settle" to Figure.TEN, "Tune" to Figure.TEN, "Widen" to Figure.TWELVE, "Prepare" to Figure.BOX, "Count to 10" to Figure.TEN, "No time" to Figure.STILL, "Off the clock" to Figure.STILL,
+        "ten/The box" to Figure.BOX, "ten/The hum" to Figure.BREATH, "ten/Let the body sleep" to Figure.SLEEP, "twelve/Count to 12" to Figure.TWELVE, "twelve/One question" to Figure.ANSWERS,
         "signal/Receive: image" to Figure.ANSWERS, "first/Receive" to Figure.ANSWERS, "open/Open" to Figure.RECEIVE,
         "intuition/A time you hoped" to Figure.COMPARE, "intuition/Listen" to Figure.RECEIVE,
         "pattern/See it" to Figure.PICTURE, "pattern/Feel it" to Figure.STEP_IN, "pattern/Release" to Figure.LET_GO,

@@ -12,6 +12,8 @@ import hashlib, pathlib, re, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 VOICE, SPEED, GAP = "am_michael", 0.82, 0.9
+# Counting goes slowly, so each number is spoken on its own.
+COUNT, COUNT_GAP = {f"{w}." for w in "One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split()}, 1.6
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "app/src/main/assets/voice"
 
@@ -31,7 +33,7 @@ def sentences(text):
     """Very short sentences sound wrong on their own, so they stay with the one before or after."""
     parts = []
     for s in re.split(r"(?<=[.?!]) ", text):
-        if parts and (len(s.split()) < 3 or len(parts[-1].split()) < 3):
+        if parts and s not in COUNT and parts[-1] not in COUNT and (len(s.split()) < 3 or len(parts[-1].split()) < 3):
             parts[-1] += " " + s
         else:
             parts.append(s)
@@ -47,7 +49,7 @@ def make(job):
         out = []
         for s in sentences(text):
             a, rate = k.create(s, voice=VOICE, speed=SPEED, lang="en-us")
-            out += [np.asarray(a).squeeze(), np.zeros(int(GAP * rate), "float32")]
+            out += [np.asarray(a).squeeze(), np.zeros(int((COUNT_GAP if s in COUNT else GAP) * rate), "float32")]
         x = np.concatenate(out[:-1])
         loud = x[np.abs(x) > 0.02]
         x = x * (0.13 / np.sqrt((loud ** 2).mean()))  # every line equally loud

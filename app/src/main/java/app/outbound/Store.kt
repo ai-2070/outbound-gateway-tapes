@@ -62,6 +62,8 @@ data class Data(
     /** Background for the built-in journeys. Lab signals set their own, stage by stage. */
     val sound: Noise = Noise.WIND,
     /** Show what each stage asks for on a journey's start page. */
+    /** Whether journeys start with the box, the hum, the reason and the count. */
+    val prepare: Boolean = true,
     val explain: Boolean = true,
     /** Hearing balance, -[BALANCE_MAX]..[BALANCE_MAX]. Above zero turns the left ear down, below zero the right. */
     val balance: Int = 0,

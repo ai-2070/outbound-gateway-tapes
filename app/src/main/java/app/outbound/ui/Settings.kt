@@ -37,6 +37,7 @@ fun Settings(data: Data, onBack: () -> Unit, backup: () -> Unit) = Page("Setting
         Text(title, Modifier.padding(top = 16.dp, bottom = 2.dp), color = Ember); Text(text)
     }
     Text("Safety", Modifier.padding(top = 16.dp, bottom = 2.dp), color = Ember); Text(SAFETY)
+    Quiet("Show the introduction again", Modifier.offset(x = (-12).dp).padding(top = 8.dp), color = Ember) { Store.update { it.copy(introSeen = false) } }
 }
 
 @Composable

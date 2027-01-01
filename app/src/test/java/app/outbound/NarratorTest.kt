@@ -9,7 +9,7 @@ import java.nio.ByteOrder
 /** If one of these fails after changing a line, run tools/voice.py. */
 class NarratorTest {
     private val folder = File("src/main/assets/voice")
-    private val programs = Programs.journeys + Programs.target
+    private val programs = Programs.all + Programs.all.filter(Programs::canPrepare).map(Programs::prepared)
 
     /** Ogg keeps the number of samples so far in the header of its last page. */
     private fun seconds(text: String): Double {

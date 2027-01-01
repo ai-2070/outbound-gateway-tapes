@@ -64,6 +64,37 @@ object Programs {
         )
     )
 
+    /** The quick version of what [ten] teaches. Takes the place of "Drop in". */
+    private fun prepare() = listOf(
+        Stage("Prepare", 180, f10, 0.35f, 30, listOf(
+            Cue(5, "Close your eyes. Put everything that could pull you away into your box. Close the lid, and leave it there."),
+            Cue(45, "Breathe in slowly, up to your head. Breathe out with a long hum, down through your feet."),
+            Cue(68, "Keep going. In, and hum."),
+            Cue(115, "Breathe normally. Now tell yourself why you are here. I am more than this body."),
+            Cue(140, "Say in your mind what you want from this session."),
+        )),
+        Stage("Count to 10", 180, f10, 0.35f, 10, listOf(
+            Cue(5, "Let the whole body get heavy, from your feet up to your face. Let it sleep."),
+            Cue(40, "I count to ten. With each number, the body sleeps deeper, and you stay awake."),
+            Cue(54, "One. Two."), Cue(65, "Three. Four."), Cue(76, "Five. Six."), Cue(87, "Seven. Eight."), Cue(98, "Nine."),
+            Cue(106, "Ten. This is Focus 10. Body asleep. Mind awake."),
+            Cue(140, "Stay awake here, and let the body be."),
+        )),
+    )
+    fun canPrepare(p: Program) = p !== exit && p.stages[0].title == "Drop in" && all.any { it === p }
+    fun prepared(p: Program) = p.copy(stages = prepare() + p.stages.drop(1))
+
+    /** Counts back to waking, [from] seconds into the stage. */
+    private fun wake(from: Int, vararg before: Cue) = Stage("Return", from + 105, back, 0.15f, 25, before.toList() + listOf(
+        Cue(from, "Now come back with me. I count from ten to one."),
+        Cue(from + 10, "Ten. Nine. Eight. You feel the bed under you."),
+        Cue(from + 25, "Seven. Six. Five. Feel your hands, and your feet."),
+        Cue(from + 40, "Four. Three. Move your fingers."),
+        Cue(from + 52, "Two. Take a deep breath."),
+        Cue(from + 62, "One. Open your eyes. You are awake, and you feel good."),
+        Cue(from + 80, "Write down what you noticed, while it is fresh."),
+    ))
+
     private fun home(seconds: Int = 90) = Stage(
         "Return", seconds, back, 0.15f, 25, listOf(
             Cue(5, "Time to come back. Bring everything with you."),
@@ -89,7 +120,122 @@ object Programs {
             )),
             home(70),
         ),
-        brief = "A short version of what the longer journeys do. Five minutes is not enough to go deep, so do not expect to. Listen to the sound, meet the voice, and try speaking one thing.",
+        brief = "A short version of what the longer journeys do. Five minutes is not enough to go deep, so do not expect to. Listen to the sound, meet the voice, and try speaking one thing. Learn Focus 10 comes next, and shows you how it is done.",
+    )
+
+    val ten = Program(
+        "ten", "Learn Focus 10",
+        "The voice shows you every step: the preparation, then mind awake, body asleep.",
+        listOf(
+            Stage("Arrive", 105, f10, 0.35f, 30, listOf(
+                Cue(5, "Here you learn to reach Focus 10. That means the mind is awake, while the body is asleep."),
+                Cue(24, "Lie on your back, or lean back in a chair. Uncross your legs. Close your eyes."),
+                Cue(44, "The sound in your ears will help you. There is nothing you have to do with it."),
+                Cue(58, "There are three things to do first. A box, a breath, and a reason. I will show you each one."),
+                Cue(82, "You can stop at any time. Just open your eyes."),
+            )),
+            Stage("The box", 130, f10, 0.35f, 10, listOf(
+                Cue(5, "Imagine a box with a heavy lid. Any box. What is it made of?"),
+                Cue(28, "Everything that could pull you away goes in there. Your phone. Your plans. Something you still have to do."),
+                Cue(60, "Put in one worry. You can have it back later, if you still want it."),
+                Cue(85, "Is there anything else? Put it in."),
+                Cue(106, "Now close the lid. Turn around, and leave it there."),
+            )),
+            Stage("The hum", 175, f10, 0.35f, 10, listOf(
+                Cue(5, "Next, the breath. Breathe in slowly through the nose. Imagine fresh energy coming in, all the way up to your head."),
+                Cue(26, "Breathe out through the mouth, with a long, low hum. Let what is old go down, and out through your feet."),
+                Cue(50, "Again. Breathe in."),
+                Cue(57, "And hum, until the air is gone."),
+                Cue(74, "Keep going on your own. Feel where the hum moves in your body."),
+                Cue(130, "One more, slowly."),
+                Cue(150, "Now breathe normally. Let the hum go on in your mind, without a sound."),
+            )),
+            Stage("Your reason", 105, f10, 0.35f, 10, listOf(
+                Cue(5, "Now tell yourself why you are here. Say it in your mind after me, or in your own words."),
+                Cue(22, "I am more than this body."),
+                Cue(34, "I want to find out what else I am."),
+                Cue(47, "Only what is good for me may come."),
+                Cue(62, "Now say what you want from this, in your own words."),
+            )),
+            Stage("Let the body sleep", 320, f10, 0.35f, 10, listOf(
+                Cue(5, "Now we put the body to sleep, one part at a time. You only have to notice each part, then leave it."),
+                Cue(24, "Your feet. Feel them. Now let them go. They are heavy, and they can sleep."),
+                Cue(46, "Your lower legs, and your knees. Heavy. Asleep."),
+                Cue(67, "Your thighs and your hips. Let them sink down."),
+                Cue(89, "Your belly. It moves by itself. You do not need to help."),
+                Cue(112, "Your chest, and your back. Loose. Asleep."),
+                Cue(134, "Your hands. Every finger. Let them go."),
+                Cue(156, "Your arms and shoulders. Heavy. Leave them where they are."),
+                Cue(180, "Your neck, and your jaw. Let your teeth come apart."),
+                Cue(204, "Your face. Your eyes. The skin of your forehead. All of it, asleep."),
+                Cue(230, "If a place is still awake, breathe out into it, and leave it."),
+                Cue(258, "The body does not need you now. It breathes on its own."),
+                Cue(285, "And you are still here. Clear, and awake."),
+            )),
+            Stage("Count to 10", 175, f10, 0.35f, 10, listOf(
+                Cue(5, "I count to ten. With each number, the body sleeps deeper, and you stay awake."),
+                Cue(20, "One. Two."), Cue(32, "Three. Four."), Cue(44, "Five. Half way. The mind is clear."), Cue(58, "Six. Seven. The body is far away."), Cue(72, "Eight. Nine."),
+                Cue(84, "Ten. This is Focus 10. Body asleep. Mind awake."),
+                Cue(108, "It may feel heavy, or numb, or like floating. Or just very quiet. All of these are right."),
+                Cue(138, "If nothing feels different, that is fine too. It gets clearer with practice."),
+            )),
+            Stage("Stay there", 210, f10, 0.3f, 10, listOf(
+                Cue(5, "Stay here for a while, and look around. Do not move the body. Can you still tell where it ends?"),
+                Cue(50, "Notice how quiet it is behind your eyes."),
+                Cue(90, "If your mind wanders, think of the number ten. Then come back to the quiet."),
+                Cue(135, "If you see or hear something, say it out loud. You can speak, and still stay here."),
+                Cue(180, "Remember how this feels."),
+            )),
+            Stage("Your way back in", 100, f10, 0.3f, 10, listOf(
+                Cue(5, "Now give this feeling a number, so that you can find it again. Ten."),
+                Cue(28, "Next time, lie down, take one slow breath, and think of ten. Let this feeling come back."),
+                Cue(52, "Try it now. One slow breath. Ten."),
+                Cue(76, "Every time you practise, it gets easier."),
+            )),
+            wake(5),
+        ),
+        brief = "The preparation here is the one all Gateway work begins with, in this app's own words. Do this journey on several days, until the body gets heavy by itself. If you fall asleep, sit up a little next time. You cannot fail it: a few seconds of being heavy and awake is Focus 10.",
+    )
+
+    val twelve = Program(
+        "twelve", "Learn Focus 12",
+        "From Focus 10, grow wider than your body. This is where most journeys happen.",
+        prepare() + listOf(
+            Stage("Feel the edge", 150, f10, 0.3f, 10, listOf(
+                Cue(5, "Now notice the edge of your body. The place where you stop, and the room begins."),
+                Cue(40, "Is it sharp, or soft? Does it move when you breathe?"),
+                Cue(75, "That edge belongs to the body. You are the one who notices it."),
+                Cue(110, "Let it get soft, like mist."),
+            )),
+            Stage("Count to 12", 165, f12, 0.25f, 45, listOf(
+                Cue(5, "We go on from ten. With each number, you get wider."),
+                Cue(24, "Eleven. You reach past your skin. An arm's length, in every direction."),
+                Cue(55, "You fill the whole room. Imagine the walls from the inside."),
+                Cue(85, "Twelve. Past the walls. There is no edge any more. This is Focus 12."),
+                Cue(125, "If you cannot feel it, pretend that you can. That is how it starts."),
+            )),
+            Stage("Into the dark", 240, f12, 0.2f, 10, listOf(
+                Cue(5, "Look into the dark in front of your closed eyes. It has depth. Look further in."),
+                Cue(50, "Colours may come, or shapes, or nothing at all. Do not hold on to them."),
+                Cue(100, "You are awake, and wide. Notice how this is different from ten."),
+                Cue(150, "If you drift off, think of the number twelve, and get wide again."),
+                Cue(195, "Say out loud what it is like here."),
+            )),
+            Stage("One question", 180, f12, 0.2f, 10, listOf(
+                Cue(5, "This is where you ask, and where you receive. Try it. What is good for me to know today?"),
+                Cue(40, "Take the first thing that comes. A picture, a word, a feeling. Say it out loud."),
+                Cue(95, "And what else?"),
+                Cue(140, "Strange or ordinary, it does not matter. You can think about it later."),
+            )),
+            Stage("Your way back in", 120, f12, 0.2f, 10, listOf(
+                Cue(5, "Now learn the way. Think of ten. Get smaller, until you are back inside your skin."),
+                Cue(40, "Now think of twelve. Wide again."),
+                Cue(70, "That is all you need. A number, and one slow breath."),
+                Cue(95, "Remember how this feels."),
+            )),
+            wake(25, Cue(5, "Get smaller, until you fit inside your skin again.")),
+        ),
+        brief = "Do Learn Focus 10 first, until the heaviness is familiar. Wide is often a thought before it is a feeling, so do not wait for something dramatic.",
     )
 
     val signal = Program(
@@ -594,22 +740,19 @@ object Programs {
         brief = "Do Rainbow bridge a few times first, so that you know the way. This one is short enough for every day.",
     )
 
-    class Group(val title: String, val note: String, val programs: List<Program>, val numbered: Boolean = true)
+    class Group(val title: String, val note: String, val programs: List<Program>)
 
     /** Explore, in the order to play it: easiest first. */
     val groups = listOf(
-        Group("First time", "Try this before anything else.", listOf(first), numbered = false),
-        Group("Start here", "The voice stays with you. Repeat these until Focus 10 and 12 feel familiar.", listOf(signal, bodyMap, intuition)),
+        Group("Learn", "Do these first, in this order. If you already know Focus 10 and 12, skip them.", listOf(first, ten, twelve)),
+        Group("Start here", "Work with Focus 12. The voice stays with you.", listOf(signal, bodyMap, intuition)),
         Group("Make a change", "Also Focus 12. You hold a picture of something new, then let it go.", listOf(pattern, image, earth)),
         Group("Then", "Longer silences, or on to Focus 15. You have to stay awake on your own.", listOf(open, younger, noTime)),
-        Group("Rainbow bridge", "Not Monroe's, but close to it. Build a bridge of light to your soul. Focus 12, with the voice all the way.", listOf(rainbow, dailyBridge), numbered = false),
+        Group("Rainbow bridge", "Not Monroe's, but close to it. Build a bridge of light to your soul. Focus 12, with the voice all the way.", listOf(rainbow, dailyBridge)),
         Group("Deep", "The hardest. Expect to need several tries.", listOf(edge, exit)),
-        Group("Any time", "On your feet, no level to reach.", listOf(walk), numbered = false),
+        Group("Any time", "On your feet, no level to reach.", listOf(walk)),
     )
     val journeys = groups.flatMap { it.programs }
-    private val order = groups.filter { it.numbered }.flatMap { it.programs }
-    /** Place in the suggested order, or null for journeys outside it. */
-    fun number(p: Program): Int? = order.indexOf(p).takeIf { it >= 0 }?.plus(1)
     val all = journeys + target
 
     fun blank(id: String) = Program(

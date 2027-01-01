@@ -2,7 +2,7 @@ package app.outbound
 
 enum class Figure { BREATH, TEN, TWELVE, BALLOON, BAR, MAP, CLOCK, EXITS, BRIDGE, WHIRLWIND,
     ANSWERS, RECEIVE, COMPARE, PICTURE, STEP_IN, LET_GO, STILL, MOMENTS, EDGE, CONTACT, EXPAND, ROPE, TURN, FLOAT, REPAIR, GOLD, MIST, LIGHT_IN, EARTH,
-    FOLLOW, SEALED, STAR, TRIANGLES, CHANNEL }
+    BOX, SLEEP, FOLLOW, SEALED, STAR, TRIANGLES, CHANNEL }
 
 /**
  * One idea from the Gateway material. [use] says what it is for. [tapes] teach it, the most important first, [also] are tapes that rely on it.
@@ -22,23 +22,23 @@ object Terms {
                 "An imagined container for whatever would distract you. The 1977 workbook calls it the Security Repository Box. The things in it are not gone, only out of the way.",
                 listOf("Imagine a box with a heavy lid. Any kind will do, as long as it feels like yours.", "Put in each worry, plan and nagging thought, one by one.", "Close the lid and turn away from it.", "If something new turns up later, drop it in and carry on."),
                 daily = "Use it before sleep, or before anything that needs your full attention.",
-                note = "Release and Recharge goes back to the box to work on what is inside.", tapes = listOf("1-1", "1-4"), pages = listOf(2)),
+                note = "Release and Recharge goes back to the box to work on what is inside.", tapes = listOf("1-1", "1-4"), journeys = listOf("ten"), figure = Figure.BOX, pages = listOf(2)),
             Term("tuning", "Resonant Tuning", "To raise your energy and quiet your thoughts",
                 "Slow breathing with a long hum or open vowel on the way out. It gives the mind one thing to do, and you can feel it in the chest and head.",
                 listOf("Breathe in slowly. Imagine fresh energy coming in from all sides and rising to your head.", "Hold for as long as is comfortable, and let it swirl there.", "Breathe out through nearly closed lips, as if at a candle. Hum, or sing a long ah, oh or um.", "As you do, let used energy run down and out through your feet.", "Go on for a few minutes, filling a little more of the body each time."),
-                note = "Stop holding your breath if you feel dizzy.", figure = Figure.BREATH, tapes = listOf("1-1"), pages = listOf(2, 6, 7, 8)),
+                note = "Stop holding your breath if you feel dizzy.", figure = Figure.BREATH, tapes = listOf("1-1"), journeys = listOf("ten"), pages = listOf(2, 6, 7, 8)),
             Term("affirmation", "Affirmation", "To set your direction",
                 "A short statement of why you are going in. Monroe's says that you are more than your physical body, that you want to know and use what lies beyond it, and that you welcome help from those wiser than you and nothing else.",
                 listOf("Put it in your own words, two or three sentences.", "Say it slowly, aloud or in your mind.", "Mean it. The feeling matters more than the exact words."),
-                tapes = listOf("1-1"), also = listOf("8-1"), pages = listOf(20)),
+                tapes = listOf("1-1"), also = listOf("8-1"), journeys = listOf("ten"), pages = listOf(20)),
             Term("f10", "Focus 10", "To let the body sleep while you stay awake",
                 "Where nearly everything else starts. The body feels heavy, numb or far away, and your mind is clear. Ordinary waking is called C-1.",
                 listOf("Lie down or sit back, and relax until you cannot sink any further.", "Breathe out and count 2. Wait until you sink a little more.", "Go on like that up to 10. It can help to let go of one part of the body with each number.", "If 10 does not feel deep enough, start again from 5.", "To come back, count slowly down to 1. To come back at once, move your fingers and open your eyes."),
-                note = "It does not feel the same each time.", figure = Figure.TEN, tapes = listOf("1-2"), also = listOf("1-3", "1-6"), journeys = listOf("first"), pages = listOf(2)),
+                note = "It does not feel the same each time.", figure = Figure.TEN, tapes = listOf("1-2"), also = listOf("1-3", "1-6"), journeys = listOf("ten", "first"), pages = listOf(2)),
             Term("f12", "Focus 12", "To widen your awareness past the body",
                 "The mind feels more awake than usual, but in a different way, and bigger than the body. Asking, patterning and receiving all happen here.",
                 listOf("Settle into a steady Focus 10 first.", "Wait for the mind to brighten or widen. Then count 11.", "As that grows stronger, count 12.", "To come back, count down to 10, then from 10 to 1."),
-                note = "If it will not come, spend more time in 10.", figure = Figure.TWELVE, tapes = listOf("2-1", "5-1"), also = listOf("4-3"), journeys = listOf("signal", "open"), pages = listOf(3)),
+                note = "If it will not come, spend more time in 10.", figure = Figure.TWELVE, tapes = listOf("2-1", "5-1"), also = listOf("4-3"), journeys = listOf("twelve", "signal", "open"), pages = listOf(3)),
             Term("f15", "Focus 15", "To step out of time",
                 "Very still and very quiet. You could not say how long you have been there.",
                 listOf("Settle into Focus 12.", "Stop waiting for the next thing. Let before and after drop away.", "Rest in the stillness, and only then bring in a question or an intention.", "Come back through 12 and 10."),

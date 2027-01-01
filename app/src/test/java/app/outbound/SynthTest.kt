@@ -200,9 +200,7 @@ class SynthTest {
         assertEquals(0.0409, chanceOfAtLeast(9, 20), 0.0002)
     }
 
-    @Test fun numbersFollowTheSuggestedOrderAndSamplesHoldTheChosenSound() {
-        assertNull(Programs.number(Programs.first)); assertNull(Programs.number(Programs.walk))
-        assertEquals(1, Programs.number(Programs.signal))
+    @Test fun samplesHoldTheChosenSound() {
         assertEquals(300, Programs.first.seconds)
         for (p in Programs.journeys) Programs.sample(p, Noise.WIND).let { assertTrue(it.holdLast); assertEquals(Noise.WIND, it.stages.single().sound); assertEquals(Programs.deepest(p), Programs.deepest(it)) }
     }

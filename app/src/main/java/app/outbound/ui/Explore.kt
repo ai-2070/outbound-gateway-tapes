@@ -39,7 +39,7 @@ fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, bridge: () -> 
             Text(g.title, Modifier.padding(top = if (i == 0) 14.dp else 34.dp), style = Title, color = Ember)
             Text(g.note, Modifier.padding(top = 2.dp, bottom = 4.dp), style = Small, color = Dim)
             if (Programs.rainbow in g.programs) Outlined("What it is, and how to do it", Modifier.fillMaxWidth().padding(top = 8.dp), bridge)
-            g.programs.forEach { p -> ProgramRow(p, Programs.number(p)) { open(p.id) } }
+            g.programs.forEach { p -> ProgramRow(if (data.prepare && Programs.canPrepare(p)) Programs.prepared(p) else p) { open(p.id) } }
         }
         if (data.programs.isNotEmpty()) {
             Text("Your signals", Modifier.padding(top = 34.dp, bottom = 4.dp), style = Title, color = Ember)
@@ -88,10 +88,10 @@ fun browse(context: android.content.Context, url: String) =
     catch (_: ActivityNotFoundException) { Toast.makeText(context, "No browser found.", Toast.LENGTH_LONG).show() }
 
 @Composable
-fun ProgramRow(p: Program, number: Int? = null, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+fun ProgramRow(p: Program, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
     Row(Modifier.padding(vertical = 16.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
-            Text(if (number != null) "$number. ${p.title}" else p.title, style = Title)
+            Text(p.title, style = Title)
             Text(p.summary.ifEmpty { "${p.stages.size} " + if (p.stages.size == 1) "stage" else "stages" }, color = Dim, style = Small)
         }
         Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.End) {
@@ -142,7 +142,7 @@ fun StartDelay(wait: Int, set: (Int) -> Unit) = Column {
 }
 
 @Composable
-fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String) -> Unit, bridge: () -> Unit, start: (String, Int, Boolean, Int?, Int?) -> Unit) = Page(p.title, onBack) {
+fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String) -> Unit, bridge: () -> Unit, start: (Program, String, Int, Boolean, Int?, Int?) -> Unit) = Page(plain.title, onBack) {
     var ask by rememberSaveable { mutableStateOf("") }
     var wait by rememberSaveable { mutableIntStateOf(0) }
     var blind by rememberSaveable { mutableStateOf(false) }
@@ -150,6 +150,10 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String
     var months by rememberSaveable { mutableIntStateOf(1) }
     val headphones = rememberHeadphones()
     val data by Store.data.collectAsState()
+    val canPrepare = Programs.canPrepare(plain)
+    // Someone who starts hours later is meant to be asleep by then.
+    val preparing = canPrepare && data.prepare && wait == 0
+    val p = if (preparing) Programs.prepared(plain) else plain
     val guide = JourneyGuides[p]
     val builtIn = Programs.all.any { it.id == p.id }
     val levels = p.stages.mapNotNull(Programs::focus).distinct().filter { it != Focus.AWAKE }.sorted()
@@ -175,6 +179,10 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String
     }
     p.rate?.let { Rating("$it Right now, 0 to 10", before, { v -> before = v }); Spacer(Modifier.height(14.dp)) }
     if (!p.sealedTarget && p.id != "walk") { StartDelay(wait) { wait = it }; Spacer(Modifier.height(14.dp)) }
+    if (canPrepare && wait == 0) {
+        Toggle("Prepare first", "The box, the hum, your reason and a count to 10. ${((Programs.prepared(plain).seconds - plain.seconds) / 60f).roundToInt()} minutes longer.", data.prepare) { v -> Store.update { it.copy(prepare = v) } }
+        Spacer(Modifier.height(10.dp))
+    }
     if (builtIn) {
         SoundChoice(data.sound) { n -> Store.update { it.copy(sound = n) }; sample?.synth?.edit(Programs.sample(p, n).stages[0]) }
         if (Session.running.collectAsState().value == null)
@@ -187,7 +195,7 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String
     if (!headphones && !data.mono) Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember)
     val missing = p.pattern && ask.isBlank()
     if (missing) Text("Fill in your line above first.", Modifier.padding(bottom = 12.dp), color = Ember)
-    Primary(if (headphones || data.mono) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { hush(); start(ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
+    Primary(if (headphones || data.mono) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { hush(); start(p, ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
 
     if (p.brief.isNotEmpty()) { heading("Good to know"); Text(p.brief) }
     if (guide != null) { heading("What it can be like"); Text(guide.like) }
@@ -219,9 +227,9 @@ fun Prepare(p: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (String
             Text("${it.label}: ${it.meaning.lowercase()}", Modifier.padding(top = 8.dp), color = Ember)
             Text(it.signs, style = Small, color = Dim)
         }
-        Text("The sound and the voice take you through them in order. Nothing to do first, and no test to pass.", Modifier.padding(top = 10.dp), style = Small, color = Dim)
+        Text("The sound and the voice take you through them in order. There is no test to pass.", Modifier.padding(top = 10.dp), style = Small, color = Dim)
     }
-    val terms = JourneyGuides.terms(p); val fromBridge = p.id == "rainbow" || p.id == "bridgeday"
+    val terms = JourneyGuides.terms(p) + if (preparing) Terms.ready else emptyList(); val fromBridge = p.id == "rainbow" || p.id == "bridgeday"
     if (terms.isNotEmpty() || fromBridge) {
         heading("What it uses")
         if (fromBridge) Link("Rainbow Bridge", "What it is, how long it takes and what it is for", bridge)

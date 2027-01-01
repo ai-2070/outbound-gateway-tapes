@@ -4,12 +4,28 @@ package app.outbound
 object Notes {
     private val shared = mapOf(
         "Drop in" to "You lie still while the body gets heavy and you stay awake. Nothing else to do yet.",
+        "Prepare" to "Worries go into an imagined box. A few breaths with a long hum quiet the mind. Then you tell yourself what you are here for.",
+        "Count to 10" to "The body goes to sleep from the feet up while you count. You only have to stay awake.",
         "Widen" to "You imagine your awareness spreading past your skin, then past the room. If you cannot feel it, pretending is enough.",
         "Return" to "The sound brightens to wake you up. Move slowly, then write down or say what you got.",
     )
     private val own = mapOf(
         "first/Settle" to "Lie or sit still and listen. The slow pulse is the difference between your two ears.",
         "first/Receive" to "Ask one small question in your head, then say the first thing that comes, whatever it is.",
+
+        "ten/Arrive" to "Get comfortable and hear what is going to happen.",
+        "ten/The box" to "Imagine a box, put in whatever would distract you, and close the lid. The worries are not gone, only out of the way for now.",
+        "ten/The hum" to "Breathe in slowly, then out with a long hum that you can feel in your chest. It gives the mind one thing to do. You can hum very softly.",
+        "ten/Your reason" to "A short statement of why you are going in. It sets the direction, and your own words are best.",
+        "ten/Let the body sleep" to "You go through the body from the feet to the face, notice each part, and leave it behind. This is the heart of Focus 10.",
+        "ten/Stay there" to "A few minutes to get to know it. Heavy, numb, floating or just quiet are all common.",
+        "ten/Your way back in" to "You tie the feeling to the number ten and one slow breath, so that you can find it faster next time.",
+
+        "twelve/Feel the edge" to "You look for the border between you and the room, and let it blur.",
+        "twelve/Count to 12" to "You imagine growing past your skin, then past the walls. Pretending is a fine way to begin.",
+        "twelve/Into the dark" to "You look into the dark behind your eyelids as if it were a space. Anything that shows up is fine, and so is nothing.",
+        "twelve/One question" to "A first try at asking. You say whatever comes first and judge it later.",
+        "twelve/Your way back in" to "You go from ten to twelve and back, so that you know the way by yourself.",
 
         "signal/Widen" to "Your awareness spreads past the body. Then you ask your question once, silently, and let it go.",
         "signal/Receive: image" to "Notice the first picture that comes, however odd, and say it. A faint idea of a picture counts.",
@@ -93,7 +109,7 @@ object Notes {
     fun of(p: Program, s: Stage): String? = own["${p.id}/${s.title}"] ?: if (Programs.all.any { it.id == p.id }) shared[s.title] else null
 
     val basics = listOf(
-        "Do I need the tapes first?" to "No. Every journey starts from wide awake and takes you up step by step. If you have the tapes, Wave I is a good, slower introduction to the same levels, and you can mix the two.",
+        "Do I need the tapes first?" to "No. Learn Focus 10 and Learn Focus 12 teach you what the first tapes teach, in this app's own words, and every journey starts from wide awake. If you have the tapes, Wave I is a good, longer introduction to the same levels, and you can mix the two.",
         "Before you start" to "Choose a time when you will not be disturbed and are not already sleepy. Use headphones with left on the left ear, quiet enough that the voice is easy to hear. Lie on your back or sit back in a chair. Sit up if you tend to fall asleep.",
         "During" to "Follow the voice loosely. When it asks for something, take the first thing that comes, even if it seems made up. To say it, tap Speak what you receive, or use Go dark and tap anywhere on the black screen. Tap again when you are done.",
         "Is it real, or am I imagining it?" to "At the time you usually cannot tell, and you do not have to. Say it now and judge it later. The Tests tab is there to check whether what you get is more than chance.",
@@ -101,7 +117,7 @@ object Notes {
         "If you fall asleep" to "Also common, and harmless. Sit up next time, or go earlier in the day.",
         "If it feels strange" to "Heaviness, tingling, twitches and a feeling of floating are often reported. To stop, open your eyes and move your fingers, or tap End. If it frightens you, stop. Nothing is lost by leaving early.",
         "Afterwards" to "Write down what you got straight away, because it fades like a dream. Then get up, move and have some water before you drive or do anything that needs care.",
-        "Where to begin" to "First look, which takes five minutes. Then Ask and receive, with a small question you can check later. Repeat that two or three times, then go down the list in order.",
+        "Where to begin" to "First look, which takes five minutes. Then Learn Focus 10 on a few different days, and Learn Focus 12. After that Ask and receive, with a small question you can check later. Then go down the list.",
         "What is known, and what is not" to "People do report strong experiences with sounds like these. Studies of whether the beat itself causes them are mixed, and nothing shows that sound or imagery cures illness, reverses ageing or gives knowledge you could not have. That is why this app has a Tests tab.",
     )
 

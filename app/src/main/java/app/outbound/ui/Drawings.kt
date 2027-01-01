@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -182,6 +183,21 @@ fun Drawing(figure: Figure) {
                 drawCircle(Night, r, c); drawCircle(gold.copy(alpha = .10f + .20f * pulse(t)), r, c); drawCircle(Color(0xFF6FA8FF), r, c, style = Stroke(1.5.dp.toPx()))
                 translate(0f, -h * .105f) { body(.5f) }
                 repeat(9) { dot(Offset(x, h * ((t + it / 9f) % 1f)), gold) }
+            }
+            Figure.BOX -> Panel("Put it in. Close the lid. Leave it there.", 170) {
+                val h = size.height; val w = h * .31f; val l = center.x - w; val top = h * .68f; val shut = ((t - .6f) / .2f).coerceIn(0f, 1f)
+                repeat(4) { i ->
+                    val f = ((t - i * .1f) / .28f).coerceIn(0f, 1f); val x = l + w * (.4f + .4f * i)
+                    if (f > 0 && f < 1) drawCircle(Ember.copy(alpha = if (f > .8f) (1 - f) / .2f else 1f), h * .045f, Offset(x + (center.x - x) * f, h * (.05f + .78f * f)))
+                }
+                drawRect(Night, Offset(l, top), Size(w * 2, h * .3f)); drawRect(Bone, Offset(l, top), Size(w * 2, h * .3f), style = Stroke(1.5.dp.toPx()))
+                rotate(-75f * (1 - shut), Offset(l, top)) { drawRect(Night, Offset(l - h * .02f, top - h * .08f), Size(w * 2 + h * .04f, h * .08f)); drawRect(Bone, Offset(l - h * .02f, top - h * .08f), Size(w * 2 + h * .04f, h * .08f), style = Stroke(1.5.dp.toPx())) }
+            }
+            Figure.SLEEP -> Panel("One part at a time, from the feet up. You stay awake.") {
+                val line = size.height * (1 - .88f * (t * 1.3f).coerceAtMost(1f))
+                body()
+                clipRect(top = line) { drawRect(Night); body(color = Line) }
+                glow(at(.96f, 0f, .085f), .05f + .02f * pulse(t))
             }
             Figure.FOLLOW -> Panel("Something pulls. Go there, then stop and look.", 140) {
                 fun way(f: Float) = Offset(size.width * (.06f + .82f * f), size.height * (.5f + .3f * sin(f * 7f)))
