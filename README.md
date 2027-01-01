@@ -134,9 +134,9 @@ There is also the story of Gateway, and why the US Army and the CIA took an inte
 The Gateway Experience is Robert Monroe's original course: 50 exercises in eight parts, called Waves. Outbound has a page for every one, with its Focus level, what it is for, what you do and what to know first. You can read them all without owning the tapes.
 
 <p align="center">
-  <img src="docs/screens/tapes.png" width="270" alt="List of the Gateway Experience tapes by Wave, with the Focus level of each">
-  &nbsp;&nbsp;
-  <img src="docs/screens/tape.png" width="270" alt="Page for the Introduction to Focus 10 tape: what it is for, what you do and what to know">
+  <img src="docs/screens/tapes.png" width="31%" alt="Gateway tapes player for Android: the tape to continue, how many of the 50 are heard, and the list by Wave with Focus levels">
+  <img src="docs/screens/tape.png" width="31%" alt="Advanced Focus 10 tape page with a button to continue from where you stopped">
+  <img src="docs/screens/tape-playing.png" width="31%" alt="A Gateway tape playing, with a slider to move through it and a button to record what you receive">
 </p>
 
 **Have the tapes?** Put them in a folder on your phone and choose it. Each recording is matched to its page by name. Then you get:
