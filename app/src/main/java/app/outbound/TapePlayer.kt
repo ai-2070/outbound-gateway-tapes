@@ -9,7 +9,7 @@ import android.os.SystemClock
 import android.util.Log
 
 /** Plays one recording after an optional silent delay. Lives on the main thread. The service holds the wake lock. */
-class TapePlayer(context: Context, uri: Uri, delaySeconds: Int, private val tick: (TapePlayer) -> Unit, private val done: (failed: Boolean) -> Unit) {
+class TapePlayer(context: Context, uri: Uri, delaySeconds: Int, from: Int, private val tick: (TapePlayer) -> Unit, private val done: (failed: Boolean) -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     private val media = MediaPlayer()
     private var delayMs = delaySeconds * 1000L
@@ -40,7 +40,7 @@ class TapePlayer(context: Context, uri: Uri, delaySeconds: Int, private val tick
 
     init {
         media.setAudioAttributes(Player.ATTRIBUTES)
-        media.setOnPreparedListener { ready = true; balance(); last = SystemClock.elapsedRealtime(); if (delayMs <= 0 && !paused) media.start(); loop.run() }
+        media.setOnPreparedListener { ready = true; balance(); if (from > 0) media.seekTo(from * 1000L, MediaPlayer.SEEK_CLOSEST); last = SystemClock.elapsedRealtime(); if (delayMs <= 0 && !paused) media.start(); loop.run() }
         media.setOnCompletionListener { end(false) }
         media.setOnErrorListener { _, what, extra -> Log.e("TapePlayer", "error $what $extra"); end(true); true }
         try { media.setDataSource(context, uri); media.prepareAsync() }
@@ -50,7 +50,8 @@ class TapePlayer(context: Context, uri: Uri, delaySeconds: Int, private val tick
     private fun balance() { val (l, r) = earGains(Store.data.value.balance); media.setVolume(l, r) }
 
     fun startNow() { if (ready && delayMs > 0) { delayMs = 0; if (!paused) media.start() } }
-    fun jump(seconds: Int) { if (ready && !over && delayMs <= 0) media.seekTo((media.currentPosition + seconds * 1000).coerceIn(0, maxOf(0, media.duration - 1000))) }
+    fun jump(seconds: Int) = seek(position + seconds)
+    fun seek(to: Int) { if (ready && !over && delayMs <= 0) media.seekTo((to * 1000L).coerceIn(0, maxOf(0L, media.duration - 1000L)), MediaPlayer.SEEK_CLOSEST) }
     fun stop() = end(false)
 
     private fun end(failed: Boolean) {

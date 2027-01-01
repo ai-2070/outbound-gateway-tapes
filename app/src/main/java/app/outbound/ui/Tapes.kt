@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +62,9 @@ fun TapesTab(data: Data, shelf: Shelf?, get: () -> Unit, read: (String) -> Unit,
                     Quiet("Look again", enabled = shelf != null) { Shelves.state.value = null; scope.launch { Shelves.scan(context, data.tapesFolder) } }
                     Quiet("Change folder", color = Dim) { pick.launch(null) }
                 }
+                val have = shelf?.tapes?.keys.orEmpty()
+                val half = Marks.unfinished(data.marks, have)
+                (half ?: Marks.next(data.marks, have))?.let { t -> UpNext(t, data.marks[t.id]?.takeIf { half != null }, Marks.heard(data.marks)) { open(t.id) } }
                 if (shelf != null && shelf.tapes.size < Tapes.all.size) Outlined("Get or add the missing ones", Modifier.fillMaxWidth().padding(top = 6.dp), get)
             }
         }
@@ -75,7 +79,10 @@ fun TapesTab(data: Data, shelf: Shelf?, get: () -> Unit, read: (String) -> Unit,
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             t.level?.let { Text(it, style = Small, color = Ember) }
+                            val m = data.marks[t.id]
                             if (!have && shelf != null) Text("missing", style = Small, color = Dim)
+                            else if (m?.resume != null) Text("at ${clock(m.at)}", style = Small, color = Bone)
+                            else if (m != null && m.times > 0) Text(if (m.times == 1) "heard" else "heard ${m.times}×", style = Small, color = Bone)
                         }
                     }
                     HorizontalDivider(color = Line)
@@ -98,6 +105,20 @@ fun TapesTab(data: Data, shelf: Shelf?, get: () -> Unit, read: (String) -> Unit,
         }
     }
 }
+
+/** The tape to go on with: the one left half way, or the next in the course. */
+@Composable
+private fun UpNext(t: Tape, left: Mark?, heard: Int, open: () -> Unit) =
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 12.dp).clip(RoundedCornerShape(16.dp)).background(Raised).clickable(onClick = open).padding(18.dp)) {
+        Text(if (left != null) "Continue" else if (heard == 0) "Start here" else "Next", style = Small, color = Ember)
+        Text(t.title, Modifier.padding(top = 2.dp), style = Title)
+        Text(listOfNotNull("Wave ${Tapes.roman[t.wave - 1]}, no. ${t.number}", t.level).joinToString(", "), style = Small, color = Dim)
+        if (left != null) Text("You stopped at ${clock(left.at)} of ${clock(left.length)}.", Modifier.padding(top = 8.dp), style = Small)
+        if (heard > 0) {
+            LinearProgressIndicator({ heard / Tapes.all.size.toFloat() }, Modifier.fillMaxWidth().padding(top = 14.dp).height(3.dp), color = Ember, trackColor = Line, drawStopIndicator = {})
+            Text("$heard of ${Tapes.all.size} heard to the end", Modifier.padding(top = 6.dp), style = Small, color = Dim)
+        }
+    }
 
 private const val SHOP = "https://hemi-sync.com/product-category/by-genre/gateway-experience/"
 private const val INSTITUTE = "https://www.monroeinstitute.org/"
@@ -156,7 +177,7 @@ private fun Folder() = Column(Modifier.fillMaxWidth().padding(top = 20.dp).borde
 
 /** [key] is a tape id, or the uri of a recording that is not in the list. */
 @Composable
-fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -> Unit, get: () -> Unit, term: (String) -> Unit, play: (Program, String, Int) -> Unit) {
+fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -> Unit, get: () -> Unit, term: (String) -> Unit, play: (Program, String, Int, Int) -> Unit) {
     val tape = Tapes[key]
     val recording = if (tape != null) shelf?.tapes?.get(tape.id) else shelf?.others?.find { it.uri == key }
     val context = LocalContext.current
@@ -176,8 +197,16 @@ fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -
             StartDelay(wait) { wait = it }
             Spacer(Modifier.height(16.dp))
             if (!headphones) Text("Connect headphones, or the tones cannot do their work.", Modifier.padding(bottom = 12.dp), color = Ember)
-            Primary(if (headphones) "Play" else "Play without headphones", Modifier.fillMaxWidth()) {
-                play(Program("tape", title, stages = listOf(Stage(title, 0, emptyList())), tape = recording.uri), purpose, wait)
+            val data by Store.data.collectAsState()
+            val mark = data.marks[key]; val resume = mark?.resume
+            fun begin(from: Int) = play(Program(key, title, stages = listOf(Stage(title, 0, emptyList())), tape = recording.uri), purpose, wait, from)
+            val how = if (headphones) "" else " without headphones"
+            Primary(if (resume != null) "Continue from ${clock(resume)}$how" else "Play$how", Modifier.fillMaxWidth()) { begin(resume ?: 0) }
+            if (resume != null) Outlined("Play from the start", Modifier.fillMaxWidth().padding(top = 10.dp)) { begin(0) }
+            val times = mark?.times ?: 0
+            if (times > 0) Text("Heard to the end ${if (times == 1) "once" else "$times times"}.", Modifier.padding(top = 12.dp), style = Small)
+            if (tape != null) Quiet(if (times > 0) "Mark as not heard" else "I have heard this one before", Modifier.offset(x = (-12).dp), color = Dim) {
+                Store.mark(key) { m -> (m ?: Mark()).let { if (times > 0) it.copy(times = 0) else it.copy(at = 0, times = 1, last = System.currentTimeMillis()) } }
             }
             Text(recording.name, Modifier.padding(top = 8.dp), style = Small, color = Dim)
         } else if (shelf != null || Store.data.value.tapesFolder == null) {

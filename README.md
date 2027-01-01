@@ -2,11 +2,11 @@
 
 <img src="docs/screens/banner.png" width="100%" alt="Outbound, a free binaural beats app for Android with guided journeys, a tone generator for each ear and a private journal">
 
-# Outbound: binaural beats and guided journeys for Android
+# Outbound: Gateway tapes player and binaural beats for Android
 
 **Put on headphones, go somewhere, and bring something back.**
 
-A free Android app for exploring altered states with sound, inspired by Robert Monroe's Gateway Experience. Each ear hears its own tone, a voice guides you, and you say what arrives: words, images, a sudden knowing.
+A free Android app for the Gateway tapes by Robert Monroe, also known as the Gateway Experience, the Gateway Process or the Gateway Project. Play your own copies with every exercise explained, take 17 guided journeys, or build your own tones for each ear.
 
 ### [Download for Android](https://github.com/ai-2070/outbound/releases/latest)
 
@@ -20,8 +20,8 @@ Free · No ads · No account · Works offline · Open source
 
 Most binaural beats apps play one tone to help you sleep or focus. Outbound is for people who want to *do* something in that state: ask a question, practise intuition, explore the edge of the body, and check afterwards whether any of it holds up.
 
+- **A player made for the Gateway tapes**, with all 50 exercises from Wave I to VIII explained, your place kept, and what comes next
 - **17 guided journeys** with a recorded voice, from a five-minute first look to Focus 21
-- **All 50 Gateway tapes explained**, from Wave I to VIII, and a player for your own copies
 - **A Lab** where you set the tone for each ear, chain stages on a timer, and share what you make
 - **A private journal** for sessions, dreams, synchronicities and predictions
 - **Honest checks** that can prove you wrong, which is what makes a hit interesting
@@ -139,7 +139,14 @@ The Gateway Experience is Robert Monroe's original course: 50 exercises in eight
   <img src="docs/screens/tape.png" width="270" alt="Page for the Introduction to Focus 10 tape: what it is for, what you do and what to know">
 </p>
 
-**Have the tapes?** Put them in a folder on your phone and choose it. Each recording is matched to its page by name, and plays with your own manual page, voice recording and journal.
+**Have the tapes?** Put them in a folder on your phone and choose it. Each recording is matched to its page by name. Then you get:
+
+- **Your place, kept.** Stop any time and continue where you left off, or drag to any spot
+- **The course in order.** See what you have heard, how often, and which tape comes next
+- **Everything on one page.** The explanation, the drawings and the page from your own manual
+- **Your own voice.** Say what you receive while the tape plays, and it is saved with the moment you said it
+- **Made for the dark.** A black screen, lock screen and headphone controls, and a start delay for use during sleep
+- **Your files as they are.** MP3, FLAC, M4A, WAV, OGG, OPUS or AAC, never copied or changed
 
 **Don't have them?** The recordings are **not included**. They are sold in the [official shop](https://hemi-sync.com/product-category/by-genre/gateway-experience/), and buying them supports the people who carry on the work.
 
@@ -282,6 +289,21 @@ People do report strong experiences with sounds like these. Studies of whether t
 <details><summary><b>What is Focus 10?</b></summary><br>
 
 Robert Monroe's name for the state where the body is asleep and the mind is awake. Focus 12 is a wider awareness beyond the body, Focus 15 is called "no time", and Focus 21 is the edge of the physical. They are labels for experiences, not something measured in the brain.
+</details>
+
+<details><summary><b>What is the Gateway Project?</b></summary><br>
+
+A popular name for the Gateway Experience, a course of recordings that Robert Monroe and his institute made to guide people into unusual states of mind. Many people know it from a 1983 US Army report about it, the "Analysis and Assessment of Gateway Process", which the CIA released in 2003. The app tells the story, and what the report does and does not show.
+</details>
+
+<details><summary><b>How do I play the Gateway tapes on Android?</b></summary><br>
+
+Copy your recordings into a folder on your phone, open the Tapes tab and choose that folder. Outbound finds each exercise by its name and puts it in order.
+</details>
+
+<details><summary><b>In what order should I listen to the Gateway tapes?</b></summary><br>
+
+From Wave I to Wave VIII, and in order inside each Wave, because later exercises use what earlier ones teach. Repeat one as often as you like before going on. The app shows which one is next.
 </details>
 
 <details><summary><b>Do I need the Gateway tapes?</b></summary><br>

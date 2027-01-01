@@ -63,10 +63,10 @@ private fun App() {
     var hidden by rememberSaveable { mutableStateOf(false) }
 
     val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    fun start(p: Program, intent: String, delay: Int, blind: Boolean, before: Int?, months: Int? = null) {
+    fun start(p: Program, intent: String, delay: Int, blind: Boolean, before: Int?, months: Int? = null, from: Int = 0) {
         if (Build.VERSION.SDK_INT >= 33) notify.launch(Manifest.permission.POST_NOTIFICATIONS)
         hidden = false; leave()
-        Session.start(context, p, intent, delay, blind, before, months)
+        Session.start(context, p, intent, delay, blind, before, months, from)
     }
     LaunchedEffect(ended) { ended?.let { leave(); route = "entry:$it"; Session.ended.value = null } }
 
@@ -111,7 +111,7 @@ private fun App() {
                     "story" -> StoryPage(back)
                     "settings" -> Settings(data, back) { follow("backup:") }
                     "backup" -> BackupPage(data, back)
-                    "tape" -> TapePage(id, shelf, back, { follow("manual:$it") }, { follow("get:") }, { follow("term:$it") }) { p, q, d -> start(p, q, d, false, null) }
+                    "tape" -> TapePage(id, shelf, back, { follow("manual:$it") }, { follow("get:") }, { follow("term:$it") }) { p, q, d, from -> start(p, q, d, false, null, from = from) }
                     "get" -> GetTapes(back, { follow("terms:") }, { follow("story:") }) { follow("prep:$it") }
                     "manual" -> ManualPage(id.toInt(), shelf, back)
                     "doc" -> shelf?.documents?.find { it.uri == id }?.let { DocumentPage(it.name, it.uri, true, back) }

@@ -122,13 +122,13 @@ fun SessionScreen(r: Running, live: Boolean, onHide: () -> Unit) {
                 }
                 val left = stage.seconds - r.stageSeconds
                 val open = r.program.holdLast && r.stage == r.program.stages.lastIndex
-                Text(if (r.paused) "Paused" else if (tape) "${clock(r.stageSeconds)} of ${clock(stage.seconds)}" else if (open) "${clock(r.stageSeconds)} in, holding" else "${clock(left.coerceAtLeast(0))} left, stage ${r.stage + 1} of ${r.program.stages.size}",
+                Text(if (r.paused) "Paused" else if (tape) "${clock((stage.seconds - r.stageSeconds).coerceAtLeast(0))} left" else if (open) "${clock(r.stageSeconds)} in, holding" else "${clock(left.coerceAtLeast(0))} left, stage ${r.stage + 1} of ${r.program.stages.size}",
                     style = Body.copy(fontFeatureSettings = "tnum"), color = Dim)
                 // The voice never reads what was typed, so it stays in view here.
                 val typed = if (tape) null else Narrator.note(context, stage)?.text ?: intent
                 if (!typed.isNullOrBlank()) Text(typed, Modifier.padding(top = 6.dp), textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
-            if (tape) Spacer(Modifier.height(22.dp))
+            if (tape) { if (r.delay == 0 && stage.seconds > 0) Seek(r.stageSeconds, stage.seconds); Spacer(Modifier.height(14.dp)) }
             else Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Ear("Left", "${hz(main.left)} Hz", Ember, Alignment.Start)
                 Ear("Beats", "${beats(stage.layers)} Hz", Dim, Alignment.CenterHorizontally)
@@ -148,6 +148,21 @@ fun SessionScreen(r: Running, live: Boolean, onHide: () -> Unit) {
                 else Quiet(if (r.delay > 0) "Start now" else "Next stage") { Session.skip() }
                 Quiet("End", color = Ember) { Session.stop() }
             }
+        }
+    }
+}
+
+/** Where the tape is. Drag to go somewhere else in it. */
+@Composable
+private fun Seek(at: Int, length: Int) {
+    var drag by remember { mutableStateOf<Float?>(null) }
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        Slider(drag ?: at.coerceIn(0, length).toFloat(), { drag = it }, Modifier.semantics { contentDescription = "Place in the tape"; stateDescription = clock((drag ?: at.toFloat()).roundToInt()) },
+            valueRange = 0f..length.toFloat(), onValueChangeFinished = { drag?.let { Session.seek(it.roundToInt()) }; drag = null },
+            colors = SliderDefaults.colors(thumbColor = Ember, activeTrackColor = Ember, inactiveTrackColor = Line))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            val small = Small.copy(fontFeatureSettings = "tnum")
+            Text(clock((drag ?: at.toFloat()).roundToInt()), style = small, color = if (drag != null) Ember else Dim); Text(clock(length), style = small, color = Dim)
         }
     }
 }

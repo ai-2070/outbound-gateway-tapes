@@ -5,6 +5,9 @@ import android.content.*
 import android.content.pm.ServiceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.*
 import android.widget.Toast
@@ -31,11 +34,11 @@ object Session {
     /** Id of the session that just ended and still needs its debrief. */
     val ended = MutableStateFlow<String?>(null)
 
-    internal class Request(val program: Program, val entry: Entry, val delay: Int)
+    internal class Request(val program: Program, val entry: Entry, val delay: Int, val from: Int)
     internal var request: Request? = null
     internal var service: SessionService? = null
 
-    fun start(context: Context, program: Program, intent: String, delaySeconds: Int, blind: Boolean, before: Int?, months: Int? = null) {
+    fun start(context: Context, program: Program, intent: String, delaySeconds: Int, blind: Boolean, before: Int?, months: Int? = null, from: Int = 0) {
         if (state.value != null) return
         val time = System.currentTimeMillis() + delaySeconds * 1000L
         val entry = Entry(
@@ -47,7 +50,7 @@ object Session {
             trial = if (program.sealedTarget) Pictures.newTrial() else null,
         )
         Store.add(entry)
-        request = Request(program, entry, delaySeconds)
+        request = Request(program, entry, delaySeconds, from)
         state.value = Running(entry.id, program, delay = delaySeconds)
         context.startForegroundService(Intent(context, SessionService::class.java))
     }
@@ -55,7 +58,9 @@ object Session {
     fun togglePause() { service?.togglePause() }
     fun skip() { service?.skip() }
     /** Tapes only. */
-    fun jump(seconds: Int) { service?.tape?.jump(seconds) }
+    fun jump(seconds: Int) { service?.move { it.jump(seconds) } }
+    /** Tapes only. */
+    fun seek(to: Int) { service?.move { it.seek(to) } }
     fun stop() { service?.finish() }
     fun voiceLevel() { service?.guide?.level() }
     fun tryVoice() { service?.guide?.sample() }
@@ -68,6 +73,10 @@ class SessionService : Service() {
     internal val synth get() = player?.synth
     internal var tape: TapePlayer? = null
     internal var guide: Narrator? = null
+    /** Tapes only: the lock screen player, and the buttons on headphones. */
+    private var media: MediaSession? = null
+    private var shown: Any? = null
+    private var saved = 0
     private var wake: PowerManager.WakeLock? = null
     private var cueStage = -1
     private var cueNext = 0
@@ -108,11 +117,16 @@ class SessionService : Service() {
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "outbound:session").apply { acquire(24 * 3600_000L) }
         audio.requestAudioFocus(focus)
         if (req.program.tape != null) {
-            tape = TapePlayer(this, Uri.parse(req.program.tape), req.delay, { p ->
+            media = controls(req.program.title)
+            saved = req.from
+            tape = TapePlayer(this, Uri.parse(req.program.tape), req.delay, req.from, { p ->
                 Session.state.update { r ->
                     r?.copy(program = r.program.copy(stages = listOf(r.program.stages[0].copy(seconds = p.length))),
                         stageSeconds = p.position, delay = p.delay, paused = p.paused, elapsed = p.heard)
                 }
+                // So the place is not lost if the phone dies.
+                if (kotlin.math.abs(p.position - saved) >= 60) keep(p)
+                publish(p)
             }) { failed ->
                 if (failed) Toast.makeText(this, "This recording could not be played.", Toast.LENGTH_LONG).show()
                 ended(req.entry.id)
@@ -149,10 +163,48 @@ class SessionService : Service() {
     private fun setPaused(value: Boolean) {
         val t = tape; val s = synth
         if ((t?.paused ?: s?.paused ?: return) == value) return
-        if (t != null) t.paused = value else s?.paused = value
+        if (t != null) { t.paused = value; if (value) keep(t) } else s?.paused = value
         guide?.pause(value)
         if (!value) audio.requestAudioFocus(focus)
         Session.state.update { it?.copy(paused = value) }
+        t?.let(::publish)
+        getSystemService(NotificationManager::class.java).notify(1, notification())
+    }
+
+    fun move(change: (TapePlayer) -> Unit) { tape?.let { change(it); shown = null; publish(it) } }
+
+    private fun keep(p: TapePlayer) {
+        val key = Session.state.value?.program?.id ?: return
+        if (p.heard < 60 || p.length <= 0) return
+        saved = p.position
+        Store.mark(key) { (it ?: Mark()).copy(at = saved, length = p.length, last = System.currentTimeMillis()) }
+    }
+
+    private fun controls(title: String) = MediaSession(this, "outbound").apply {
+        setCallback(object : MediaSession.Callback() {
+            override fun onPlay() = setPaused(false)
+            override fun onPause() = setPaused(true)
+            override fun onStop() = finish()
+            override fun onSeekTo(pos: Long) = move { it.seek((pos / 1000).toInt()) }
+            override fun onRewind() = move { it.jump(-30) }
+            override fun onFastForward() = move { it.jump(30) }
+        })
+        setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title).build())
+        isActive = true
+    }
+
+    /** Tells the lock screen where the tape is. It counts on by itself, so this is only needed when something changes. */
+    private fun publish(p: TapePlayer) {
+        val m = media ?: return
+        val now = listOf(p.paused, p.length, p.delay > 0)
+        if (now == shown) return
+        shown = now
+        m.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, Session.state.value?.program?.title)
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, p.length * 1000L).build())
+        val still = p.paused || p.delay > 0
+        m.setPlaybackState(PlaybackState.Builder()
+            .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_REWIND or PlaybackState.ACTION_FAST_FORWARD or PlaybackState.ACTION_STOP)
+            .setState(if (still) PlaybackState.STATE_PAUSED else PlaybackState.STATE_PLAYING, p.position * 1000L, if (still) 0f else 1f).build())
         getSystemService(NotificationManager::class.java).notify(1, notification())
     }
 
@@ -161,6 +213,7 @@ class SessionService : Service() {
     private fun ended(id: String) {
         val r = Session.state.value
         val heard = if (r == null || r.delay > 0) 0 else r.elapsed
+        if (r?.program?.tape != null && heard >= 60) Store.mark(r.program.id) { Marks.stopped(it, r.stageSeconds, r.program.stages[0].seconds, System.currentTimeMillis()) }
         val entry = Store.entry(id)
         if (entry != null) {
             // Something stopped within the first minute with nothing said was a false start, not a session.
@@ -174,7 +227,7 @@ class SessionService : Service() {
 
     override fun onDestroy() {
         if (player != null || tape != null) {
-            player?.kill(); tape?.release()
+            player?.kill(); tape?.release(); media?.release()
             unregisterReceiver(unplugged)
             audio.abandonAudioFocusRequest(focus)
         }
@@ -195,10 +248,13 @@ class SessionService : Service() {
             .setContentTitle(r?.program?.title ?: "Outbound")
             .setContentText(if (r?.paused == true) "Paused" else "Session running")
             .setContentIntent(open).setOngoing(true)
-            .addAction(Notification.Action.Builder(null, if (r?.paused == true) "Resume" else "Pause", action(PAUSE)).build())
-            .addAction(Notification.Action.Builder(null, "End", action(STOP)).build())
+            .addAction(Notification.Action.Builder(icon(if (r?.paused == true) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause), if (r?.paused == true) "Resume" else "Pause", action(PAUSE)).build())
+            .addAction(Notification.Action.Builder(icon(android.R.drawable.ic_menu_close_clear_cancel), "End", action(STOP)).build())
+            .apply { media?.let { setStyle(Notification.MediaStyle().setMediaSession(it.sessionToken).setShowActionsInCompactView(0, 1)) } }
             .build()
     }
+
+    private fun icon(id: Int) = android.graphics.drawable.Icon.createWithResource(this, id)
 
     private companion object { const val PAUSE = "pause"; const val STOP = "stop" }
 }

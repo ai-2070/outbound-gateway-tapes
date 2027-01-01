@@ -62,6 +62,8 @@ data class Data(
     val introSeen: Boolean = false,
     /** Folder the user chose for their own recordings and manuals. */
     val tapesFolder: String? = null,
+    /** How far the user is with each recording. See [Marks]. */
+    val marks: Map<String, Mark> = emptyMap(),
     /** Background for the built-in journeys. Lab journeys set their own, stage by stage. */
     val sound: Noise = Noise.WIND,
     /** Show what each stage asks for on a journey's start page. */
@@ -128,6 +130,8 @@ object Store {
         entry(id)?.captures?.forEach { File(captures, it.file).delete() }
         update { d -> d.copy(entries = d.entries.filterNot { it.id == id }) }
     }
+
+    fun mark(key: String, change: (Mark?) -> Mark) = update { it.copy(marks = it.marks + (key to change(it.marks[key]))) }
 
     fun save(p: Program) = update { d ->
         d.copy(programs = if (d.programs.any { it.id == p.id }) d.programs.map { if (it.id == p.id) p else it } else d.programs + p)
