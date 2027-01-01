@@ -27,8 +27,11 @@ import kotlin.math.*
 /** One small moving picture. Everything is drawn by code, so no one else's artwork is in the app. */
 @Composable
 fun Drawing(figure: Figure) {
-    val t by rememberInfiniteTransition("flow").animateFloat(0f, 1f, infiniteRepeatable(tween(if (figure == Figure.BRIDGE || figure == Figure.TRIANGLES) 27000 else 5000, easing = LinearEasing)), "flow")
-    Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val clock = rememberInfiniteTransition("flow").animateFloat(0f, 1f, infiniteRepeatable(tween(if (figure == Figure.BRIDGE || figure == Figure.TRIANGLES) 27000 else 5000, easing = LinearEasing)), "flow")
+    // Nothing is redrawn while the drawing is scrolled out of view.
+    val seen = remember { mutableStateOf(true) }
+    val t by remember(clock) { derivedStateOf { if (seen.value) clock.value else 0f } }
+    Row(Modifier.fillMaxWidth().padding(top = 20.dp).watch(seen), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         when (figure) {
             Figure.BREATH -> {
                 Panel("In: draw it up to the head") { body(); rise(t, Ember) }
@@ -37,7 +40,7 @@ fun Drawing(figure: Figure) {
             Figure.TEN -> Panel("The body sleeps. You stay awake.") {
                 body(color = Line)
                 val c = Offset(size.width / 2, size.height * (.02f + .085f * .96f)); val r = size.height * .072f
-                drawCircle(Ember.copy(alpha = .25f), r * (1.5f + .25f * sin(2 * PI * t).toFloat()), c); drawCircle(Ember, r * .55f, c)
+                drawCircle(Ember.copy(alpha = .25f), r * (1.15f + .2f * sin(2 * PI * t).toFloat()), c); drawCircle(Ember, r * .55f, c)
             }
             Figure.TWELVE -> Panel("Awareness spreads past the edges of the body.") {
                 repeat(4) { val f = (t + it / 4f) % 1f; drawCircle(Ember.copy(alpha = .8f * (1 - f)), size.height * (.12f + .5f * f), center, style = Stroke(1.5.dp.toPx())) }

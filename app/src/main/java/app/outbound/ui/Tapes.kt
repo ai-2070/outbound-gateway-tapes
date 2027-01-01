@@ -169,12 +169,17 @@ fun ManualPage(wave: Int, shelf: Shelf?, onBack: () -> Unit) =
 fun DocumentPage(title: String, uri: String?, whole: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
     val pages by produceState<Int?>(null, uri) { value = uri?.let { pageCount(context, it) } }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 32.dp)) {
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    val past by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    BackBar(title.takeIf { past }, onBack)
+    LazyColumn(Modifier.weight(1f), list, contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 32.dp)) {
         item {
-            Quiet("Back", color = Dim, onClick = onBack); Text(title, Modifier.padding(horizontal = 8.dp).padding(bottom = 14.dp), style = Display)
+            Text(title, Modifier.padding(horizontal = 8.dp).padding(top = 6.dp, bottom = 14.dp), style = Display)
             if (pages == 0) Text("This PDF could not be opened.", Modifier.padding(horizontal = 8.dp), color = Dim)
         }
         if (uri != null) items((pages ?: 0) * if (whole) 1 else 2) { ManualImage(uri, it, whole) }
+    }
     }
 }
 

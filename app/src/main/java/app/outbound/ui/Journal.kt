@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.util.Log
+import androidx.compose.animation.core.tween
 import app.outbound.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,7 +70,7 @@ fun Journal(data: Data, open: (String) -> Unit, backup: () -> Unit, symbols: () 
             } else Text("Sessions land here on their own. Add coincidences and dreams the moment they happen, then search for what repeats.", color = Dim)
         }
         items(shown, key = { it.id }) { e ->
-            Column(Modifier.fillMaxWidth().clickable { open(e.id) }.padding(top = 14.dp)) {
+            Column(Modifier.animateItem(tween(220), settle(), tween(120)).fillMaxWidth().clickable { open(e.id) }.padding(top = 14.dp)) {
                 Text(e.title.ifBlank { e.kind.label }, style = Title)
                 Text("${e.kind.label}, ${DateUtils.getRelativeTimeSpanString(e.time)}" + when (e.outcome) { Outcome.OPEN -> if (e.due != null) ", check on ${day(e.due)}" else ", waiting"; Outcome.HIT -> ", came true"; Outcome.MISS -> ", did not happen"; null -> "" }, style = Small, color = Dim)
                 val body = e.text.ifBlank { e.intent }

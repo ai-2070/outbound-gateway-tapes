@@ -1,5 +1,11 @@
 package app.outbound.ui
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.lerp
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -28,7 +34,7 @@ import app.outbound.*
 import kotlin.math.roundToInt
 
 @Composable
-fun SessionScreen(r: Running, onHide: () -> Unit) {
+fun SessionScreen(r: Running, live: Boolean, onHide: () -> Unit) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val view = LocalView.current
@@ -58,6 +64,8 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
     }
 
     DisposableEffect(Unit) { onDispose { recorder.stop() } }
+    // The screen stays a moment longer than the session, to fade out. The microphone does not.
+    LaunchedEffect(live) { if (!live) { recorder.stop(); recording = false } }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { recorder.stop(); recording = false }
     DisposableEffect(dark) {
         val window = (context as Activity).window
@@ -95,14 +103,23 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             Quiet("Hide", color = Dim, onClick = onHide); Spacer(Modifier.weight(1f)); Quiet("Go dark") { dark = true }
         }
-        Rings(main, Modifier.fillMaxWidth().weight(1f), moving = !r.paused && r.delay == 0)
+        // The rings glide to the next stage's tones, as the sound does.
+        val left by animateFloatAsState(main.left, tween(2400), label = "left"); val right by animateFloatAsState(main.right, tween(2400), label = "right")
+        Rings(main.copy(left = left, right = right), Modifier.fillMaxWidth().weight(1f), moving = !r.paused && r.delay == 0, opens = true)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (r.delay > 0) {
                 Text("Begins in ${clock(r.delay)}", style = Display.copy(fontFeatureSettings = "tnum"))
                 Text("Silent until then. You can turn the screen off.", color = Dim, textAlign = TextAlign.Center)
             } else {
-                Programs.focus(stage)?.let { Text("${it.label}: ${it.meaning.lowercase()}", color = Ember, textAlign = TextAlign.Center) }
-                Text(stage.title, style = Display, textAlign = TextAlign.Center)
+                if (!tape && r.program.stages.size > 1) Progress(r)
+                AnimatedContent(r.stage, transitionSpec = { (fadeIn(tween(600, 200)) + slideInVertically(settle(800)) { it / 4 }) togetherWith fadeOut(tween(250)) }, label = "stage") { n ->
+                    r.program.stages.getOrNull(n)?.let { s ->
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Programs.focus(s)?.let { Text("${it.label}: ${it.meaning.lowercase()}", color = Ember, textAlign = TextAlign.Center) }
+                            Text(s.title, style = Display, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
                 val left = stage.seconds - r.stageSeconds
                 val open = r.program.holdLast && r.stage == r.program.stages.lastIndex
                 Text(if (r.paused) "Paused" else if (tape) "${clock(r.stageSeconds)} of ${clock(stage.seconds)}" else if (open) "${clock(r.stageSeconds)} in, holding" else "${clock(left.coerceAtLeast(0))} left, stage ${r.stage + 1} of ${r.program.stages.size}",
@@ -119,8 +136,10 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
             }
             if (!tape) { Mix(Narrator.speaks(context, r.program)); Spacer(Modifier.height(10.dp)) }
             problem?.let { Text(it, style = Small, color = Ember, textAlign = TextAlign.Center) }
-            Button({ speak() }, Modifier.fillMaxWidth().height(76.dp), shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (recording) Ember else Raised, contentColor = if (recording) Night else Bone)) {
+            val hot by animateFloatAsState(if (recording) 1f else 0f, tween(220), label = "recording")
+            val press = remember { MutableInteractionSource() }
+            Button({ speak() }, Modifier.give(press).fillMaxWidth().height(76.dp), interactionSource = press, shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = lerp(Raised, Ember, hot), contentColor = lerp(Bone, Night, hot))) {
                 Text(if (recording) "Listening. Tap to stop" else "Speak what you receive", style = Title)
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -128,6 +147,21 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
                 if (tape && r.delay == 0) { Quiet("−30 s") { Session.jump(-30) }; Quiet("+30 s") { Session.jump(30) } }
                 else Quiet(if (r.delay > 0) "Start now" else "Next stage") { Session.skip() }
                 Quiet("End", color = Ember) { Session.stop() }
+            }
+        }
+    }
+}
+
+/** One line for each stage, as long as the stage is. */
+@Composable
+private fun Progress(r: Running) {
+    val done by animateFloatAsState(r.stageSeconds / r.program.stages[r.stage].seconds.coerceAtLeast(1).toFloat(), tween(1000, easing = LinearEasing), label = "stage time")
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        r.program.stages.forEachIndexed { i, s ->
+            Canvas(Modifier.weight(s.seconds.coerceAtLeast(30).toFloat()).height(3.dp)) {
+                val round = CornerRadius(size.height); drawRoundRect(Line, cornerRadius = round)
+                val f = if (i < r.stage) 1f else if (i == r.stage) done.coerceIn(0f, 1f) else 0f
+                if (f > 0) drawRoundRect(if (i == r.stage) Ember else Dim, size = Size(size.width * f, size.height), cornerRadius = round)
             }
         }
     }

@@ -8,6 +8,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.*
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -60,19 +62,28 @@ private fun App() {
     }
     LaunchedEffect(ended) { ended?.let { leave(); route = "entry:$it"; Session.ended.value = null } }
 
-    if (!data.introSeen) return Intro { route = it }
-    running?.let { if (!hidden) return SessionScreen(it) { hidden = true } }
-
     fun quick() { val e = Entry(kind = Kind.SESSION, title = "Quick trial", trial = Pictures.newTrial()); Store.add(e); follow("entry:${e.id}") }
     fun program(id: String) = data.programs.find { it.id == id } ?: Programs.all.find { it.id == id }
     val back = { route?.let(pages::removeState); route = trail.lastOrNull(); trail = trail.dropLast(1) }
-    BackHandler(route != null, back)
 
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            val id = route?.substringAfter(':').orEmpty()
-            pages.SaveableStateProvider(route ?: "tab$tab") {
-                when (route?.substringBefore(':')) {
+    // Kept while its screen fades out.
+    val last = remember { mutableStateOf(running) }
+    running?.let { last.value = it }
+    val layer = when { !data.introSeen -> INTRO; running != null && !hidden -> SESSION; else -> PAGES }
+    BackHandler(layer == PAGES && route != null, back)
+
+    AnimatedContent(layer, Modifier.fillMaxSize(), { if (targetState == SESSION) fadeIn(tween(700, 90)) togetherWith fadeOut(tween(110)) else fadeIn(tween(320, 60)) togetherWith fadeOut(tween(160)) }, label = "layer") { shown ->
+    when (shown) {
+    INTRO -> Intro { route = it }
+    SESSION -> (running ?: last.value)?.let { SessionScreen(it, running != null) { hidden = true } }
+    else -> Column(Modifier.fillMaxSize()) {
+        AnimatedContent(Place(route, tab, if (route == null) 0 else trail.size + 1), Modifier.weight(1f), {
+            val from = initialState; val to = targetState
+            if (to.depth == from.depth) swap() else slide(to.depth > from.depth)
+        }, contentKey = { it.key }, label = "page") { at ->
+            val id = at.route?.substringAfter(':').orEmpty()
+            pages.SaveableStateProvider(at.key) {
+                when (at.route?.substringBefore(':')) {
                     "prep" -> program(id)?.let { p ->
                         Prepare(p, back, if (p.sealedTarget) null else ({
                             val own = data.programs.any { it.id == p.id }
@@ -100,7 +111,7 @@ private fun App() {
                     "symbol" -> SymbolPage(id, data, back) { follow("entry:$it") }
                     "results" -> Results(data, back) { follow("prep:target") }
                     "entry" -> data.entries.find { it.id == id }?.let { EntryScreen(it, data, back) { s -> follow("symbol:$s") } }
-                    else -> when (tab) {
+                    else -> when (at.tab) {
                         0 -> Explore(data, { route = "basics:" }, { route = "settings:" }, { route = "bridge:" }) { route = "prep:$it" }
                         1 -> TapesTab(data, shelf, { route = "doc:$it" }) { route = "tape:$it" }
                         2 -> Lab(data) { route = "edit:$it" }
@@ -109,20 +120,24 @@ private fun App() {
                 }
             }
         }
-        running?.let { r ->
-            Row(Modifier.fillMaxWidth().background(Ember).clickable { hidden = false }.padding(horizontal = 22.dp, vertical = 14.dp)) {
-                Text(r.program.title, Modifier.weight(1f), color = Night); Text(if (r.delay > 0) "in ${clock(r.delay)}" else if (r.paused) "Paused" else r.program.stages[r.stage].title, color = Night)
-            }
-        }
-        if (route?.startsWith("edit") != true) {
-            HorizontalDivider(color = Line)
-            Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
-                tabs.forEachIndexed { i, name ->
-                    Box(Modifier.weight(1f).height(58.dp).clickable(role = Role.Tab) { leave(); tab = i }, contentAlignment = Alignment.Center) {
-                        Text(name, style = Small, color = if (tab == i) Ember else Dim)
-                    }
+        AnimatedVisibility(running != null, enter = expandVertically(settle()) + fadeIn(), exit = shrinkVertically(settle()) + fadeOut()) {
+            (running ?: last.value)?.let { r ->
+                Row(Modifier.fillMaxWidth().background(Ember).clickable { hidden = false }.padding(horizontal = 22.dp, vertical = 14.dp)) {
+                    Text(r.program.title, Modifier.weight(1f), color = Night); Text(if (r.delay > 0) "in ${clock(r.delay)}" else if (r.paused) "Paused" else r.program.stages[r.stage].title, color = Night)
                 }
             }
         }
+        AnimatedVisibility(route?.startsWith("edit") != true, enter = expandVertically(settle()), exit = shrinkVertically(settle())) {
+            TabBar(tabs, tab) { leave(); tab = it }
+        }
+    }
+    }
     }
 }
+
+private const val INTRO = 0
+private const val SESSION = 1
+private const val PAGES = 2
+
+/** Where the user is. [depth] tells whether a move goes deeper or back. */
+private data class Place(val route: String?, val tab: Int, val depth: Int) { val key get() = route ?: "tab$tab" }

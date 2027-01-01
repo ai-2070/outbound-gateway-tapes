@@ -1,5 +1,7 @@
 package app.outbound.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -16,8 +18,7 @@ fun TermsPage(onBack: () -> Unit, open: (String) -> Unit) = Page("Gateway terms 
     Terms.groups.forEach { (title, terms) ->
         Text(title, Modifier.padding(top = 30.dp, bottom = 2.dp), style = Title, color = Ember)
         terms.forEach { t ->
-            Column(Modifier.fillMaxWidth().clickable { open(t.id) }.padding(vertical = 13.dp)) { Text(t.name); Text(t.use, style = Small, color = Dim) }
-            HorizontalDivider(color = Line)
+            Link(t.name, t.use) { open(t.id) }
         }
     }
 }
@@ -72,8 +73,9 @@ fun BridgePage(onBack: () -> Unit, term: (String) -> Unit, journey: (String) -> 
 private fun Fold(list: List<Pair<String, String>>) = list.forEach { (title, text) ->
     var open by rememberSaveable(title) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(vertical = 13.dp)) {
-        Row { Text(title, Modifier.weight(1f)); Text(if (open) "\u2212" else "+", color = Ember) }
-        if (open) Text(text, Modifier.padding(top = 6.dp, end = 20.dp), color = Dim)
+        val turn by animateFloatAsState(if (open) 90f else 0f, settle(), label = "fold")
+        Row(verticalAlignment = Alignment.CenterVertically) { Text(title, Modifier.weight(1f)); Chevron(color = Ember, modifier = Modifier.padding(start = 14.dp).rotate(turn)) }
+        Unfold(open) { Text(text, Modifier.padding(top = 6.dp, end = 20.dp), color = Dim) }
     }
     HorizontalDivider(color = Line)
 }
@@ -99,6 +101,9 @@ fun HowTo(t: Term, shelf: Shelf?) {
 
 @Composable
 fun Link(title: String, detail: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 13.dp)) { Text(title); Text(detail, style = Small, color = Dim) }
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) { Text(title); Text(detail, style = Small, color = Dim) }
+        Chevron(modifier = Modifier.padding(start = 14.dp, end = 2.dp))
+    }
     HorizontalDivider(color = Line)
 }

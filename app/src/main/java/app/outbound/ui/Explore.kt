@@ -1,5 +1,9 @@
 package app.outbound.ui
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.media.AudioDeviceInfo
@@ -26,9 +30,10 @@ import kotlin.math.roundToInt
 fun Explore(data: Data, basics: () -> Unit, settings: () -> Unit, bridge: () -> Unit, open: (String) -> Unit) = Box(Modifier.fillMaxSize()) {
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-    Box(Modifier.fillMaxWidth().height(230.dp)) {
-        Rings(Layer(196f, 204f), Modifier.fillMaxSize())
-        Text("Where to?", Modifier.align(Alignment.BottomStart).padding(horizontal = 22.dp, vertical = 8.dp), style = Display)
+    Box(Modifier.fillMaxWidth().height(270.dp)) {
+        Rings(Layer(196f, 204f), Modifier.fillMaxSize(), opens = true)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(.45f to Color.Transparent, 1f to Night)))
+        Text("Where to?", Modifier.align(Alignment.BottomStart).padding(horizontal = 22.dp, vertical = 8.dp), style = Display.copy(fontSize = 46.sp, lineHeight = 50.sp))
     }
     Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 32.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -93,6 +98,8 @@ fun browse(context: android.content.Context, url: String) =
 @Composable
 fun ProgramRow(p: Program, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
     Row(Modifier.padding(vertical = 16.dp), verticalAlignment = Alignment.Top) {
+        LevelMark(Programs.deepest(p), Modifier.padding(top = 2.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
             Text(p.title, style = Title)
             Text(p.summary.ifEmpty { "${p.stages.size} " + if (p.stages.size == 1) "stage" else "stages" }, color = Dim, style = Small)
@@ -141,7 +148,7 @@ fun StartDelay(wait: Int, set: (Int) -> Unit) = Column {
     Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         delays.forEach { (name, s) -> Choice(name, wait == s) { set(s) } }
     }
-    if (wait > 0) Text("Silent until then. Plug the phone in and leave the app running.", Modifier.padding(top = 8.dp), style = Small, color = Dim)
+    Unfold(wait > 0) { Text("Silent until then. Plug the phone in and leave the app running.", Modifier.padding(top = 8.dp), style = Small, color = Dim) }
 }
 
 @Composable
@@ -192,12 +199,12 @@ fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (St
             Quiet(if (sample == null) "Listen" else "Stop listening", Modifier.offset(x = (-12).dp), color = Ember) {
                 if (sample == null) sample = Player(Synth(Player.RATE, Programs.sample(p, data.sound))) else hush()
             }
-        if (sample != null) Mix(voice = false)
+        Unfold(sample != null) { Mix(voice = false) }
     }
     Spacer(Modifier.height(10.dp))
-    if (!headphones && !data.mono) Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember)
+    Unfold(!headphones && !data.mono) { Text("Connect headphones. Without them both ears hear both tones and there is no beat.", Modifier.padding(bottom = 12.dp), color = Ember) }
     val missing = p.pattern && ask.isBlank()
-    if (missing) Text("Fill in your line above first.", Modifier.padding(bottom = 12.dp), color = Ember)
+    Unfold(missing) { Text("Fill in your line above first.", Modifier.padding(bottom = 12.dp), color = Ember) }
     Primary(if (headphones || data.mono) "Begin" else "Begin without headphones", Modifier.fillMaxWidth(), !missing) { hush(); start(p, ask, wait, blind, if (p.rate != null) before else null, if (p.pattern) months else null) }
 
     if (p.sealedTarget) game()
@@ -209,8 +216,9 @@ fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (St
     Text("The beats in each step, from start to finish. Higher lines are faster.", Modifier.padding(top = 6.dp), style = Small, color = Dim)
     val explained = p.stages.any { Notes.of(p, it) != null }
     p.stages.forEachIndexed { i, s ->
-        val note = if (data.explain) Notes.of(p, s) else null
-        Row(Modifier.fillMaxWidth().padding(top = if (note != null) 26.dp else 10.dp)) {
+        val note = Notes.of(p, s)
+        val gap by animateDpAsState(if (note != null && data.explain) 26.dp else 10.dp, settle(), label = "gap")
+        Row(Modifier.fillMaxWidth().padding(top = gap)) {
             Text("${i + 1}", Modifier.width(26.dp), color = Ember)
             Column(Modifier.weight(1f)) {
                 Text(s.title)
@@ -218,9 +226,9 @@ fun Prepare(plain: Program, onBack: () -> Unit, onEdit: (() -> Unit)?, term: (St
             }
             Text(clock(s.seconds), style = Small, color = Dim)
         }
-        if (note != null) {
+        Unfold(note != null && data.explain) {
             JourneyGuides.figure(p, s)?.let { Drawing(it) }
-            Text(note, Modifier.padding(top = 10.dp))
+            Text(note.orEmpty(), Modifier.padding(top = 10.dp))
         }
     }
     if (explained) Quiet(if (data.explain) "Show only the list" else "Explain each step", Modifier.offset(x = (-12).dp).padding(top = 8.dp), color = Ember) { Store.update { it.copy(explain = !it.explain) } }

@@ -89,6 +89,7 @@ All under `app/src/main/java/app/outbound/`:
 | The history page | `Story.kt` (keep it to what the sources say) |
 | About text | `about` in `Notes.kt` |
 | Colours, text sizes, ring visual | `ui/Theme.kt` |
+| Transitions, tab bar, level marks | `ui/Motion.kt` |
 | Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Results.kt`, `Journal.kt`, `Settings.kt` |
 
 A stage looks like this:

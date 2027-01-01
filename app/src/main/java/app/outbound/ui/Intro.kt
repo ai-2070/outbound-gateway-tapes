@@ -1,6 +1,8 @@
 package app.outbound.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -25,12 +27,15 @@ fun Intro(go: (String?) -> Unit) {
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 22.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).clearAndSetSemantics { contentDescription = "Page ${step + 1} of ${LAST + 1}" }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(LAST + 1) { Box(Modifier.size(if (it == step) 18.dp else 6.dp, 6.dp).clip(CircleShape).background(if (it == step) Ember else if (it < step) Dim else Line)) }
+                repeat(LAST + 1) {
+                    val long by animateDpAsState(if (it == step) 18.dp else 6.dp, settle(), label = "dot"); val color by animateColorAsState(if (it == step) Ember else if (it < step) Dim else Line, tween(220), label = "dot colour")
+                    Box(Modifier.size(long, 6.dp).clip(CircleShape).background(color))
+                }
             }
             if (step < LAST) Quiet("Skip", color = Dim) { step = LAST }
         }
-        key(step) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 24.dp)) { Step(step) }
+        AnimatedContent(step, Modifier.weight(1f), { slide(targetState > initialState) }, label = "step") { s ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 24.dp)) { Step(s) }
         }
         HorizontalLine()
         Column(Modifier.padding(horizontal = 22.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -59,7 +64,7 @@ private fun Fact(mark: String, title: String, text: String) = Row(Modifier.fillM
 private fun Step(step: Int) {
     when (step) {
         0 -> {
-            Rings(Layer(196f, 204f), Modifier.fillMaxWidth().height(230.dp))
+            Rings(Layer(196f, 204f), Modifier.fillMaxWidth().height(230.dp), opens = true)
             Heading("Are you more than your body?")
             Say("Many people have felt that they are. They left their body for a moment, knew something before it happened, or got an answer that did not feel like their own.")
             Say("Outbound helps you look for yourself. You lie down with headphones, sound helps you into an unusual state, and a voice gives you something to do there.")
