@@ -99,7 +99,7 @@ object Programs {
             drop(),
             Stage("Widen", 210, f12, 0.25f, 45, listOf(
                 Cue(5, "Move past the edges of your body. Further than the room. This is Focus 12."),
-                Cue(100, "Here is your question. {intent}"),
+                Cue(100, "Now bring your question to mind. Ask it once, silently."),
                 Cue(125, "Let it go. Do not work on it."),
             )),
             Stage("Receive: image", 180, f12, 0.2f, 10, listOf(
@@ -111,7 +111,7 @@ object Programs {
                 Cue(100, "Who is speaking?"),
             )),
             Stage("Receive: knowing", 180, f12, 0.2f, 10, listOf(
-                Cue(5, "Ask again. {intent}"),
+                Cue(5, "Ask your question again."),
                 Cue(45, "What do you already know about this? Say it."),
                 Cue(130, "One last thing. What did you not ask, that you should have?"),
             )),
@@ -149,7 +149,7 @@ object Programs {
                 Cue(5, "Move past the edges of your body. Further than the room. This is Focus 12."),
             )),
             Stage("A time you knew", 210, f12, 0.2f, 10, listOf(
-                Cue(5, "Go back to a time you simply knew, and you were right. {intent}"),
+                Cue(5, "Go back to a time you simply knew, and you were right."),
                 Cue(50, "Go to the exact moment it arrived. Before you had a reason."),
                 Cue(100, "Where in the body is it? Say where."),
                 Cue(150, "Is it warm or cool? Loud or quiet? Fast or still? Say it."),
@@ -191,7 +191,7 @@ object Programs {
                 Cue(75, "There is space here for something new."),
             )),
             Stage("See it", 210, f12, 0.2f, 10, listOf(
-                Cue(5, "This is your pattern. {intent}"),
+                Cue(5, "Now bring your pattern to mind. Say it to yourself, slowly."),
                 Cue(45, "It has already happened. You are there now. Where are you?"),
                 Cue(100, "Look closely. What is different? Say what you see."),
                 Cue(155, "Who notices? What do they say to you?"),
@@ -204,7 +204,7 @@ object Programs {
             Stage("Set it", 150, f12, 0.2f, 10, listOf(
                 Cue(5, "Say your pattern out loud, as something that is true today."),
                 Cue(45, "Again, slower. Put the feeling into the words."),
-                Cue(85, "Once more. {intent}"),
+                Cue(85, "Once more. Let every word be true."),
             )),
             Stage("Release", 120, f12, 0.18f, 10, listOf(
                 Cue(5, "Gather it into one bright point. Everything you saw, everything you felt."),
@@ -229,7 +229,7 @@ object Programs {
                 Cue(150, "Every moment you have lived is here, side by side."),
             )),
             Stage("Go there", 420, f15, 0.22f, 10, listOf(
-                Cue(5, "Go to it. {intent}"),
+                Cue(5, "Think of the moment you want to visit. Now go to it."),
                 Cue(50, "Look down. What are you standing on? Say it out loud."),
                 Cue(130, "Who else is here?"),
                 Cue(220, "What does this moment want you to know?"),
@@ -255,7 +255,7 @@ object Programs {
             Stage("Contact", 480, f21deep, 0.14f, 10, listOf(
                 Cue(5, "Someone, or something, may be here. Ask it to come closer."),
                 Cue(80, "Ask who it is. Say the answer out loud."),
-                Cue(180, "{intent}"),
+                Cue(180, "If you brought a question, ask it now. Then wait for the answer."),
                 Cue(290, "Ask for something you can check when you get back."),
                 Cue(400, "Say goodbye. You can find this place again."),
             )),
@@ -296,7 +296,7 @@ object Programs {
             )),
             Stage("Out", 600, f12, 0.12f, 60, listOf(
                 Cue(10, "Wherever you are, look at your hands. Then look around."),
-                Cue(120, "{intent}"),
+                Cue(120, "Think of where you want to go. Let it pull you there."),
             )),
             home(120),
         ),
@@ -331,7 +331,7 @@ object Programs {
             )),
             Stage("Purple: repair", 420, bodyMapTones, 0.2f, 10, listOf(
                 Cue(5, "Now gather energy in your hands, until they buzz. Its colour is purple."),
-                Cue(60, "Send it to the first place you found. {intent}"),
+                Cue(60, "Send it to the first place that needs it."),
                 Cue(150, "Stay there until the colour changes. What does that place say to you?"),
                 Cue(250, "Go to the next place. Pour it in."),
                 Cue(350, "Now the whole map, all colours at once. See it whole, and working."),
@@ -363,7 +363,7 @@ object Programs {
                 Cue(200, "Now the skin. All of it, lit from inside."),
             )),
             Stage("The command", 240, f12, 0.2f, 10, listOf(
-                Cue(5, "Wherever the gold touches, it carries one command. {intent}"),
+                Cue(5, "Wherever the gold touches, it carries one command. Bring yours to mind."),
                 Cue(50, "Say it out loud, once, to the whole body."),
                 Cue(100, "Take it to the place that needs it most. Say it there."),
                 Cue(170, "Feel that place answer. What does it do?"),
@@ -375,7 +375,8 @@ object Programs {
             )),
             Stage("Seal", 105, f12, 0.18f, 10, listOf(
                 Cue(5, "Let the gold sink back to the base of the spine. It stays there."),
-                Cue(50, "Once more. {intent} Now let it go."),
+                Cue(50, "Give your command once more."),
+                Cue(65, "Now let it go."),
             )),
             home(),
         ),
@@ -404,7 +405,7 @@ object Programs {
             )),
             Stage("Into the Earth", 330, f12, 0.2f, 10, listOf(
                 Cue(5, "Now let it pour out of you, into the ground, down to the centre of the Earth."),
-                Cue(60, "Send it first to one place. {intent}"),
+                Cue(60, "Send it first to one place. The one that needs it most."),
                 Cue(130, "Watch what changes there. Say what you see."),
                 Cue(210, "Now the water. Rivers, then oceans. Gold, moving through all of it."),
                 Cue(275, "Now the forests, the animals, the people."),
@@ -446,7 +447,7 @@ object Programs {
                 Cue(110, "Every age you have been is here, side by side."),
             )),
             Stage("Meet the younger one", 240, f15, 0.2f, 10, listOf(
-                Cue(5, "Find yourself at the age you were strongest. {intent}"),
+                Cue(5, "Find yourself at the age you were strongest."),
                 Cue(50, "How do they stand? How do they breathe? Say it out loud."),
                 Cue(140, "Ask them what you stopped doing. Say the answer."),
             )),
@@ -472,7 +473,7 @@ object Programs {
         listOf(
             Stage("Set out", 150, listOf(b(180f, 10f, 0.4f)), 0.12f, 20, listOf(
                 Cue(5, "Start walking. Nowhere in particular."),
-                Cue(60, "This is what you are looking for. {intent}"),
+                Cue(60, "Keep in mind what you are looking for."),
             )),
             Stage("First pull", 300, listOf(b(180f, 10f, 0.35f), b(300f, 7.5f, 0.2f)), 0.1f, 20, listOf(
                 Cue(5, "Something will pull your attention. Go toward it."),

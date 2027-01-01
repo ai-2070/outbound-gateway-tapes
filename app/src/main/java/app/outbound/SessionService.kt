@@ -7,12 +7,10 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.Uri
 import android.os.*
-import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.util.Locale
 
 /** What the screens need to know about the running session. */
 data class Running(
@@ -59,21 +57,18 @@ object Session {
     /** Tapes only. */
     fun jump(seconds: Int) { service?.tape?.jump(seconds) }
     fun stop() { service?.finish() }
-    /** Lets the user hear the voice at the volume just chosen, since the next prompt may be minutes away. */
-    fun tryVoice() { service?.tryVoice() }
+    fun voiceLevel() { service?.guide?.level() }
+    fun tryVoice() { service?.guide?.sample() }
 }
 
-class SessionService : Service(), TextToSpeech.OnInitListener {
+class SessionService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private val audio by lazy { getSystemService(AudioManager::class.java) }
     private var player: Player? = null
     internal val synth get() = player?.synth
     internal var tape: TapePlayer? = null
-    private var tts: TextToSpeech? = null
-    private var ttsReady = false
-    private var pendingCue: String? = null
+    internal var guide: Narrator? = null
     private var wake: PowerManager.WakeLock? = null
-    private var intentText = ""
     private var cueStage = -1
     private var cueNext = 0
 
@@ -107,7 +102,6 @@ class SessionService : Service(), TextToSpeech.OnInitListener {
         Session.request = null
         if (req == null) { if (player == null && tape == null) stopSelf(); return }
         Session.service = this
-        intentText = req.entry.intent
 
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), RECEIVER_NOT_EXPORTED)
         else registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
@@ -125,34 +119,11 @@ class SessionService : Service(), TextToSpeech.OnInitListener {
             }
             return
         }
-        if (Store.data.value.speech && req.program.stages.any { it.cues.isNotEmpty() }) tts = TextToSpeech(this, this)
+        if (Store.data.value.speech) guide = Narrator(this)
 
         val synth = Synth(Player.RATE, req.program, req.entry.sham == true, req.delay)
         player = Player(synth, tick = { tick(synth, req.program) }, done = { main.post { ended(req.entry.id) } })
     }
-
-    override fun onInit(status: Int) {
-        if (status != TextToSpeech.SUCCESS) return
-        main.post {
-            tts?.apply {
-                if (isLanguageAvailable(Locale.getDefault()) < 0 || Locale.getDefault().language != "en") language = Locale.US
-                setSpeechRate(0.82f); setPitch(0.88f)
-                setAudioAttributes(Player.ATTRIBUTES)
-                ttsReady = true
-                pendingCue?.let { say(it) }; pendingCue = null
-            }
-        }
-    }
-
-    private fun say(text: String) {
-        val spoken = text.replace("{intent}", intentText).trim()
-        val level = Store.data.value.voice
-        if (spoken.isEmpty() || level == 0) return
-        val volume = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, level / 100f) }
-        tts?.speak(spoken, TextToSpeech.QUEUE_ADD, volume, "cue")
-    }
-
-    fun tryVoice() { if (ttsReady && tts?.isSpeaking == false && synth?.paused == false) say("Like this.") }
 
     /** Audio thread. */
     private fun tick(s: Synth, p: Program) {
@@ -162,13 +133,13 @@ class SessionService : Service(), TextToSpeech.OnInitListener {
         }
         if (delay > 0 || s.paused) return
         if (stage != cueStage) {
-            if (cueStage >= 0) main.post { tts?.stop() }
+            if (cueStage >= 0) main.post { guide?.stop() }
             cueStage = stage; cueNext = 0
         }
         val cue = p.stages[stage].cues.getOrNull(cueNext) ?: return
         if (sec >= cue.at) {
             cueNext++
-            main.post { if (ttsReady) say(cue.text) else pendingCue = cue.text }
+            main.post { guide?.say(cue.text) }
         }
     }
 
@@ -179,12 +150,13 @@ class SessionService : Service(), TextToSpeech.OnInitListener {
         val t = tape; val s = synth
         if ((t?.paused ?: s?.paused ?: return) == value) return
         if (t != null) t.paused = value else s?.paused = value
-        if (value) tts?.stop() else audio.requestAudioFocus(focus)
+        guide?.pause(value)
+        if (!value) audio.requestAudioFocus(focus)
         Session.state.update { it?.copy(paused = value) }
         getSystemService(NotificationManager::class.java).notify(1, notification())
     }
 
-    fun finish() { tape?.stop(); tts?.stop(); synth?.let { it.paused = false; it.stop() } }
+    fun finish() { tape?.stop(); guide?.stop(); guide = null; synth?.let { it.paused = false; it.stop() } }
 
     private fun ended(id: String) {
         val r = Session.state.value
@@ -207,7 +179,7 @@ class SessionService : Service(), TextToSpeech.OnInitListener {
             audio.abandonAudioFocusRequest(focus)
         }
         wake?.let { if (it.isHeld) it.release() }
-        tts?.shutdown()
+        guide?.stop()
         if (Session.service === this) Session.service = null
         super.onDestroy()
     }

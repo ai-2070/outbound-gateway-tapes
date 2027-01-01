@@ -20,6 +20,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -38,6 +39,7 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
     val now by rememberUpdatedState(r)
     val stage = r.program.stages[r.stage]
     val tape = r.program.tape != null
+    val intent = remember(r.entryId) { Store.entry(r.entryId)?.intent }
     val main = stage.layers.firstOrNull() ?: Layer(196f, 204f)
 
     fun record() {
@@ -105,6 +107,9 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
                 val open = r.program.holdLast && r.stage == r.program.stages.lastIndex
                 Text(if (r.paused) "Paused" else if (tape) "${clock(r.stageSeconds)} of ${clock(stage.seconds)}" else if (open) "${clock(r.stageSeconds)} in, holding" else "${clock(left.coerceAtLeast(0))} left, stage ${r.stage + 1} of ${r.program.stages.size}",
                     style = Body.copy(fontFeatureSettings = "tnum"), color = Dim)
+                // The voice never reads what was typed, so it stays in view here.
+                val typed = if (tape) null else Narrator.note(context, stage)?.text ?: intent
+                if (!typed.isNullOrBlank()) Text(typed, Modifier.padding(top = 6.dp), textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             if (tape) Spacer(Modifier.height(22.dp))
             else Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -112,7 +117,7 @@ fun SessionScreen(r: Running, onHide: () -> Unit) {
                 Ear("Beats", "${beats(stage.layers)} Hz", Dim, Alignment.CenterHorizontally)
                 Ear("Right", "${hz(main.right)} Hz", Bone, Alignment.End)
             }
-            if (!tape) { Mix(r.program.stages.any { it.cues.isNotEmpty() }); Spacer(Modifier.height(10.dp)) }
+            if (!tape) { Mix(Narrator.speaks(context, r.program)); Spacer(Modifier.height(10.dp)) }
             problem?.let { Text(it, style = Small, color = Ember, textAlign = TextAlign.Center) }
             Button({ speak() }, Modifier.fillMaxWidth().height(76.dp), shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = if (recording) Ember else Raised, contentColor = if (recording) Night else Bone)) {
@@ -135,7 +140,7 @@ fun Mix(voice: Boolean) {
     Column(Modifier.fillMaxWidth()) {
         Volume("Tones", data.tones) { v -> Store.update { it.copy(tones = v) } }
         Volume("Noise", data.noise) { v -> Store.update { it.copy(noise = v) } }
-        if (voice && data.speech) Volume("Guidance", data.voice, { Session.tryVoice() }) { v -> Store.update { it.copy(voice = v) } }
+        if (voice && data.speech) Volume("Guidance", data.voice, { Session.tryVoice() }) { v -> Store.update { it.copy(voice = v) }; Session.voiceLevel() }
     }
 }
 

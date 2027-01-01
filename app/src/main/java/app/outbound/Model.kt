@@ -14,7 +14,7 @@ data class Layer(val left: Float, val right: Float, val gain: Float = 0.6f) {
 fun beats(layers: List<Layer>): String = layers.map { (it.beat * 2).roundToInt() / 2f }.distinct().sorted()
     .joinToString(" + ") { if (it % 1f == 0f) "%.0f".format(it) else "%.1f".format(it) }
 
-/** Text spoken [at] seconds into a stage. "{intent}" is replaced by the user's question. */
+/** A line spoken [at] seconds into a stage, if [Narrator] has a recording of it. Otherwise a note shown on the screen. */
 @Serializable
 data class Cue(val at: Int, val text: String)
 

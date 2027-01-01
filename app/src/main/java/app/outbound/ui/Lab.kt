@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.ui.platform.LocalContext
 import app.outbound.*
 import java.util.UUID
 import kotlin.math.*
@@ -40,6 +41,7 @@ fun Editor(p: Program, onBack: () -> Unit, onRun: () -> Unit) {
     val sessionOn = Session.running.collectAsState().value != null
 
     fun silence() { preview?.synth?.stop(); preview = null }
+    val context = LocalContext.current
     fun setStage(s: Stage) { Store.save(p.copy(stages = p.stages.toMutableList().also { it[i] = s })); preview?.synth?.edit(s) }
     fun setLayer(k: Int, l: Layer) = setStage(stage.copy(layers = stage.layers.toMutableList().also { it[k] = l }))
     fun select(n: Int, list: List<Stage> = p.stages) { index = n; preview?.synth?.edit(list[n]) }
@@ -87,11 +89,11 @@ fun Editor(p: Program, onBack: () -> Unit, onRun: () -> Unit) {
                     setStage(stage.copy(glide = (stage.glide + it).coerceIn(0, stage.seconds)))
                 }
                 Spacer(Modifier.height(10.dp))
-                val first = stage.cues.firstOrNull()?.text.orEmpty()
-                Field(first, { t ->
-                    val rest = stage.cues.drop(1)
-                    setStage(stage.copy(cues = if (t.isEmpty()) rest else listOf(stage.cues.firstOrNull()?.copy(text = t) ?: Cue(3, t)) + rest))
-                }, "Say this when the stage starts", lines = 2)
+                val note = Narrator.note(context, stage)
+                Field(note?.text.orEmpty(), { t ->
+                    val rest = stage.cues.filter { it !== note }
+                    setStage(stage.copy(cues = if (t.isEmpty()) rest else (rest + Cue(note?.at ?: 3, t)).sortedBy { it.at }))
+                }, "Note on the screen during this stage", lines = 2)
                 if (p.stages.size > 1) Quiet("Remove this stage", Modifier.offset(x = (-12).dp), color = Ember) {
                     val list = p.stages.filterIndexed { n, _ -> n != i }
                     Store.save(p.copy(stages = list)); select(min(i, list.lastIndex), list)

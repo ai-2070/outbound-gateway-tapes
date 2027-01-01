@@ -11,7 +11,7 @@ object Notes {
         "first/Settle" to "Lie or sit still and listen. The slow pulse is the difference between your two ears.",
         "first/Receive" to "Ask one small question in your head, then say the first thing that comes, whatever it is.",
 
-        "signal/Widen" to "Your awareness spreads past the body. Then the voice reads your question once, and you let it go.",
+        "signal/Widen" to "Your awareness spreads past the body. Then you ask your question once, silently, and let it go.",
         "signal/Receive: image" to "Notice the first picture that comes, however odd, and say it. A faint idea of a picture counts.",
         "signal/Receive: words" to "The same with words. They may sound like your own thoughts. Say them anyway.",
         "signal/Receive: knowing" to "Say what you feel you already know about the question, without explaining it.",
@@ -36,7 +36,7 @@ object Notes {
 
         "image/The image" to "Picture a pool of warm gold at the base of your spine, or whatever image comes instead.",
         "image/The movement" to "Follow it as it rises up the spine and spreads through the nerves to every part of you.",
-        "image/The command" to "The voice reads your line. Say it to the body, then to the place that needs it most.",
+        "image/The command" to "Bring your command to mind. Say it to the body, then to the place that needs it most.",
         "image/The result" to "Imagine what is old leaving as grey mist, and look at what remains.",
         "image/Seal" to "The gold goes back to where it started, and you stop thinking about it.",
 
@@ -80,7 +80,7 @@ object Notes {
         "exit/Float" to "Imagine rising off the bed, then going to the door.",
         "exit/Out" to "Ten mostly quiet minutes to explore, or to drift if you did not separate. Both are fine.",
 
-        "walk/Set out" to "Start walking with your eyes open while the voice reads what you are looking for.",
+        "walk/Set out" to "Start walking with your eyes open and keep in mind what you are looking for.",
         "walk/First pull" to "Go toward the first thing that catches your eye, then stop and describe it.",
         "walk/Words" to "Look for words around you, and pick the one that seems meant for you.",
         "walk/Turn" to "Let your feet choose the way, and notice anything that has come up more than once.",
@@ -108,8 +108,8 @@ object Notes {
     val about = listOf(
         "What it is" to "Sounds and spoken journeys for exploring altered states, and a journal and tests to judge what comes of it.",
         "Who made this" to "An independent project inspired by the Gateway material. It is not affiliated with or endorsed by the Monroe Institute, Monroe Products or Hemi-Sync, and contains none of their recordings or texts.",
-        "Where the sounds come from" to "The app makes every sound as it plays. Many of the tone pairs were measured from the Gateway recordings. The journeys, timing and wording are this app's own.",
+        "Where the sounds come from" to "The app makes the tones and the background as they play. Many of the tone pairs were measured from the Gateway recordings. The journeys, timing and wording are this app's own. The voice is computer-made (Kokoro, Apache 2.0) and recorded in advance, so it never reads what you type.",
         "Privacy" to "Nobody else sees your journal. We do not collect, send or analyse anything you write or record, and the app cannot go online: it has no internet permission. There is no account, no ads and no tracking. The averages in Tests are worked out on this phone.",
-        "When something can leave the phone" to "If you save or share a backup. If Android's own backup is on, which includes what you write but not your voice recordings. And when the voice reads your question or pattern aloud, it is spoken by your phone's text-to-speech app, which has its own privacy rules. Turn off Spoken guidance to avoid that.",
+        "When something can leave the phone" to "If you save or share a backup. If Android's own backup is on, which includes what you write but not your voice recordings. Nothing else.",
     )
 }

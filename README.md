@@ -22,9 +22,9 @@ and this app is not medical treatment. The Tests tab exists so you can check for
 Products or Hemi-Sync. It contains none of their recordings or texts.
 
 **Private.** Nothing you write or record is collected, sent to us or analysed. The app has no internet permission, no
-account, no ads and no tracking. Things can leave the phone in three ways: a backup you save or share, Android's own
-backup if you have it on (what you write, not your voice recordings), and your phone's text-to-speech app, which reads
-your question or pattern aloud unless you turn off Spoken guidance.
+account, no ads and no tracking. Things can leave the phone in two ways: a backup you save or share, and Android's own
+backup if you have it on (what you write, not your voice recordings). The guiding voice is recorded in advance, so what
+you type is never given to a speech app.
 
 ## Install
 
@@ -39,7 +39,7 @@ From 1.2 on, updates install normally, and *Settings and about > Back up or rest
 
 - **Explore**: fifteen guided journeys (First look, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Rainbow bridge, Daily bridge, Open-eyed walk). A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
 - **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled.
-- **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, spoken text, and stop or hold at the end. "Listen" plays changes as you make them.
+- **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, a note on the screen, and stop or hold at the end. "Listen" plays changes as you make them.
 - **Tests**: sealed-picture trials scored against chance, blind beat / no-beat sessions, a tally of predictions, and which journeys took you furthest.
 - **Journal**: sessions, synchronicities, dreams and locked predictions, with search, text export, and backup to a single file.
 - **Settings and about**: spoken guidance, balance between the ears, a mode for hearing with one ear, backup, and about.
@@ -74,7 +74,8 @@ All under `app/src/main/java/app/outbound/`:
 | Journeys: tones, timing, spoken lines, pictures | `Programs.kt` |
 | Sound generation, fades, number of layers | `Synth.kt` |
 | Voice, notification, pausing, delay | `SessionService.kt` |
-| Voice speed and pitch | `onInit` in `SessionService.kt` |
+| The voice, or any spoken line | the `Cue` in `Programs.kt`, then run `tools/voice.py` |
+| How the voice is played | `Narrator.kt` |
 | What is saved | `Store.kt` (new fields need default values, or old journals stop loading) |
 | Hearing balance and one-ear mode | `Ears.kt` |
 | Backup file and restore rules | `Backup.kt` |
@@ -89,7 +90,7 @@ All under `app/src/main/java/app/outbound/`:
 A stage looks like this:
 
     Stage("Receive", seconds = 180, layers = listOf(Layer(left = 100f, right = 104f, gain = 0.6f)),
-          noise = 0.2f, glide = 10, cues = listOf(Cue(5, "Spoken five seconds in. {intent} is the user's question.")))
+          noise = 0.2f, glide = 10, cues = listOf(Cue(5, "Spoken five seconds in, once tools/voice.py has recorded it.")))
 
 A stage's Focus level is looked up from its tones (`Programs.focus`). If you add a new tone set, add it there too.
 Change the tones of a copied journey and its label disappears, because they are no longer that level's tones.
