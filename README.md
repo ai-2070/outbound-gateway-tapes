@@ -1,148 +1,207 @@
-# Outbound
+<div align="center">
 
-An Android app for exploring altered states with sound: a different tone in each ear, changing on a timer, with
-something to do at each stage. Speak what arrives, keep it in a journal, and test whether it holds up.
+<img src="docs/screens/banner.png" width="100%" alt="Outbound, a free binaural beats app for Android with guided journeys, a tone generator for each ear and a private journal">
 
-<p>
-  <img src="docs/screens/explore.png" width="24%" alt="Explore: the journeys in suggested order">
-  <img src="docs/screens/journey.png" width="24%" alt="A journey's start page with each stage explained">
-  <img src="docs/screens/lab.png" width="24%" alt="Lab: setting the tone for each ear">
-  <img src="docs/screens/symbol.png" width="24%" alt="A symbol: when it came, how, and what it means to you">
+# Outbound: binaural beats and guided journeys for Android
+
+**Put on headphones, go somewhere, and bring something back.**
+
+A free Android app for exploring altered states with sound, inspired by Robert Monroe's Gateway Experience. Each ear hears its own tone, a voice guides you, and you say what arrives: words, images, a sudden knowing.
+
+### [Download for Android](https://github.com/ai-2070/outbound/releases/latest)
+
+Free · No ads · No account · Works offline · Open source
+
+</div>
+
+## Not another relaxation app
+
+Most binaural beats apps play one tone to help you sleep or focus. Outbound is for people who want to *do* something in that state: ask a question, practise intuition, explore the edge of the body, and check afterwards whether any of it holds up.
+
+- **17 guided journeys** with a recorded voice, from a five-minute first look to Focus 21
+- **A Lab** where you set the tone for each ear, chain stages on a timer, and share what you make
+- **A private journal** for sessions, dreams, synchronicities and predictions
+- **Honest checks** that can prove you wrong, which is what makes a hit interesting
+
+## What you can do
+
+<table><tr>
+<td width="38%" align="center"><img src="docs/screens/explore.png" width="270" alt="Explore screen of the Outbound Android app, with guided binaural beats journeys such as Learn Focus 10 and Learn Focus 12"></td>
+<td width="62%" valign="middle">
+
+### Choose where to go
+
+Journeys are sorted by what to do first. **Learn Focus 10** teaches you to let the body sleep while you stay awake, and **Learn Focus 12** widens your awareness from there.
+
+Then ask a question and receive, train your intuition, work on a pattern for something you want to change, explore the edge of the body, or step outside time.
+
+</td>
+</tr></table>
+
+<table><tr>
+<td width="62%" valign="middle">
+
+### Know what to do at every step
+
+New to this? Every journey explains what it is for, what it can be like, and what happens in each stage, with drawings that move.
+
+You can add a short preparation before most journeys, and start one after a silent delay, for use during sleep.
+
+</td>
+<td width="38%" align="center"><img src="docs/screens/steps.png" width="270" alt="Steps of the Learn Focus 10 journey, explained with drawings of the box and the hum"></td>
+</tr></table>
+
+<table><tr>
+<td width="38%" align="center"><img src="docs/screens/session.png" width="270" alt="A running binaural beats session in Focus 12, with separate volumes for tones, noise and guidance"></td>
+<td width="62%" valign="middle">
+
+### Say what comes to you
+
+A recorded voice guides you, with no robot speech. Tap once and speak what you receive, and it is saved with the moment you said it.
+
+Tones, noise and guidance each have their own volume. Put pink noise, waves, wind or a deep rumble behind the tones, and go dark when you want no screen at all.
+
+</td>
+</tr></table>
+
+<table><tr>
+<td width="62%" valign="middle">
+
+### Build your own in the Lab
+
+Set the frequency for each ear, from 20 to 1200 Hz. Layer up to 6 tone pairs, chain stages that change on a timer, and choose whether it stops or holds at the end.
+
+**Share a journey** as a small file, and open the ones other people made.
+
+</td>
+<td width="38%" align="center"><img src="docs/screens/lab.png" width="270" alt="Binaural beat generator with a separate frequency for the left and right ear, in several timed stages"></td>
+</tr></table>
+
+<table><tr>
+<td width="38%" align="center"><img src="docs/screens/symbol.png" width="270" alt="A personal symbol in the journal, showing when it came in a session, a dream and in life"></td>
+<td width="62%" valign="middle">
+
+### See what comes back
+
+Keep sessions, dreams, synchronicities and predictions in one journal. Tag the words and images that come to you, and Outbound shows where each one returns: in a session, in a dream, or in life.
+
+What a symbol means is yours to decide.
+
+</td>
+</tr></table>
+
+<table><tr>
+<td width="62%" valign="middle">
+
+### Find out what holds up
+
+Describe a sealed picture before you see it, and compare your score with pure guessing. Let the app secretly leave out the beat half the time, and see if you notice. Lock a prediction before it happens.
+
+The checks can surprise you either way.
+
+</td>
+<td width="38%" align="center"><img src="docs/screens/results.png" width="270" alt="What holds up: sealed picture hits compared with guessing, sessions with and without a beat, and predictions"></td>
+</tr></table>
+
+<table><tr>
+<td width="38%" align="center"><img src="docs/screens/term.png" width="270" alt="Focus 10 explained: the body sleeps while you stay awake, with the steps to get there"></td>
+<td width="62%" valign="middle">
+
+### Understand the ideas
+
+What is Focus 10? What is the energy conversion box, patterning or a REBAL? Each tool is explained in plain language, with a drawing, the steps, and the tape or journey that teaches it.
+
+There is also the story of Gateway, and why the US Army and the CIA took an interest.
+
+</td>
+</tr></table>
+
+<table><tr>
+<td width="62%" valign="middle">
+
+### Play your own Gateway tapes
+
+Already have the Gateway Experience? Choose your folder, and each exercise gets its description, Focus level, manual page and journal.
+
+The recordings are **not included**. The app links to the official shop, so the people who carry on the work are supported.
+
+</td>
+<td width="38%" align="center"><img src="docs/screens/tapes.png" width="270" alt="Tapes screen listing the Gateway Experience exercises by Wave, with the Focus level of each"></td>
+</tr></table>
+
+### More screens
+
+<p align="center">
+  <img src="docs/screens/how-it-works.png" width="19%" alt="How binaural beats work: two tones go in, and a slow beat appears where they meet">
+  <img src="docs/screens/journey.png" width="19%" alt="Start page of the Learn Focus 10 journey with a start delay and background sounds">
+  <img src="docs/screens/picture.png" width="19%" alt="Sealed picture, an intuition game with four pictures to choose from">
+  <img src="docs/screens/journal.png" width="19%" alt="Journal with a dream, a synchronicity and a session">
+  <img src="docs/screens/terms.png" width="19%" alt="List of Gateway terms and tools such as Resonant Tuning, Focus 10 and Focus 12">
 </p>
 
-> **Before you use it.** Headphones at a low volume. Never while driving. Skip it if you have epilepsy or have had
-> psychosis or mania, unless a doctor says otherwise. If it starts costing you sleep or leaves you frightened or unlike
-> yourself, stop and talk to someone.
+## Get started
 
-**What is known.** People do report strong experiences with sounds like these. Studies of whether the beat itself causes
-them are mixed. Nothing shows that sound or imagery cures illness, reverses ageing or gives knowledge you could not have,
-and this app is not medical treatment. The Journal has a page, *What holds up*, so you can check for yourself.
+1. **[Download the latest version](https://github.com/ai-2070/outbound/releases/latest)** on your phone. It needs Android 8.0 or later.
+2. Open the file and allow the install. Android asks because it does not come from the Play Store.
+3. Put on headphones at a low volume and start with **First look**. It takes five minutes.
 
-**Independent.** Inspired by the Gateway material, but not affiliated with or endorsed by the Monroe Institute, Monroe
-Products or Hemi-Sync. It contains none of their recordings or texts.
+Updates install over the old version and keep your journal. *Coming from 1.0 or 1.1?* Those need to be uninstalled first, so use *Journal > Export* to keep a text copy.
 
-**Private.** Nothing you write or record is collected, sent to us or analysed. The app has no internet permission, no
-account, no ads and no tracking. Things can leave the phone in two ways: a backup you save or share, and Android's own
-backup if you have it on (what you write, not your voice recordings). The guiding voice is recorded in advance, so what
-you type is never given to a speech app.
+> **Before you use it.** Never while driving. Skip it if you have epilepsy or have had psychosis or mania, unless a doctor says otherwise. If it starts costing you sleep or leaves you frightened or unlike yourself, stop and talk to someone.
 
-## Install
+## Your journal is yours
 
-Needs Android 8.0 or later. Download the APK from the latest release, open it on the phone and allow the install. Android
-warns about it because it does not come from the Play Store.
+The app **has no internet permission**, so it cannot send anything anywhere. There is no account, no tracking and no analysis of what you write or record.
 
-**Coming from 1.0 or 1.1:** those were signed with a different key, so Android will not install newer versions over them. In the old
-app, use *Journal > Export* to keep a text copy, uninstall it, then install the latest one. Old entries cannot be loaded back in.
-From 1.2 on, updates install normally, and *Settings and about > Back up or restore* saves everything.
+Something leaves your phone only when you save or share a backup, share a journey you built, or have Android's own backup switched on. That last one includes what you write, but not your voice recordings.
 
-## What is in it
+## Questions
 
-- **Explore**: seventeen guided journeys (First look, Learn Focus 10, Learn Focus 12, Ask and receive, Open channel, Intuition, Pattern, Living image, Light for the Earth, The edge, Exit, Outside time, Body map, Younger, Rainbow bridge, Daily bridge, Open-eyed walk) and the sealed picture game. A voice prompts, you speak what arrives, and each recording is filed under the moment it was said.
-- **Tapes**: plays your own Gateway recordings from a folder you choose on the phone, with the matching manual page, voice recording and journal. Nothing is copied or bundled. For people without them, a page links to the [official shop](https://hemi-sync.com/product-category/by-genre/gateway-experience/) and explains where to put the files.
-- **Lab**: build your own. Up to 6 tone pairs per stage, a background (pink noise, waves, wind or deep), stage length, glide between stages, a note on the screen, and stop or hold at the end. "Listen" plays changes as you make them. Share a journey as a small file, and open journeys from others.
-- **Journal**: sessions, synchronicities, dreams and locked predictions, with search, text export, and backup to a single file.
-  - *Your symbols*: words and images you tag, how they came, and whether they showed up in sessions or in life first.
-  - *What holds up*: sealed pictures scored against chance, blind beat / no-beat sessions, a tally of predictions, and which journeys took you furthest.
-- **Settings and about**: spoken guidance, balance between the ears, a mode for hearing with one ear, backup, and about.
+<details><summary><b>What are binaural beats?</b></summary><br>
 
-Body map and Younger ask for a 0 to 10 rating before and after. Set `rate` on any program to get the same.
+Each ear hears a steady tone, and the two are slightly different, such as 200 Hz on the left and 204 Hz on the right. Your brain combines them into a slow pulse, here 4 times a second. It only works with headphones.
+</details>
 
-Any journey can start after a silent delay (30 min, 4½ h, 6 h), for use during sleep.
+<details><summary><b>Do binaural beats really work?</b></summary><br>
 
-## Build
+People do report strong experiences with sounds like these. Studies of whether the beat itself causes them are mixed. Nothing shows that sound or imagery cures illness, reverses ageing or gives you knowledge you could not have. Outbound is not medical treatment. It has a blind test built in, so you can check for yourself.
+</details>
 
-JDK 17+ and Android SDK 36. In PowerShell, from this folder:
+<details><summary><b>What is Focus 10?</b></summary><br>
 
-    $env:JAVA_HOME = "<path to a JDK>"
-    .\gradlew.bat installDebug          # builds and installs on the connected phone
-    .\gradlew.bat testDebugUnitTest     # tests
-    .\gradlew.bat assembleRelease       # app/build/outputs/apk/release/
+Robert Monroe's name for the state where the body is asleep and the mind is awake. Focus 12 is a wider awareness beyond the body, Focus 15 is called "no time", and Focus 21 is the edge of the physical. They are labels for experiences, not something measured in the brain.
+</details>
 
-Debug builds are `app.outbound.debug`. They install next to the released app and have their own journal.
+<details><summary><b>Do I need the Gateway tapes?</b></summary><br>
 
-A signed release needs the release key in `<home>/Android/outbound-key/`: the `.jks` file and a `keystore.properties` with
-`storeFile`, `keyAlias`, `storePassword` and `keyPassword`. Without it the release APK is unsigned. **Back that folder up
-and never commit it.** If it is lost, nobody can update without uninstalling first.
+The journeys work without them. If this interests you, the <a href="https://hemi-sync.com/product-category/by-genre/gateway-experience/">original course</a> is worth exploring, and you can play your own copy in the app.
+</details>
 
-## Where to change things
+<details><summary><b>Can it give me an out-of-body experience?</b></summary><br>
 
-All under `app/src/main/java/app/outbound/`:
+Nobody can promise that. Some journeys are made for exploring it, and they tell you what people describe and what to try.
+</details>
 
-| To change | Edit |
-|---|---|
-| Beginner page and stage explanations | `Notes.kt` |
-| What a journey is for, and which drawing each stage gets | `JourneyGuides.kt` |
-| The drawings | `ui/Drawings.kt` |
-| Order and grouping in Explore | `groups` in `Programs.kt` |
-| Journeys: tones, timing, spoken lines, pictures | `Programs.kt` |
-| Sound generation, fades, number of layers | `Synth.kt` |
-| Voice, notification, pausing, delay | `SessionService.kt` |
-| The voice, or any spoken line | the `Cue` in `Programs.kt`, then run `tools/voice.py` |
-| How the voice is played | `Narrator.kt` |
-| What is saved | `Store.kt` (new fields need default values, or old journals stop loading) |
-| Hearing balance and one-ear mode | `Ears.kt` |
-| Backup file and restore rules | `Backup.kt` |
-| Journey averages | `Stats.kt` |
-| Symbols and where they came back | `Symbols.kt`, `ui/Symbols.kt` |
-| Terms and tools: meaning, steps, tapes | `Terms.kt` (own words only) |
-| Rainbow Bridge page | `Bridge.kt` (own words only) |
-| The history page | `Story.kt` (keep it to what the sources say) |
-| About text | `about` in `Notes.kt` |
-| Colours, text sizes, ring visual | `ui/Theme.kt` |
-| Transitions, tab bar, level marks | `ui/Motion.kt` |
-| Shared journey files, and the checks on them | `Shared.kt` |
-| Screens | `ui/Explore.kt`, `Lab.kt`, `SessionUi.kt`, `Results.kt`, `Journal.kt`, `Settings.kt` |
+<details><summary><b>Is it really free? Is there an iPhone version?</b></summary><br>
 
-A stage looks like this:
+Yes, it is free, without ads or anything to buy. It is for Android only.
+</details>
 
-    Stage("Receive", seconds = 180, layers = listOf(Layer(left = 100f, right = 104f, gain = 0.6f)),
-          noise = 0.2f, glide = 10, cues = listOf(Cue(5, "Spoken five seconds in, once tools/voice.py has recorded it.")))
+## Help it grow
 
-A stage's Focus level is looked up from its tones (`Programs.focus`). If you add a new tone set, add it there too.
-Change the tones of a copied journey and its label disappears, because they are no longer that level's tones.
+- **Found a problem or have an idea?** [Open an issue](https://github.com/ai-2070/outbound/issues).
+- **Built a good journey in the Lab?** Share the file with others.
+- **Like it?** A star helps other people find it.
 
-## How it fits together
+Want to build it or change it? See [Development](docs/DEVELOPMENT.md).
 
-`Session.start` creates the journal entry (and secretly picks the picture or the blind condition), then starts
-`SessionService`, which owns a `Player` thread streaming `Synth` output. Screens watch `Session.running`.
-A session stopped within a minute with no recordings is discarded.
-
-## Backgrounds
-
-`Background` in `Synth.kt` shapes one pink noise source into waves, wind and deep. Rules, checked by `SynthTest`: no
-recordings, the same in both ears, no tone of its own, and movement far slower than the slowest beat. Lab journeys set
-the sound per stage; journeys use the one picked on their start page.
-While something plays, Tones, Noise and Guidance each have a volume, kept for next time. They start at 35%,
-50% and 35%, with wind as the sound.
-
-## Your own tapes
-
-Put the recordings and PDF manuals in one folder on the phone (Android will not allow the top of Download itself, so use a
-folder inside it) and choose it in the Tapes tab. Files are matched to the 50 exercises of Waves I to VIII by name, in `Tapes.kt`. The
-descriptions in `TapeGuides.kt` are written for this app; do not paste manual text there. Manuals are
-matched by the words "Wave I" to "Wave VIII". The page numbers there fit one scan (16, 10, 11, 8, 9, 11, 12 and 12 pages); other editions can
-still be read whole.
-
-PDFs that belong to no Wave are listed under Documents.
-
-## Where the tones come from
-
-Focus 10, 12, 15 and 21, Body map and parts of Younger use tone pairs measured from the Gateway recordings: see `docs/MEASUREMENTS.md`.
-The vibration, return and walk tones, the timing and the wording are this app's own.
-
-## Ideas not built
-
-- A partner mode for sealed pictures, where someone else holds the target
-
-## Patterns
-
-A journey with `pattern = true` needs a line of text and a date to check it. The session entry gets `due` and an open `outcome`; from that date the top of the Journal asks whether it happened (`Entry.ready` in `Store.kt`). There is no notification.
-
-## License
+## License and credits
 
 Outbound is open source under the [MIT License](LICENSE).
 
 Titles are set in [Jost](https://github.com/indestructible-type), under the SIL Open Font License, in `app/src/main/assets/licenses`.
 The voice recordings were made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), whose model is under the Apache License 2.0.
 
-Outbound is not connected to the Monroe Institute or Hemi-Sync. Their recordings and manuals are not part of it, and this license does not cover them.
+**Independent.** Outbound is inspired by the Gateway material, but it is not affiliated with or endorsed by the Monroe Institute, Monroe Products or Hemi-Sync. It contains none of their recordings, manuals or drawings, and this license does not cover them.
+
+<sub>The entries and results in the pictures are made up.</sub>

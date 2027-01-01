@@ -1,5 +1,7 @@
 package app.outbound.ui
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CancellationException
@@ -211,7 +213,8 @@ private fun Frequency(name: String, value: Float, color: Color, set: (Float) -> 
     Column(Modifier.padding(top = 8.dp)) {
         Text(name, style = Small, color = color)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${hz(value)} Hz", Modifier.weight(1f).clickable(onClickLabel = "Type a frequency") { typing = true }, style = Number)
+            Text("${hz(value)} Hz", Modifier.weight(1f).clickable(onClickLabel = "Type a frequency") { typing = true }, style = Number,
+                maxLines = 1, autoSize = TextAutoSize.StepBased(16.sp, Number.fontSize, 1.sp))
             Quiet("−1") { set(tidy(value - 1)) }
             Quiet("−.1") { set(tidy(value - 0.1f)) }
             Quiet("+.1") { set(tidy(value + 0.1f)) }
