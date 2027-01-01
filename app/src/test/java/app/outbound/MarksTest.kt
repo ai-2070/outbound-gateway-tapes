@@ -17,6 +17,18 @@ class MarksTest {
     @Test fun nothingToResumeAtTheVeryStartOrEndOrWithoutALength() {
         assertNull(Mark(5, 2000).resume); assertNull(Mark(1990, 2000).resume); assertFalse(Marks.over(0, 0))
     }
+    @Test fun skippingToTheEndCountsButAnAccidentalStartDoesNot() {
+        assertTrue(Marks.counts(5, true, 1810, 1810)); assertTrue(Marks.counts(5, false, 1800, 1810)); assertTrue(Marks.counts(5, true, 900, 1810)); assertTrue(Marks.counts(60, false, 60, 1810))
+        assertFalse(Marks.counts(5, false, 5, 1810)); assertFalse(Marks.counts(99, true, 0, 0))
+    }
+    @Test fun fourFifthsCountAsHeardOnceAndKeepThePlace() {
+        assertEquals(0, Marks.stopped(null, 1599, 2000, 1).times)
+        val m = Marks.stopped(null, 1600, 2000, 1); assertEquals(1, m.times); assertEquals(1600, m.resume)
+        assertNull(Marks.unfinished(mapOf("1-1" to m), all)); assertEquals("1-2", Marks.next(mapOf("1-1" to m), all)?.id)
+        // Hearing the rest of it does not count again, but starting over does.
+        assertEquals(1, Marks.stopped(Marks.playing(m, 1700, 2000, 2), 2000, 2000, 3).times)
+        assertEquals(2, Marks.stopped(Marks.playing(m, 60, 2000, 2), 2000, 2000, 3).times)
+    }
     @Test fun theCourseGoesOnFromTheTapeFinishedLast() {
         assertEquals("1-1", Marks.next(emptyMap(), all)?.id)
         val m = mapOf("3-2" to Mark(times = 1, last = 9), "1-1" to Mark(times = 1, last = 3))

@@ -77,6 +77,7 @@ class SessionService : Service() {
     private var media: MediaSession? = null
     private var shown: Any? = null
     private var saved = 0
+    private var moved = false
     private var wake: PowerManager.WakeLock? = null
     private var cueStage = -1
     private var cueNext = 0
@@ -171,13 +172,13 @@ class SessionService : Service() {
         getSystemService(NotificationManager::class.java).notify(1, notification())
     }
 
-    fun move(change: (TapePlayer) -> Unit) { tape?.let { change(it); shown = null; publish(it) } }
+    fun move(change: (TapePlayer) -> Unit) { tape?.let { change(it); moved = true; shown = null; publish(it) } }
 
     private fun keep(p: TapePlayer) {
         val key = Session.state.value?.program?.id ?: return
-        if (p.heard < 60 || p.length <= 0) return
+        if (!Marks.counts(p.heard, moved, p.position, p.length)) return
         saved = p.position
-        Store.mark(key) { (it ?: Mark()).copy(at = saved, length = p.length, last = System.currentTimeMillis()) }
+        Store.mark(key) { Marks.playing(it, saved, p.length, System.currentTimeMillis()) }
     }
 
     private fun controls(title: String) = MediaSession(this, "outbound").apply {
@@ -213,7 +214,10 @@ class SessionService : Service() {
     private fun ended(id: String) {
         val r = Session.state.value
         val heard = if (r == null || r.delay > 0) 0 else r.elapsed
-        if (r?.program?.tape != null && heard >= 60) Store.mark(r.program.id) { Marks.stopped(it, r.stageSeconds, r.program.stages[0].seconds, System.currentTimeMillis()) }
+        if (r?.program?.tape != null && r.delay == 0) {
+            val at = r.stageSeconds; val length = r.program.stages[0].seconds
+            if (Marks.counts(heard, moved, at, length)) Store.mark(r.program.id) { Marks.stopped(it, at, length, System.currentTimeMillis()) }
+        }
         val entry = Store.entry(id)
         if (entry != null) {
             // Something stopped within the first minute with nothing said was a false start, not a session.

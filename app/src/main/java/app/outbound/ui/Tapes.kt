@@ -81,7 +81,7 @@ fun TapesTab(data: Data, shelf: Shelf?, get: () -> Unit, read: (String) -> Unit,
                             t.level?.let { Text(it, style = Small, color = Ember) }
                             val m = data.marks[t.id]
                             if (!have && shelf != null) Text("missing", style = Small, color = Dim)
-                            else if (m?.resume != null) Text("at ${clock(m.at)}", style = Small, color = Bone)
+                            else if (m?.resume != null && !m.counted) Text("at ${clock(m.at)}", style = Small, color = Bone)
                             else if (m != null && m.times > 0) Text(if (m.times == 1) "heard" else "heard ${m.times}×", style = Small, color = Bone)
                         }
                     }
@@ -116,7 +116,7 @@ private fun UpNext(t: Tape, left: Mark?, heard: Int, open: () -> Unit) =
         if (left != null) Text("You stopped at ${clock(left.at)} of ${clock(left.length)}.", Modifier.padding(top = 8.dp), style = Small)
         if (heard > 0) {
             LinearProgressIndicator({ heard / Tapes.all.size.toFloat() }, Modifier.fillMaxWidth().padding(top = 14.dp).height(3.dp), color = Ember, trackColor = Line, drawStopIndicator = {})
-            Text("$heard of ${Tapes.all.size} heard to the end", Modifier.padding(top = 6.dp), style = Small, color = Dim)
+            Text("$heard of ${Tapes.all.size} heard", Modifier.padding(top = 6.dp), style = Small, color = Dim)
         }
     }
 
@@ -204,9 +204,9 @@ fun TapePage(key: String, shelf: Shelf?, onBack: () -> Unit, openManual: (Int) -
             Primary(if (resume != null) "Continue from ${clock(resume)}$how" else "Play$how", Modifier.fillMaxWidth()) { begin(resume ?: 0) }
             if (resume != null) Outlined("Play from the start", Modifier.fillMaxWidth().padding(top = 10.dp)) { begin(0) }
             val times = mark?.times ?: 0
-            if (times > 0) Text("Heard to the end ${if (times == 1) "once" else "$times times"}.", Modifier.padding(top = 12.dp), style = Small)
+            if (times > 0) Text("Heard ${if (times == 1) "once" else "$times times"}.", Modifier.padding(top = 12.dp), style = Small)
             if (tape != null) Quiet(if (times > 0) "Mark as not heard" else "I have heard this one before", Modifier.offset(x = (-12).dp), color = Dim) {
-                Store.mark(key) { m -> (m ?: Mark()).let { if (times > 0) it.copy(times = 0) else it.copy(at = 0, times = 1, last = System.currentTimeMillis()) } }
+                Store.mark(key) { m -> (m ?: Mark()).let { if (times > 0) it.copy(times = 0, counted = false) else it.copy(at = 0, times = 1, last = System.currentTimeMillis()) } }
             }
             Text(recording.name, Modifier.padding(top = 8.dp), style = Small, color = Dim)
         } else if (shelf != null || Store.data.value.tapesFolder == null) {
